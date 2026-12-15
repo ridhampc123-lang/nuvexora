@@ -7,7 +7,7 @@ exports.registerSchema = zod_1.z.object({
         name: zod_1.z.string().min(2, "Name must be at least 2 characters long"),
         email: zod_1.z.string().email("Invalid email address"),
         password: zod_1.z.string().min(8, "Password must be at least 8 characters long"),
-        role: zod_1.z.enum(["SUPER_ADMIN", "ADMIN", "EDITOR", "HR", "SALES", "CLIENT", "USER"]).optional(),
+        role: zod_1.z.enum(["CLIENT", "USER"]).optional(),
         company: zod_1.z.string().optional(),
         phone: zod_1.z.string().optional(),
     }),

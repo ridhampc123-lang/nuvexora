@@ -51,6 +51,7 @@ export const verifyJWT = async (req: AuthenticatedRequest, _res: Response, next:
     req.user = {
       userId: decoded.userId,
       email: decoded.email,
+      name: user.name,
       role: user.role,
       permissions: effectivePermissions,
     };

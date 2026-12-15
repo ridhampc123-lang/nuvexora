@@ -18,15 +18,36 @@ class AuthService {
         if (existingUser) {
             throw new api_error_js_1.ApiError(400, "An account with this email address already exists");
         }
+        // Strictly enforce non-administrative roles on public registration
+        const safeRole = userData.role === "USER" ? "USER" : "CLIENT";
         const user = await user_model_js_1.User.create({
             name: userData.name,
             email: userData.email,
             password: userData.password,
-            role: userData.role || "USER",
+            role: safeRole,
             company: userData.company || "",
             phone: userData.phone || "",
             status: "active",
         });
+        if (safeRole === "CLIENT") {
+            try {
+                const { ClientAccount } = await import("../models/client.model.js");
+                await ClientAccount.findOneAndUpdate({ email: user.email.toLowerCase() }, {
+                    $setOnInsert: {
+                        userId: user._id,
+                        companyName: userData.company || "Independent Enterprise",
+                        ownerName: user.name,
+                        email: user.email.toLowerCase(),
+                        industry: "Technology",
+                        tier: "Standard",
+                        status: "active",
+                    },
+                }, { upsert: true });
+            }
+            catch (clientErr) {
+                console.warn("Could not auto-create ClientAccount document:", clientErr);
+            }
+        }
         await audit_log_model_js_1.AuditLog.create({
             userId: user._id,
             action: "USER_REGISTERED",

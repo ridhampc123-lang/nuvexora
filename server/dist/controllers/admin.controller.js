@@ -4,7 +4,7 @@ var __importDefault = (this && this.__importDefault) || function (mod) {
 };
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.updatePayment = exports.createPayment = exports.getAllPayments = exports.deleteInvoice = exports.updateInvoice = exports.createInvoice = exports.getAllInvoices = exports.deleteMilestone = exports.updateMilestone = exports.createMilestone = exports.getAllMilestones = exports.deleteProject = exports.updateProject = exports.createProject = exports.getAllProjects = exports.deleteTask = exports.updateTask = exports.createTask = exports.getAllTasks = exports.deleteLeaveRequest = exports.updateLeaveRequest = exports.createLeaveRequest = exports.getAllLeaveRequests = exports.deleteAttendance = exports.updateAttendance = exports.createAttendance = exports.getAllAttendance = exports.deleteDepartment = exports.updateDepartment = exports.createDepartment = exports.getAllDepartments = exports.deleteEmployee = exports.updateEmployee = exports.getEmployeeById = exports.createEmployee = exports.getAllEmployees = exports.deleteClient = exports.getClientById = exports.updateClient = exports.createClient = exports.getAllClients = exports.sendLeadMeetingLink = exports.deleteLead = exports.updateLeadStatus = exports.getAllLeads = exports.deleteUser = exports.updateUser = exports.getAllUsers = exports.getAdminDashboardMetrics = exports.uploadMediaImage = void 0;
-exports.getAdminReportsData = exports.getAdminAnalyticsData = exports.deleteCareer = exports.updateCareer = exports.createCareer = exports.getAllCareers = exports.downloadMedia = exports.deleteMedia = exports.getAllMedia = exports.deleteService = exports.updateService = exports.createService = exports.getAllServices = exports.deleteRole = exports.createRole = exports.updateRole = exports.getRoles = exports.getPermissions = exports.getAuditLogs = exports.deleteTicket = exports.updateTicket = exports.getAllTickets = exports.deleteMeeting = exports.updateMeeting = exports.createMeeting = exports.getAllMeetings = exports.deleteMessage = exports.updateMessageStatus = exports.getAllMessages = exports.deleteContract = exports.updateContract = exports.createContract = exports.getAllContracts = exports.deleteProposal = exports.updateProposal = exports.createProposal = exports.getAllProposals = exports.deletePayment = void 0;
+exports.updateAdminSiteSettings = exports.getAdminSiteSettings = exports.getAdminReportsData = exports.getAdminAnalyticsData = exports.deleteCareer = exports.updateCareer = exports.createCareer = exports.getAllCareers = exports.downloadMedia = exports.deleteMedia = exports.getAllMedia = exports.deleteService = exports.updateService = exports.createService = exports.getAllServices = exports.deleteRole = exports.createRole = exports.updateRole = exports.getRoles = exports.getPermissions = exports.getAuditLogs = exports.deleteTicket = exports.updateTicket = exports.getAllTickets = exports.deleteMeeting = exports.updateMeeting = exports.createMeeting = exports.getAllMeetings = exports.deleteMessage = exports.updateMessageStatus = exports.getAllMessages = exports.deleteContract = exports.updateContract = exports.createContract = exports.getAllContracts = exports.deleteProposal = exports.updateProposal = exports.createProposal = exports.getAllProposals = exports.deletePayment = void 0;
 const mongoose_1 = __importDefault(require("mongoose"));
 const path_1 = __importDefault(require("path"));
 const fs_1 = __importDefault(require("fs"));
@@ -192,11 +192,53 @@ exports.getAllUsers = (0, async_handler_js_1.asyncHandler)(async (_req, res) => 
 exports.updateUser = (0, async_handler_js_1.asyncHandler)(async (req, res) => {
     const { id } = req.params;
     const { role, status } = req.body;
-    const user = await user_model_js_1.User.findByIdAndUpdate(id, { ...(role && { role }), ...(status && { status }) }, { new: true }).select("-password");
-    return res.status(200).json(new api_response_js_1.ApiResponse(200, user, "User updated successfully"));
+    const targetUser = await user_model_js_1.User.findById(id);
+    if (!targetUser) {
+        throw new api_error_js_1.ApiError(404, "User not found");
+    }
+    // Prevent privilege escalation: only SUPER_ADMIN can grant SUPER_ADMIN or modify a SUPER_ADMIN
+    const callerRole = req.user?.role;
+    if (role === "SUPER_ADMIN" && callerRole !== "SUPER_ADMIN") {
+        throw new api_error_js_1.ApiError(403, "Only Super Administrators can elevate accounts to Super Admin.");
+    }
+    if (targetUser.role === "SUPER_ADMIN" && callerRole !== "SUPER_ADMIN") {
+        throw new api_error_js_1.ApiError(403, "Only Super Administrators can modify a Super Admin account.");
+    }
+    // Prevent demoting the last active Super Admin
+    if (targetUser.role === "SUPER_ADMIN" && role && role !== "SUPER_ADMIN") {
+        const activeSuperAdmins = await user_model_js_1.User.countDocuments({ role: "SUPER_ADMIN", status: "active" });
+        if (activeSuperAdmins <= 1) {
+            throw new api_error_js_1.ApiError(400, "Cannot change role: The system must retain at least one active Super Administrator.");
+        }
+    }
+    const updatedUser = await user_model_js_1.User.findByIdAndUpdate(id, { ...(role && { role }), ...(status && { status }) }, { new: true, runValidators: true }).select("-password");
+    await audit_log_model_js_1.AuditLog.create({
+        userId: req.user?.userId,
+        action: "ADMIN_USER_UPDATED",
+        ipAddress: req.ip || "127.0.0.1",
+        userAgent: req.get("user-agent") || "Unknown",
+        details: { targetUserId: id, updatedRole: role, updatedStatus: status },
+    });
+    return res.status(200).json(new api_response_js_1.ApiResponse(200, updatedUser, "User updated successfully"));
 });
 exports.deleteUser = (0, async_handler_js_1.asyncHandler)(async (req, res) => {
     const { id } = req.params;
+    if (req.user?.userId === id) {
+        throw new api_error_js_1.ApiError(400, "You cannot delete your own administrative account while logged in.");
+    }
+    const targetUser = await user_model_js_1.User.findById(id);
+    if (!targetUser) {
+        throw new api_error_js_1.ApiError(404, "User not found");
+    }
+    if (targetUser.role === "SUPER_ADMIN") {
+        const activeSuperAdmins = await user_model_js_1.User.countDocuments({ role: "SUPER_ADMIN", status: "active" });
+        if (activeSuperAdmins <= 1) {
+            throw new api_error_js_1.ApiError(400, "Cannot delete the sole Super Administrator account.");
+        }
+        if (req.user?.role !== "SUPER_ADMIN") {
+            throw new api_error_js_1.ApiError(403, "Only a Super Administrator can delete another Super Administrator.");
+        }
+    }
     const user = await user_model_js_1.User.findByIdAndDelete(id);
     if (user) {
         const { ClientAccount } = await import("../models/client.model.js");
@@ -204,6 +246,13 @@ exports.deleteUser = (0, async_handler_js_1.asyncHandler)(async (req, res) => {
         await ClientAccount.deleteMany({ $or: [{ userId: id }, { email: user.email }] });
         await Employee.deleteMany({ $or: [{ userId: id }, { email: user.email }] });
     }
+    await audit_log_model_js_1.AuditLog.create({
+        userId: req.user?.userId,
+        action: "ADMIN_USER_DELETED",
+        ipAddress: req.ip || "127.0.0.1",
+        userAgent: req.get("user-agent") || "Unknown",
+        details: { deletedUserId: id, deletedEmail: targetUser.email, role: targetUser.role },
+    });
     try {
         (0, index_js_1.getIO)().emit("dashboard_update");
     }
@@ -1178,4 +1227,61 @@ exports.getAdminReportsData = (0, async_handler_js_1.asyncHandler)(async (_req, 
         leads,
         attendance
     }, "Report telemetry aggregated successfully"));
+});
+// --- SITE SETTINGS CMS ---
+exports.getAdminSiteSettings = (0, async_handler_js_1.asyncHandler)(async (_req, res) => {
+    const { SiteSettings } = await import("../models/site-settings.model.js");
+    let settings = await SiteSettings.findOne();
+    if (!settings) {
+        settings = await SiteSettings.create({
+            siteName: "Nuvexora Technologies",
+            tagline: "Innovate. Build. Elevate.",
+            contactEmail: "contact@nuvexora.com",
+            contactPhone: "+1 (800) 555-0199",
+            address: "San Francisco, CA & London, UK",
+            seoTitle: "Nuvexora Technologies — Enterprise Digital Engineering & AI Solutions",
+            seoDescription: "Deliver world-class software, AI, cloud, and digital solutions for modern businesses.",
+            maintenanceMode: false,
+        });
+    }
+    return res.status(200).json(new api_response_js_1.ApiResponse(200, settings, "Site settings retrieved successfully"));
+});
+exports.updateAdminSiteSettings = (0, async_handler_js_1.asyncHandler)(async (req, res) => {
+    const { SiteSettings } = await import("../models/site-settings.model.js");
+    const { siteName, tagline, contactEmail, contactPhone, address, socialLinks, seoTitle, seoDescription, maintenanceMode, } = req.body;
+    let settings = await SiteSettings.findOne();
+    if (!settings) {
+        settings = new SiteSettings();
+    }
+    if (siteName !== undefined)
+        settings.siteName = siteName;
+    if (tagline !== undefined)
+        settings.tagline = tagline;
+    if (contactEmail !== undefined)
+        settings.contactEmail = contactEmail;
+    if (contactPhone !== undefined)
+        settings.contactPhone = contactPhone;
+    if (address !== undefined)
+        settings.address = address;
+    if (socialLinks !== undefined)
+        settings.socialLinks = socialLinks;
+    if (seoTitle !== undefined)
+        settings.seoTitle = seoTitle;
+    if (seoDescription !== undefined)
+        settings.seoDescription = seoDescription;
+    if (maintenanceMode !== undefined)
+        settings.maintenanceMode = maintenanceMode;
+    await settings.save();
+    await audit_log_model_js_1.AuditLog.create({
+        userId: req.user?.userId,
+        action: "SITE_SETTINGS_UPDATED",
+        ipAddress: req.ip || "127.0.0.1",
+        userAgent: req.get("user-agent") || "Unknown",
+        details: { siteName, maintenanceMode },
+    });
+    try {
+        (0, index_js_1.getIO)().emit("dashboard_update");
+    }
+    catch { }
+    return res.status(200).json(new api_response_js_1.ApiResponse(200, settings, "Site settings updated successfully"));
 });

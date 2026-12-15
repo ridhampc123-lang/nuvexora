@@ -1,4 +1,7 @@
 "use strict";
+var __importDefault = (this && this.__importDefault) || function (mod) {
+    return (mod && mod.__esModule) ? mod : { "default": mod };
+};
 Object.defineProperty(exports, "__esModule", { value: true });
 const express_1 = require("express");
 const admin_controller_js_1 = require("../controllers/admin.controller.js");
@@ -8,6 +11,7 @@ const admin_portfolio_controller_js_1 = require("../controllers/admin-portfolio.
 const case_study_controller_js_1 = require("../controllers/case-study.controller.js");
 const pricing_controller_js_1 = require("../controllers/pricing.controller.js");
 const auth_middleware_js_1 = require("../middleware/auth.middleware.js");
+const recruitment_admin_routes_js_1 = __importDefault(require("./recruitment-admin.routes.js"));
 const router = (0, express_1.Router)();
 router.use(auth_middleware_js_1.verifyJWT);
 router.use((0, auth_middleware_js_1.requireRoleOrPermission)(["SUPER_ADMIN", "ADMIN"], [
@@ -24,7 +28,9 @@ router.use((0, auth_middleware_js_1.requireRoleOrPermission)(["SUPER_ADMIN", "AD
     "MEDIA_MANAGE",
     "BLOG_MANAGE",
     "TASKS_VIEW",
-    "TASKS_MANAGE"
+    "TASKS_MANAGE",
+    "RECRUITMENT_VIEW",
+    "RECRUITMENT_MANAGE"
 ]));
 // Media Image Upload Endpoint
 router.post("/upload", cloudinary_js_1.upload.single("image"), admin_controller_js_1.uploadMediaImage);
@@ -46,9 +52,9 @@ router.delete("/case-studies/:id", case_study_controller_js_1.deleteCaseStudy);
 // Dashboard Metrics
 router.get("/metrics", admin_controller_js_1.getAdminDashboardMetrics);
 // Users Management
-router.get("/users", admin_controller_js_1.getAllUsers);
-router.patch("/users/:id", admin_controller_js_1.updateUser);
-router.delete("/users/:id", admin_controller_js_1.deleteUser);
+router.get("/users", (0, auth_middleware_js_1.requireRole)("SUPER_ADMIN", "ADMIN"), admin_controller_js_1.getAllUsers);
+router.patch("/users/:id", (0, auth_middleware_js_1.requireRole)("SUPER_ADMIN", "ADMIN"), admin_controller_js_1.updateUser);
+router.delete("/users/:id", (0, auth_middleware_js_1.requireRole)("SUPER_ADMIN", "ADMIN"), admin_controller_js_1.deleteUser);
 // Leads Management
 router.get("/leads", admin_controller_js_1.getAllLeads);
 router.patch("/leads/:id", admin_controller_js_1.updateLeadStatus);
@@ -134,10 +140,10 @@ router.get("/audit-logs", admin_controller_js_1.getAuditLogs);
 // Permissions
 router.get("/permissions", admin_controller_js_1.getPermissions);
 // Roles
-router.get("/roles", admin_controller_js_1.getRoles);
-router.post("/roles", admin_controller_js_1.createRole);
-router.patch("/roles/:id", admin_controller_js_1.updateRole);
-router.delete("/roles/:id", admin_controller_js_1.deleteRole);
+router.get("/roles", (0, auth_middleware_js_1.requireRole)("SUPER_ADMIN", "ADMIN"), admin_controller_js_1.getRoles);
+router.post("/roles", (0, auth_middleware_js_1.requireRole)("SUPER_ADMIN"), admin_controller_js_1.createRole);
+router.patch("/roles/:id", (0, auth_middleware_js_1.requireRole)("SUPER_ADMIN"), admin_controller_js_1.updateRole);
+router.delete("/roles/:id", (0, auth_middleware_js_1.requireRole)("SUPER_ADMIN"), admin_controller_js_1.deleteRole);
 // Services Management
 router.get("/services", admin_controller_js_1.getAllServices);
 router.post("/services", admin_controller_js_1.createService);
@@ -152,6 +158,8 @@ router.get("/careers", admin_controller_js_1.getAllCareers);
 router.post("/careers", admin_controller_js_1.createCareer);
 router.patch("/careers/:id", admin_controller_js_1.updateCareer);
 router.delete("/careers/:id", admin_controller_js_1.deleteCareer);
+// Dynamic Recruitment Management System
+router.use("/recruitment", recruitment_admin_routes_js_1.default);
 // Analytics & Reports
 router.get("/analytics", admin_controller_js_1.getAdminAnalyticsData);
 router.get("/reports", admin_controller_js_1.getAdminReportsData);
@@ -167,7 +175,10 @@ router.post("/currencies", pricing_controller_js_1.createCurrency);
 router.patch("/currencies/:id", pricing_controller_js_1.updateCurrency);
 router.delete("/currencies/:id", pricing_controller_js_1.deleteCurrency);
 // Master Data Export & Emergency Backups
-router.get("/export/excel", pricing_controller_js_1.exportMasterExcel);
-router.get("/backup/snapshot", pricing_controller_js_1.getMasterDataSnapshot);
-router.post("/backup/restore", pricing_controller_js_1.restoreEmergencyBackup);
+router.get("/export/excel", (0, auth_middleware_js_1.requireRole)("SUPER_ADMIN", "ADMIN"), pricing_controller_js_1.exportMasterExcel);
+router.get("/backup/snapshot", (0, auth_middleware_js_1.requireRole)("SUPER_ADMIN"), pricing_controller_js_1.getMasterDataSnapshot);
+router.post("/backup/restore", (0, auth_middleware_js_1.requireRole)("SUPER_ADMIN"), pricing_controller_js_1.restoreEmergencyBackup);
+// Global Site Settings CMS
+router.get("/settings", admin_controller_js_1.getAdminSiteSettings);
+router.put("/settings", (0, auth_middleware_js_1.requireRole)("SUPER_ADMIN", "ADMIN"), admin_controller_js_1.updateAdminSiteSettings);
 exports.default = router;

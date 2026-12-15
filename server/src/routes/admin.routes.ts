@@ -111,6 +111,7 @@ import {
   restoreEmergencyBackup
 } from "../controllers/pricing.controller.js";
 import { verifyJWT, requireRole, requireRoleOrPermission } from "../middleware/auth.middleware.js";
+import recruitmentAdminRoutes from "./recruitment-admin.routes.js";
 
 const router = Router();
 
@@ -132,7 +133,9 @@ router.use(
       "MEDIA_MANAGE",
       "BLOG_MANAGE",
       "TASKS_VIEW",
-      "TASKS_MANAGE"
+      "TASKS_MANAGE",
+      "RECRUITMENT_VIEW",
+      "RECRUITMENT_MANAGE"
     ]
   )
 );
@@ -292,6 +295,9 @@ router.get("/careers", getAllCareers);
 router.post("/careers", createCareer);
 router.patch("/careers/:id", updateCareer);
 router.delete("/careers/:id", deleteCareer);
+
+// Dynamic Recruitment Management System
+router.use("/recruitment", recruitmentAdminRoutes);
 
 // Analytics & Reports
 router.get("/analytics", getAdminAnalyticsData);

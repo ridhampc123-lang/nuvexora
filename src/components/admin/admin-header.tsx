@@ -29,6 +29,7 @@ const mobileNavItems = [
   { label: "Clients", href: "/admin/clients", icon: Users },
   { label: "Projects", href: "/admin/projects", icon: FolderKanban },
   { label: "Tasks", href: "/admin/tasks", icon: CheckSquare },
+  { label: "Recruitment", href: "/admin/careers", icon: UserPlus },
   { label: "Employees", href: "/admin/employees", icon: Briefcase },
   { label: "Attendance", href: "/admin/attendance", icon: Clock },
   { label: "Meetings", href: "/admin/meetings", icon: Video },

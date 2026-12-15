@@ -37,8 +37,9 @@ const navGroups = [
     ]
   },
   {
-    title: "HR & Employees",
+    title: "HR & Recruitment",
     items: [
+      { label: "Recruitment & Jobs", href: "/admin/careers", icon: UserPlus },
       { label: "Employees", href: "/admin/employees", icon: Briefcase },
       { label: "Departments", href: "/admin/departments", icon: Landmark },
       { label: "Attendance", href: "/admin/attendance", icon: Clock },

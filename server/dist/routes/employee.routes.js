@@ -308,4 +308,68 @@ router.post("/my/leave-requests", async (req, res) => {
         return res.status(500).json({ success: false, message: error.message || "Failed to submit leave request" });
     }
 });
+const ticket_model_js_1 = require("../models/ticket.model.js");
+const media_model_js_1 = require("../models/media.model.js");
+// GET /api/v1/employee/my/files
+router.get("/my/files", async (req, res) => {
+    try {
+        const files = await media_model_js_1.Media.find({
+            $or: [
+                { uploadedBy: req.user.userId },
+                { folder: "deliverables" },
+                { folder: "projects" }
+            ]
+        }).sort({ createdAt: -1 });
+        return res.json({ success: true, files });
+    }
+    catch (error) {
+        return res.status(500).json({ success: false, message: error.message || "Failed to fetch files" });
+    }
+});
+// GET /api/v1/employee/my/tickets
+router.get("/my/tickets", async (req, res) => {
+    try {
+        const tickets = await ticket_model_js_1.Ticket.find({
+            $or: [
+                { submittedByUserId: req.user.userId },
+                { assignedTo: req.user.userId }
+            ]
+        }).sort({ createdAt: -1 });
+        return res.json({ success: true, tickets });
+    }
+    catch (error) {
+        return res.status(500).json({ success: false, message: error.message || "Failed to fetch tickets" });
+    }
+});
+// POST /api/v1/employee/my/tickets
+router.post("/my/tickets", async (req, res) => {
+    try {
+        const { subject, category, priority, description } = req.body;
+        if (!subject || !description) {
+            return res.status(400).json({ success: false, message: "Subject and description are required." });
+        }
+        const ticketNumber = `IT-${Date.now().toString().slice(-6)}`;
+        const ticket = await ticket_model_js_1.Ticket.create({
+            ticketNumber,
+            submittedByUserId: req.user.userId,
+            subject,
+            category: (category || "technical").toLowerCase(),
+            priority: (priority || "medium").toLowerCase(),
+            description,
+            status: "open"
+        });
+        try {
+            (0, index_js_1.getIO)().emit("dashboard_update");
+        }
+        catch { }
+        return res.status(201).json({
+            success: true,
+            message: "Internal support ticket submitted successfully.",
+            ticket
+        });
+    }
+    catch (error) {
+        return res.status(500).json({ success: false, message: error.message || "Failed to submit ticket" });
+    }
+});
 exports.default = router;

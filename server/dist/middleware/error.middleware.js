@@ -12,6 +12,13 @@ const errorHandler = (err, _req, res, _next) => {
         statusCode = 400;
         message = `Duplicate field value entered: ${Object.keys(err.keyValue).join(", ")}`;
     }
+    if (err.name === "MulterError") {
+        statusCode = 400;
+        message =
+            err.code === "LIMIT_FILE_SIZE"
+                ? "Uploaded file exceeds the maximum permitted size (15MB)."
+                : err.message || "File upload error";
+    }
     res.status(statusCode).json({
         success: false,
         statusCode,

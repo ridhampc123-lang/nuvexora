@@ -1,10 +1,31 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
 const express_1 = require("express");
+const express_rate_limit_1 = require("express-rate-limit");
 const public_controller_js_1 = require("../controllers/public.controller.js");
 const pricing_controller_js_1 = require("../controllers/pricing.controller.js");
 const case_study_controller_js_1 = require("../controllers/case-study.controller.js");
+const recruitment_controller_js_1 = require("../controllers/recruitment.controller.js");
+const recruitment_storage_helper_js_1 = require("../helpers/recruitment-storage.helper.js");
 const router = (0, express_1.Router)();
+const publicApplyFetchLimiter = (0, express_rate_limit_1.rateLimit)({
+    windowMs: 15 * 60 * 1000,
+    max: 120,
+    standardHeaders: true,
+    legacyHeaders: false,
+    message: { success: false, statusCode: 429, message: "Too many requests. Please wait a few minutes." },
+});
+const publicApplySubmitLimiter = (0, express_rate_limit_1.rateLimit)({
+    windowMs: 15 * 60 * 1000,
+    max: 20,
+    standardHeaders: true,
+    legacyHeaders: false,
+    message: {
+        success: false,
+        statusCode: 429,
+        message: "Too many application attempts from this network. Please try again later.",
+    },
+});
 router.get("/homepage", public_controller_js_1.getHomepageData);
 router.get("/portfolio", public_controller_js_1.getPublicPortfolio);
 router.get("/case-studies", case_study_controller_js_1.getPublicCaseStudies);
@@ -13,4 +34,8 @@ router.get("/pricing", pricing_controller_js_1.getPublicPricing);
 router.get("/currencies", pricing_controller_js_1.getPublicCurrencies);
 router.post("/meetings/book", public_controller_js_1.bookMeeting);
 router.post("/newsletter/subscribe", public_controller_js_1.subscribeNewsletter);
+// Public Dynamic Recruitment Endpoints
+router.get("/careers", publicApplyFetchLimiter, recruitment_controller_js_1.getPublicCareersList);
+router.get("/apply/:token", publicApplyFetchLimiter, recruitment_controller_js_1.getPublicJobFormByToken);
+router.post("/apply/:token", publicApplySubmitLimiter, recruitment_storage_helper_js_1.recruitmentUploadMiddleware.any(), recruitment_controller_js_1.submitPublicJobApplication);
 exports.default = router;

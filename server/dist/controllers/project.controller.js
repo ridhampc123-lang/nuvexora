@@ -26,7 +26,7 @@ exports.createProject = (0, async_handler_js_1.asyncHandler)(async (req, res) =>
 });
 exports.getClientProjects = (0, async_handler_js_1.asyncHandler)(async (req, res) => {
     const userId = req.user?.userId;
-    if (req.user?.role === "admin") {
+    if (req.user?.role === "SUPER_ADMIN" || req.user?.role === "ADMIN") {
         const projects = await project_model_js_1.Project.find().populate("clientId", "name email company").sort({ createdAt: -1 });
         return res.status(200).json(new api_response_js_1.ApiResponse(200, projects, "Projects retrieved successfully"));
     }

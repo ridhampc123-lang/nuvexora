@@ -71,7 +71,14 @@ exports.getMe = (0, async_handler_js_1.asyncHandler)(async (req, res) => {
     return res.status(200).json(new api_response_js_1.ApiResponse(200, userWithPermissions, "User profile retrieved successfully"));
 });
 exports.updateProfile = (0, async_handler_js_1.asyncHandler)(async (req, res) => {
-    const user = await user_model_js_1.User.findByIdAndUpdate(req.user?.userId, req.body, { new: true, runValidators: true });
+    const allowedFields = ["name", "phone", "company", "address", "timezone", "language"];
+    const sanitizedUpdates = {};
+    for (const field of allowedFields) {
+        if (req.body[field] !== undefined) {
+            sanitizedUpdates[field] = req.body[field];
+        }
+    }
+    const user = await user_model_js_1.User.findByIdAndUpdate(req.user?.userId, { $set: sanitizedUpdates }, { new: true, runValidators: true }).select("-password");
     if (!user) {
         throw new api_error_js_1.ApiError(404, "User not found");
     }

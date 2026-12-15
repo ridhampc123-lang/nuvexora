@@ -24,6 +24,8 @@ export const PERMISSIONS = {
   PROJECTS_READ: "Projects.Read",
   PROJECTS_MANAGE: "Projects.Manage",
   INVOICES_MANAGE: "Invoices.Manage",
+  RECRUITMENT_VIEW: "Recruitment.View",
+  RECRUITMENT_MANAGE: "Recruitment.Manage",
 } as const;
 
 export type PermissionCode = typeof PERMISSIONS[keyof typeof PERMISSIONS];
