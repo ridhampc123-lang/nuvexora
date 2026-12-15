@@ -8,12 +8,10 @@ import {
   Briefcase,
   Check,
   CheckCircle2,
-  ClipboardList,
   Copy,
   Edit3,
   ExternalLink,
   Eye,
-  FileText,
   Link2,
   Loader2,
   MapPin,
@@ -26,10 +24,9 @@ import {
   Settings2,
   ShieldAlert,
   Trash2,
-  UserCheck,
   Users,
-  XCircle,
 } from "lucide-react";
+import { getRecruitmentErrorMessage } from "@/lib/api/recruitment-api";
 import {
   useCreateRecruitmentJobMutation,
   useDeleteRecruitmentJobMutation,
@@ -110,7 +107,7 @@ export default function RecruitmentDashboardPage() {
     }
   };
 
-  const handleSaveJob = async (payload: Record<string, any>) => {
+  const handleSaveJob = async (payload: Record<string, unknown>) => {
     if (editingJob) {
       await updateJobMutation.mutateAsync({ jobId: editingJob._id, ...payload });
       toast.success("Job position updated");
@@ -139,8 +136,8 @@ export default function RecruitmentDashboardPage() {
           ? `${job.title} is now active and accepting applications`
           : `${job.title} has been paused`
       );
-    } catch (err: any) {
-      toast.error(err?.response?.data?.message || "Failed to update job status");
+    } catch (err: unknown) {
+      toast.error(getRecruitmentErrorMessage(err, "Failed to update job status"));
     }
   };
 
@@ -160,8 +157,8 @@ export default function RecruitmentDashboardPage() {
       toast.success(`Deleted position "${deleteTarget.title}"`);
       setDeleteTarget(null);
       setDeleteConfirmText("");
-    } catch (err: any) {
-      toast.error(err?.response?.data?.message || "Failed to delete job position");
+    } catch (err: unknown) {
+      toast.error(getRecruitmentErrorMessage(err, "Failed to delete job position"));
     }
   };
 

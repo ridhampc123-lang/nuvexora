@@ -143,7 +143,7 @@ export interface ApplicationAnswer {
   label: string;
   type: string;
   section: ProfileSection;
-  value: any;
+  value: string | number | boolean | string[] | null;
 }
 
 export interface ApplicationAttachment {

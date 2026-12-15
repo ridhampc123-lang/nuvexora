@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
+import Image from "next/image";
 import QRCode from "qrcode";
 import { Check, Copy, Download, ExternalLink, QrCode } from "lucide-react";
 import { toast } from "sonner";
@@ -102,9 +103,12 @@ export function QRCodeShareCard({
       <div className="flex flex-col sm:flex-row items-center gap-4 p-4 rounded-2xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800">
         <div className="w-36 h-36 rounded-xl bg-white p-2 border border-slate-200 flex items-center justify-center shrink-0">
           {qrDataUrl ? (
-            <img
+            <Image
               src={qrDataUrl}
               alt={`QR code for ${jobTitle}`}
+              width={144}
+              height={144}
+              unoptimized
               className="w-full h-full object-contain"
             />
           ) : (

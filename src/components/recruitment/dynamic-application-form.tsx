@@ -20,7 +20,10 @@ interface DynamicApplicationFormProps {
   mode?: "live" | "preview";
   isSubmitting?: boolean;
   serverError?: string | null;
-  onSubmit?: (answers: Record<string, any>, filesByFieldId: Record<string, File>) => Promise<void> | void;
+  onSubmit?: (
+    answers: Record<string, string | string[]>,
+    filesByFieldId: Record<string, File>
+  ) => Promise<void> | void;
 }
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
@@ -39,12 +42,12 @@ export function DynamicApplicationForm({
     [fields]
   );
 
-  const [answers, setAnswers] = useState<Record<string, any>>({});
+  const [answers, setAnswers] = useState<Record<string, string | string[]>>({});
   const [filesByFieldId, setFilesByFieldId] = useState<Record<string, File>>({});
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
   const [step, setStep] = useState<"edit" | "review">("edit");
 
-  const setAnswer = (fieldId: string, val: any) => {
+  const setAnswer = (fieldId: string, val: string | string[]) => {
     setAnswers((prev) => ({ ...prev, [fieldId]: val }));
     if (fieldErrors[fieldId]) {
       setFieldErrors((prev) => {

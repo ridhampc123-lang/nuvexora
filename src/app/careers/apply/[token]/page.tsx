@@ -18,6 +18,7 @@ import { NuvexoraLogoMark } from "@/components/common/nuvexora-logo-mark";
 import { DynamicApplicationForm } from "@/components/recruitment/dynamic-application-form";
 import {
   getPublicApplicationByToken,
+  getRecruitmentErrorMessage,
   submitPublicApplication,
 } from "@/lib/api/recruitment-api";
 import type { PublicJobApplicationPayload } from "@/types/recruitment";
@@ -30,17 +31,25 @@ interface SubmissionSuccessData {
   candidateName: string;
 }
 
+interface FetchState {
+  loadedToken: string | null;
+  payload: PublicJobApplicationPayload | null;
+  unavailableReason: {
+    message: string;
+    reason?: string;
+    jobTitle?: string;
+  } | null;
+}
+
 export default function PublicJobApplicationPage() {
   const params = useParams();
   const token = String(params.token || "");
 
-  const [loading, setLoading] = useState(true);
-  const [payload, setPayload] = useState<PublicJobApplicationPayload | null>(null);
-  const [unavailableReason, setUnavailableReason] = useState<{
-    message: string;
-    reason?: string;
-    jobTitle?: string;
-  } | null>(null);
+  const [fetchState, setFetchState] = useState<FetchState>({
+    loadedToken: null,
+    payload: null,
+    unavailableReason: null,
+  });
 
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
@@ -49,27 +58,36 @@ export default function PublicJobApplicationPage() {
   useEffect(() => {
     if (!token) return;
     let active = true;
-    setLoading(true);
-    setUnavailableReason(null);
 
     getPublicApplicationByToken(token)
       .then((res) => {
         if (!active) return;
-        setPayload(res);
-      })
-      .catch((err: any) => {
-        if (!active) return;
-        const resp = err?.response?.data;
-        setUnavailableReason({
-          message:
-            resp?.message ||
-            "This job application link is unavailable, paused, expired, or invalid.",
-          reason: resp?.data?.reason,
-          jobTitle: resp?.data?.jobTitle,
+        setFetchState({
+          loadedToken: token,
+          payload: res,
+          unavailableReason: null,
         });
       })
-      .finally(() => {
-        if (active) setLoading(false);
+      .catch((err: unknown) => {
+        if (!active) return;
+        const maybeResp = (
+          err as {
+            response?: {
+              data?: { message?: string; data?: { reason?: string; jobTitle?: string } };
+            };
+          }
+        )?.response?.data;
+        setFetchState({
+          loadedToken: token,
+          payload: null,
+          unavailableReason: {
+            message:
+              maybeResp?.message ||
+              "This job application link is unavailable, paused, expired, or invalid.",
+            reason: maybeResp?.data?.reason,
+            jobTitle: maybeResp?.data?.jobTitle,
+          },
+        });
       });
 
     return () => {
@@ -77,8 +95,11 @@ export default function PublicJobApplicationPage() {
     };
   }, [token]);
 
+  const loading = Boolean(token) && fetchState.loadedToken !== token;
+  const { payload, unavailableReason } = fetchState;
+
   const handleSubmit = async (
-    answers: Record<string, any>,
+    answers: Record<string, string | string[]>,
     filesByFieldId: Record<string, File>
   ) => {
     setIsSubmitting(true);
@@ -87,11 +108,13 @@ export default function PublicJobApplicationPage() {
       const result = await submitPublicApplication(token, answers, filesByFieldId);
       setSuccessData(result);
       window.scrollTo({ top: 0, behavior: "smooth" });
-    } catch (err: any) {
-      const errMsg =
-        err?.response?.data?.message ||
-        "Unable to submit your application. Please review your entries and try again.";
-      setSubmitError(errMsg);
+    } catch (err: unknown) {
+      setSubmitError(
+        getRecruitmentErrorMessage(
+          err,
+          "Unable to submit your application. Please review your entries and try again."
+        )
+      );
     } finally {
       setIsSubmitting(false);
     }

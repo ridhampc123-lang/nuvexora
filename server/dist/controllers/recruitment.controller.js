@@ -884,7 +884,18 @@ exports.downloadApplicationFile = (0, async_handler_js_1.asyncHandler)(async (re
     if (!fs_1.default.existsSync(diskPath)) {
         throw new api_error_js_1.ApiError(404, "Stored document file no longer exists on server");
     }
-    await logRecruitmentAudit(req, "RECRUITMENT_RESUME_DOWNLOADED", {
+    const wantsInline = String(req.query.inline || "").toLowerCase() === "true";
+    const INLINE_PREVIEW_MIMES = new Set([
+        "application/pdf",
+        "image/png",
+        "image/jpeg",
+        "image/pjpeg",
+        "image/webp",
+        "text/plain",
+    ]);
+    const fileMime = (targetFile.mimeType || "application/octet-stream").toLowerCase();
+    const useInline = wantsInline && INLINE_PREVIEW_MIMES.has(fileMime);
+    await logRecruitmentAudit(req, useInline ? "RECRUITMENT_RESUME_PREVIEWED" : "RECRUITMENT_RESUME_DOWNLOADED", {
         applicationId: application._id,
         applicationReference: application.applicationReference,
         fileId: targetFile.fileId,
@@ -893,7 +904,7 @@ exports.downloadApplicationFile = (0, async_handler_js_1.asyncHandler)(async (re
     res.setHeader("X-Content-Type-Options", "nosniff");
     res.setHeader("Cache-Control", "no-store, no-cache, must-revalidate, private");
     res.setHeader("Content-Type", targetFile.mimeType || "application/octet-stream");
-    res.setHeader("Content-Disposition", `attachment; filename="${encodeURIComponent(targetFile.originalName)}"`);
+    res.setHeader("Content-Disposition", `${useInline ? "inline" : "attachment"}; filename="${encodeURIComponent(targetFile.originalName)}"`);
     return res.sendFile(diskPath);
 });
 // ============================================================================

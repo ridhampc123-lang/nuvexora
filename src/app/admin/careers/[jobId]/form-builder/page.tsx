@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { toast } from "sonner";
@@ -18,10 +18,8 @@ import {
   Link2,
   Loader2,
   Plus,
-  QrCode,
   Rocket,
   Save,
-  Settings,
   SlidersHorizontal,
   Sparkles,
   Trash2,
@@ -33,6 +31,7 @@ import {
   useSaveJobFormDraftMutation,
   useUpdateRecruitmentJobLinkMutation,
 } from "@/hooks/use-recruitment-queries";
+import { getRecruitmentErrorMessage } from "@/lib/api/recruitment-api";
 import { AdminModal } from "@/components/admin/admin-modal";
 import { DynamicApplicationForm } from "@/components/recruitment/dynamic-application-form";
 import {
@@ -43,6 +42,7 @@ import { JobStatusBadge } from "@/components/recruitment/status-badge";
 import {
   FIELD_TYPE_META,
   PROFILE_SECTION_LABELS,
+  type FormBuilderResponse,
   type FormFieldConfig,
   type FormFieldType,
   type JobStatus,
@@ -56,18 +56,33 @@ const OPTION_SUPPORTED_TYPES: FormFieldType[] = [
   "experience_select",
 ];
 
-export default function ApplicationFormBuilderPage() {
-  const params = useParams();
-  const jobId = String(params.jobId || "");
-
-  const { data, isLoading, error } = useJobFormBuilderQuery(jobId);
+function FormBuilderWorkspace({
+  jobId,
+  data,
+}: {
+  jobId: string;
+  data: FormBuilderResponse;
+}) {
   const saveDraftMutation = useSaveJobFormDraftMutation();
   const publishFormMutation = usePublishJobFormMutation();
   const updateLinkMutation = useUpdateRecruitmentJobLinkMutation();
 
-  const [fields, setFields] = useState<FormFieldConfig[]>([]);
-  const [selectedFieldId, setSelectedFieldId] = useState<string | null>(null);
+  const initialFields = useMemo(
+    () =>
+      (data.draftForm?.fields || []).map((f, idx) => ({
+        ...f,
+        order: idx,
+        options: f.options || [],
+      })),
+    [data.draftForm?.fields]
+  );
+
+  const [fields, setFields] = useState<FormFieldConfig[]>(initialFields);
+  const [selectedFieldId, setSelectedFieldId] = useState<string | null>(
+    initialFields[0]?.fieldId || null
+  );
   const [hasUnsavedChanges, setHasUnsavedChanges] = useState(false);
+  const customIdCounterRef = useRef(1);
 
   // Modals
   const [showPreview, setShowPreview] = useState(false);
@@ -75,34 +90,18 @@ export default function ApplicationFormBuilderPage() {
   const [copied, setCopied] = useState(false);
 
   // Link configuration state
-  const [linkStatus, setLinkStatus] = useState<JobStatus>("active");
-  const [linkActive, setLinkActive] = useState(true);
-  const [deadline, setDeadline] = useState("");
-  const [linkExpiresAt, setLinkExpiresAt] = useState("");
-  const [showPublicDesc, setShowPublicDesc] = useState(true);
-
-  useEffect(() => {
-    if (!data) return;
-    const loadedFields = (data.draftForm?.fields || []).map((f, idx) => ({
-      ...f,
-      order: idx,
-      options: f.options || [],
-    }));
-    setFields(loadedFields);
-    if (loadedFields.length > 0 && !selectedFieldId) {
-      setSelectedFieldId(loadedFields[0].fieldId);
-    }
-    setHasUnsavedChanges(false);
-
-    const j = data.job;
-    if (j) {
-      setLinkStatus(j.status);
-      setLinkActive(j.linkActive ?? true);
-      setDeadline(j.applicationDeadline ? new Date(j.applicationDeadline).toISOString().slice(0, 10) : "");
-      setLinkExpiresAt(j.linkExpiresAt ? new Date(j.linkExpiresAt).toISOString().slice(0, 10) : "");
-      setShowPublicDesc(j.showDescriptionOnPublicForm ?? true);
-    }
-  }, [data]);
+  const job = data.job;
+  const [linkStatus, setLinkStatus] = useState<JobStatus>(job.status);
+  const [linkActive, setLinkActive] = useState<boolean>(job.linkActive ?? true);
+  const [deadline, setDeadline] = useState<string>(
+    job.applicationDeadline ? new Date(job.applicationDeadline).toISOString().slice(0, 10) : ""
+  );
+  const [linkExpiresAt, setLinkExpiresAt] = useState<string>(
+    job.linkExpiresAt ? new Date(job.linkExpiresAt).toISOString().slice(0, 10) : ""
+  );
+  const [showPublicDesc, setShowPublicDesc] = useState<boolean>(
+    job.showDescriptionOnPublicForm ?? true
+  );
 
   const selectedField = useMemo(
     () => fields.find((f) => f.fieldId === selectedFieldId) || null,
@@ -121,7 +120,12 @@ export default function ApplicationFormBuilderPage() {
 
   const addCustomField = (type: FormFieldType) => {
     const meta = FIELD_TYPE_META.find((m) => m.type === type);
-    const id = `q_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
+    const seq = customIdCounterRef.current++;
+    let id = `custom_${type}_${seq}`;
+    while (fields.some((f) => f.fieldId === id)) {
+      id = `custom_${type}_${customIdCounterRef.current++}`;
+    }
+
     const defaultOptions =
       type === "experience_select"
         ? ["Fresher (0 years)", "0 - 1 Year", "1 - 2 Years", "2 - 4 Years", "4 - 6 Years", "6+ Years"]
@@ -179,7 +183,7 @@ export default function ApplicationFormBuilderPage() {
   };
 
   const applyTemplate = (templateKey: string) => {
-    const tpl = data?.templates.find((t) => t.key === templateKey);
+    const tpl = data.templates.find((t) => t.key === templateKey);
     if (!tpl) return;
     if (
       fields.length > 0 &&
@@ -230,8 +234,8 @@ export default function ApplicationFormBuilderPage() {
       await saveDraftMutation.mutateAsync({ jobId, fields });
       setHasUnsavedChanges(false);
       toast.success("Application form draft saved");
-    } catch (err: any) {
-      toast.error(err?.response?.data?.message || "Failed to save form draft");
+    } catch (err: unknown) {
+      toast.error(getRecruitmentErrorMessage(err, "Failed to save form draft"));
     }
   };
 
@@ -250,8 +254,8 @@ export default function ApplicationFormBuilderPage() {
       toast.success(
         `Form v${res?.publishedForm?.version || ""} published! Public application link is live.`
       );
-    } catch (err: any) {
-      toast.error(err?.response?.data?.message || "Failed to publish form");
+    } catch (err: unknown) {
+      toast.error(getRecruitmentErrorMessage(err, "Failed to publish form"));
     }
   };
 
@@ -268,14 +272,13 @@ export default function ApplicationFormBuilderPage() {
       });
       toast.success("Public link settings updated");
       setShowLinkModal(false);
-    } catch (err: any) {
-      toast.error(err?.response?.data?.message || "Failed to update link settings");
+    } catch (err: unknown) {
+      toast.error(getRecruitmentErrorMessage(err, "Failed to update link settings"));
     }
   };
 
   const handleCopyUrl = async () => {
-    if (!data?.job?.applicationToken) return;
-    const url = getPublicApplicationUrl(data.job.applicationToken);
+    const url = getPublicApplicationUrl(job.applicationToken);
     try {
       await navigator.clipboard.writeText(url);
       setCopied(true);
@@ -286,27 +289,6 @@ export default function ApplicationFormBuilderPage() {
     }
   };
 
-  if (isLoading) {
-    return (
-      <div className="p-16 text-center text-slate-500">
-        <Loader2 className="w-8 h-8 animate-spin mx-auto mb-3 text-blue-600" />
-        <p className="text-sm font-semibold">Loading Form Builder...</p>
-      </div>
-    );
-  }
-
-  if (error || !data?.job) {
-    return (
-      <div className="p-12 text-center space-y-3">
-        <h2 className="text-lg font-bold text-slate-900 dark:text-white">Job Position Not Found</h2>
-        <Link href="/admin/careers" className="text-sm text-blue-600 hover:underline">
-          Back to Recruitment Dashboard
-        </Link>
-      </div>
-    );
-  }
-
-  const job = data.job;
   const publicUrl = getPublicApplicationUrl(job.applicationToken);
 
   return (
@@ -443,9 +425,8 @@ export default function ApplicationFormBuilderPage() {
 
       {/* 3-Column Form Builder Workspace */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
-        {/* LEFT PALETTE: Standard Fields + Custom Question Types + Starter Templates */}
+        {/* LEFT PALETTE */}
         <div className="lg:col-span-3 space-y-4">
-          {/* Starter Templates */}
           <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 space-y-2.5">
             <div className="flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-wider text-slate-700 dark:text-slate-200">
               <Sparkles className="w-3.5 h-3.5 text-blue-600" />
@@ -473,7 +454,6 @@ export default function ApplicationFormBuilderPage() {
             </div>
           </div>
 
-          {/* Standard Candidate Fields Toggle List */}
           <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 space-y-3">
             <div className="text-xs font-extrabold uppercase tracking-wider text-slate-700 dark:text-slate-200">
               Standard Candidate Fields
@@ -512,7 +492,6 @@ export default function ApplicationFormBuilderPage() {
             </div>
           </div>
 
-          {/* Add Custom Question by Type (All 14 Types) */}
           <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 space-y-3">
             <div className="text-xs font-extrabold uppercase tracking-wider text-slate-700 dark:text-slate-200">
               Add Custom Question
@@ -535,7 +514,7 @@ export default function ApplicationFormBuilderPage() {
           </div>
         </div>
 
-        {/* CENTER CANVAS: Configured Form Questions */}
+        {/* CENTER CANVAS */}
         <div className="lg:col-span-5 space-y-3">
           <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 flex items-center justify-between">
             <div>
@@ -669,7 +648,7 @@ export default function ApplicationFormBuilderPage() {
           )}
         </div>
 
-        {/* RIGHT INSPECTOR: Edit Selected Question */}
+        {/* RIGHT INSPECTOR */}
         <div className="lg:col-span-4 lg:sticky lg:top-6">
           <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 space-y-4">
             <div className="flex items-center gap-2 border-b border-slate-100 dark:border-slate-800 pb-3">
@@ -803,7 +782,6 @@ export default function ApplicationFormBuilderPage() {
                   </label>
                 </div>
 
-                {/* Options Editor */}
                 {OPTION_SUPPORTED_TYPES.includes(selectedField.type) && (
                   <div className="pt-2 border-t border-slate-100 dark:border-slate-800 space-y-2">
                     <div className="flex items-center justify-between">
@@ -854,7 +832,6 @@ export default function ApplicationFormBuilderPage() {
                   </div>
                 )}
 
-                {/* Validation Rules */}
                 {["short_text", "long_text"].includes(selectedField.type) && (
                   <div className="pt-2 border-t border-slate-100 dark:border-slate-800 grid grid-cols-2 gap-2.5">
                     <div>
@@ -1008,7 +985,7 @@ export default function ApplicationFormBuilderPage() {
       <AdminModal
         isOpen={showLinkModal}
         onClose={() => setShowLinkModal(false)}
-        title={`Application Link & QR Settings`}
+        title="Application Link & QR Settings"
       >
         <div className="space-y-6">
           <QRCodeShareCard
@@ -1016,7 +993,10 @@ export default function ApplicationFormBuilderPage() {
             jobTitle={job.title}
           />
 
-          <form onSubmit={handleSaveLinkSettings} className="space-y-4 pt-4 border-t border-slate-200 dark:border-slate-800 text-xs">
+          <form
+            onSubmit={handleSaveLinkSettings}
+            className="space-y-4 pt-4 border-t border-slate-200 dark:border-slate-800 text-xs"
+          >
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
                 <label className="block font-bold text-slate-600 dark:text-slate-400 mb-1">
@@ -1103,5 +1083,39 @@ export default function ApplicationFormBuilderPage() {
         </div>
       </AdminModal>
     </div>
+  );
+}
+
+export default function ApplicationFormBuilderPage() {
+  const params = useParams();
+  const jobId = String(params.jobId || "");
+  const { data, isLoading, error } = useJobFormBuilderQuery(jobId);
+
+  if (isLoading) {
+    return (
+      <div className="p-16 text-center text-slate-500">
+        <Loader2 className="w-8 h-8 animate-spin mx-auto mb-3 text-blue-600" />
+        <p className="text-sm font-semibold">Loading Form Builder...</p>
+      </div>
+    );
+  }
+
+  if (error || !data?.job) {
+    return (
+      <div className="p-12 text-center space-y-3">
+        <h2 className="text-lg font-bold text-slate-900 dark:text-white">Job Position Not Found</h2>
+        <Link href="/admin/careers" className="text-sm text-blue-600 hover:underline">
+          Back to Recruitment Dashboard
+        </Link>
+      </div>
+    );
+  }
+
+  return (
+    <FormBuilderWorkspace
+      key={`${data.job._id}:${data.draftForm?.updatedAt || data.job.updatedAt}`}
+      jobId={jobId}
+      data={data}
+    />
   );
 }

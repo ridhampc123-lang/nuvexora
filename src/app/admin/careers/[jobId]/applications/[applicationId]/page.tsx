@@ -6,11 +6,10 @@ import { useParams, useRouter } from "next/navigation";
 import { toast } from "sonner";
 import {
   ArrowLeft,
-  Calendar,
   CheckCircle2,
-  Clock,
   Download,
   ExternalLink,
+  Eye,
   FileText,
   History,
   Loader2,
@@ -22,13 +21,22 @@ import {
   XCircle,
 } from "lucide-react";
 import {
+  ExpandPreviewButton,
+  ResumePreviewModal,
+  ResumePreviewViewer,
+  type PreviewableFileInfo,
+} from "@/components/recruitment/resume-preview";
+import {
   useAddApplicationNoteMutation,
   useApplicationDetailsQuery,
   useDeleteApplicationNoteMutation,
   useDeleteCandidateApplicationMutation,
   useUpdateApplicationStatusMutation,
 } from "@/hooks/use-recruitment-queries";
-import { downloadCandidateAttachment } from "@/lib/api/recruitment-api";
+import {
+  downloadCandidateAttachment,
+  getRecruitmentErrorMessage,
+} from "@/lib/api/recruitment-api";
 import { ApplicationStatusBadge } from "@/components/recruitment/status-badge";
 import {
   APPLICATION_STATUS_LIST,
@@ -66,6 +74,8 @@ export default function CandidateProfilePage() {
 
   const [statusReason, setStatusReason] = useState("");
   const [noteInput, setNoteInput] = useState("");
+  const [previewModalFile, setPreviewModalFile] = useState<PreviewableFileInfo | null>(null);
+  const [selectedInlineFileId, setSelectedInlineFileId] = useState<string | null>(null);
 
   const application: JobApplicationItem | undefined = data?.application;
   const job = data?.job;
@@ -97,8 +107,8 @@ export default function CandidateProfilePage() {
       });
       setStatusReason("");
       toast.success(`Application marked as ${newStatus}`);
-    } catch (err: any) {
-      toast.error(err?.response?.data?.message || "Failed to update status");
+    } catch (err: unknown) {
+      toast.error(getRecruitmentErrorMessage(err, "Failed to update status"));
     }
   };
 
@@ -109,8 +119,8 @@ export default function CandidateProfilePage() {
       await addNoteMutation.mutateAsync({ applicationId, note: noteInput.trim() });
       setNoteInput("");
       toast.success("Internal note saved");
-    } catch (err: any) {
-      toast.error(err?.response?.data?.message || "Failed to save note");
+    } catch (err: unknown) {
+      toast.error(getRecruitmentErrorMessage(err, "Failed to save note"));
     }
   };
 
@@ -144,8 +154,8 @@ export default function CandidateProfilePage() {
       await deleteAppMutation.mutateAsync(applicationId);
       toast.success("Application deleted");
       router.push(`/admin/careers/${jobId}/applications`);
-    } catch (err: any) {
-      toast.error(err?.response?.data?.message || "Failed to delete application");
+    } catch (err: unknown) {
+      toast.error(getRecruitmentErrorMessage(err, "Failed to delete application"));
     }
   };
 
@@ -177,22 +187,38 @@ export default function CandidateProfilePage() {
   const attachments = application.attachments || [];
   const primaryResume =
     application.resumeFile || attachments.find((a) => a.isResume) || attachments[0];
+  const activeInlineFile: PreviewableFileInfo | null =
+    (selectedInlineFileId
+      ? attachments.find((a) => a.fileId === selectedInlineFileId)
+      : null) ||
+    primaryResume ||
+    null;
 
   const renderAnswerValue = (ans: ApplicationAnswer) => {
     if (ans.type === "file_upload" || ans.type === "resume_upload") {
       const att = attachments.find((a) => a.fieldId === ans.fieldId);
       if (att) {
         return (
-          <button
-            type="button"
-            onClick={() => handleDownloadFile(att.fileId, att.originalName)}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-blue-50 dark:bg-blue-950/60 text-blue-700 dark:text-blue-300 hover:bg-blue-100 text-xs font-bold cursor-pointer"
-          >
-            <Download className="w-3.5 h-3.5" />
-            <span>
-              {att.originalName} ({(att.sizeBytes / 1024).toFixed(1)} KB)
-            </span>
-          </button>
+          <div className="flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              onClick={() => setPreviewModalFile(att)}
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-800 dark:text-slate-200 hover:bg-slate-200 text-xs font-bold cursor-pointer"
+            >
+              <Eye className="w-3.5 h-3.5 text-blue-600" />
+              <span>Preview</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => handleDownloadFile(att.fileId, att.originalName)}
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-blue-50 dark:bg-blue-950/60 text-blue-700 dark:text-blue-300 hover:bg-blue-100 text-xs font-bold cursor-pointer"
+            >
+              <Download className="w-3.5 h-3.5" />
+              <span>
+                {att.originalName} ({(att.sizeBytes / 1024).toFixed(1)} KB)
+              </span>
+            </button>
+          </div>
         );
       }
     }
@@ -267,14 +293,24 @@ export default function CandidateProfilePage() {
 
         <div className="flex flex-wrap items-center gap-2">
           {primaryResume && (
-            <button
-              type="button"
-              onClick={() => handleDownloadFile(primaryResume.fileId, primaryResume.originalName)}
-              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold shadow-xs cursor-pointer"
-            >
-              <Download className="w-3.5 h-3.5" />
-              <span>Download Resume</span>
-            </button>
+            <>
+              <button
+                type="button"
+                onClick={() => setPreviewModalFile(primaryResume)}
+                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-slate-900 dark:bg-slate-800 hover:bg-slate-800 text-white text-xs font-bold shadow-xs cursor-pointer"
+              >
+                <Eye className="w-3.5 h-3.5" />
+                <span>Preview Resume</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => handleDownloadFile(primaryResume.fileId, primaryResume.originalName)}
+                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold shadow-xs cursor-pointer"
+              >
+                <Download className="w-3.5 h-3.5" />
+                <span>Download Resume</span>
+              </button>
+            </>
           )}
 
           <button
@@ -346,6 +382,45 @@ export default function CandidateProfilePage() {
             </section>
           ))}
 
+          {/* Inline Resume Preview Section */}
+          {activeInlineFile && (
+            <section className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-6 shadow-xs space-y-4">
+              <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 dark:border-slate-800 pb-3">
+                <div>
+                  <h2 className="text-sm font-extrabold uppercase tracking-wider text-slate-900 dark:text-white">
+                    Resume Preview
+                  </h2>
+                  <p className="text-xs text-slate-500 mt-0.5">
+                    {activeInlineFile.originalName}
+                  </p>
+                </div>
+
+                <div className="flex flex-wrap items-center gap-2">
+                  {attachments.length > 1 && (
+                    <select
+                      value={activeInlineFile.fileId}
+                      onChange={(e) => setSelectedInlineFileId(e.target.value)}
+                      className="px-3 py-1.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-xs font-semibold outline-none"
+                    >
+                      {attachments.map((att) => (
+                        <option key={att.fileId} value={att.fileId}>
+                          {att.fieldLabel}: {att.originalName}
+                        </option>
+                      ))}
+                    </select>
+                  )}
+                  <ExpandPreviewButton onClick={() => setPreviewModalFile(activeInlineFile)} />
+                </div>
+              </div>
+
+              <ResumePreviewViewer
+                applicationId={applicationId}
+                file={activeInlineFile}
+                heightClassName="h-[580px]"
+              />
+            </section>
+          )}
+
           {/* All Attachments Section */}
           <section className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-6 shadow-xs space-y-4">
             <h2 className="text-sm font-extrabold uppercase tracking-wider text-slate-900 dark:text-white border-b border-slate-100 dark:border-slate-800 pb-3">
@@ -373,14 +448,24 @@ export default function CandidateProfilePage() {
                         </div>
                       </div>
                     </div>
-                    <button
-                      type="button"
-                      onClick={() => handleDownloadFile(att.fileId, att.originalName)}
-                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 hover:bg-slate-100 text-xs font-bold text-slate-800 dark:text-slate-200 shrink-0 cursor-pointer"
-                    >
-                      <Download className="w-3.5 h-3.5" />
-                      <span>Download</span>
-                    </button>
+                    <div className="flex items-center gap-2 shrink-0">
+                      <button
+                        type="button"
+                        onClick={() => setPreviewModalFile(att)}
+                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-blue-50 dark:bg-blue-950/60 text-blue-700 dark:text-blue-300 hover:bg-blue-100 text-xs font-bold cursor-pointer"
+                      >
+                        <Eye className="w-3.5 h-3.5" />
+                        <span>Preview</span>
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => handleDownloadFile(att.fileId, att.originalName)}
+                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 hover:bg-slate-100 text-xs font-bold text-slate-800 dark:text-slate-200 cursor-pointer"
+                      >
+                        <Download className="w-3.5 h-3.5" />
+                        <span>Download</span>
+                      </button>
+                    </div>
                   </div>
                 ))}
               </div>
@@ -546,6 +631,14 @@ export default function CandidateProfilePage() {
           </section>
         </div>
       </div>
+
+      <ResumePreviewModal
+        isOpen={Boolean(previewModalFile)}
+        onClose={() => setPreviewModalFile(null)}
+        applicationId={applicationId}
+        candidateName={application.candidateInformation?.fullName || "Candidate"}
+        file={previewModalFile}
+      />
     </div>
   );
 }

@@ -12,12 +12,23 @@ import type {
 // ADMIN RECRUITMENT API
 // ============================================================================
 
+export const getRecruitmentErrorMessage = (err: unknown, fallback: string): string => {
+  if (err && typeof err === "object") {
+    const maybeAxios = err as { response?: { data?: { message?: string } }; message?: string };
+    if (maybeAxios.response?.data?.message) return maybeAxios.response.data.message;
+    if (maybeAxios.message) return maybeAxios.message;
+  }
+  return fallback;
+};
+
 export const getRecruitmentJobs = async (): Promise<JobPositionItem[]> => {
   const { data } = await apiClient.get("/admin/recruitment/jobs");
   return Array.isArray(data.data) ? data.data : [];
 };
 
-export const createRecruitmentJob = async (payload: Record<string, any>): Promise<JobPositionItem> => {
+export const createRecruitmentJob = async (
+  payload: Record<string, unknown>
+): Promise<JobPositionItem> => {
   const { data } = await apiClient.post("/admin/recruitment/jobs", payload);
   return data.data;
 };
@@ -32,7 +43,7 @@ export const updateRecruitmentJob = async ({
   ...payload
 }: {
   jobId: string;
-  [key: string]: any;
+  [key: string]: unknown;
 }): Promise<JobPositionItem> => {
   const { data } = await apiClient.patch(`/admin/recruitment/jobs/${jobId}`, payload);
   return data.data;
@@ -172,6 +183,23 @@ export const deleteCandidateApplication = async (applicationId: string) => {
   return data.data;
 };
 
+export const fetchCandidateAttachmentBlob = async (
+  applicationId: string,
+  fileId: string,
+  fallbackMimeType = "application/pdf"
+): Promise<{ blob: Blob; mimeType: string }> => {
+  const response = await apiClient.get(
+    `/admin/recruitment/applications/${applicationId}/files/${fileId}?inline=true`,
+    { responseType: "blob" }
+  );
+  const contentType =
+    (response.headers?.["content-type"] as string | undefined) ||
+    response.data?.type ||
+    fallbackMimeType;
+  const blob = new Blob([response.data], { type: contentType });
+  return { blob, mimeType: contentType };
+};
+
 export const downloadCandidateAttachment = async (
   applicationId: string,
   fileId: string,
@@ -213,7 +241,7 @@ export const getPublicApplicationByToken = async (
 
 export const submitPublicApplication = async (
   token: string,
-  answers: Record<string, any>,
+  answers: Record<string, unknown>,
   filesByFieldId: Record<string, File>
 ) => {
   const formData = new FormData();

@@ -6,17 +6,13 @@ import { useParams } from "next/navigation";
 import { toast } from "sonner";
 import {
   ArrowLeft,
-  Calendar,
   Check,
   CheckCircle2,
-  ChevronLeft,
-  ChevronRight,
   Copy,
   Download,
   ExternalLink,
   Eye,
   FileText,
-  Filter,
   Loader2,
   Mail,
   Phone,
@@ -32,10 +28,18 @@ import {
   useJobApplicationsQuery,
   useUpdateApplicationStatusMutation,
 } from "@/hooks/use-recruitment-queries";
-import { downloadCandidateAttachment } from "@/lib/api/recruitment-api";
-import { ApplicationStatusBadge, JobStatusBadge } from "@/components/recruitment/status-badge";
+import {
+  downloadCandidateAttachment,
+  getRecruitmentErrorMessage,
+} from "@/lib/api/recruitment-api";
+import { JobStatusBadge } from "@/components/recruitment/status-badge";
 import { getPublicApplicationUrl } from "@/components/recruitment/qr-code-card";
+import { ChevronLeft, ChevronRight } from "lucide-react";
 import { AdminModal } from "@/components/admin/admin-modal";
+import {
+  ResumePreviewModal,
+  type PreviewableFileInfo,
+} from "@/components/recruitment/resume-preview";
 import {
   APPLICATION_STATUS_LIST,
   type ApplicationStatus,
@@ -55,6 +59,11 @@ export default function PositionApplicationsPage() {
   const [page, setPage] = useState(1);
   const [copiedLink, setCopiedLink] = useState(false);
   const [deleteTarget, setDeleteTarget] = useState<JobApplicationItem | null>(null);
+  const [previewTarget, setPreviewTarget] = useState<{
+    applicationId: string;
+    candidateName: string;
+    file: PreviewableFileInfo;
+  } | null>(null);
 
   const { data, isLoading, isFetching } = useJobApplicationsQuery(jobId, {
     search,
@@ -80,9 +89,23 @@ export default function PositionApplicationsPage() {
     try {
       await updateStatusMutation.mutateAsync({ applicationId, status: newStatus });
       toast.success(`Candidate status updated to ${newStatus}`);
-    } catch (err: any) {
-      toast.error(err?.response?.data?.message || "Failed to update status");
+    } catch (err: unknown) {
+      toast.error(getRecruitmentErrorMessage(err, "Failed to update status"));
     }
+  };
+
+  const handlePreviewResume = (app: JobApplicationItem) => {
+    const resume =
+      app.resumeFile || app.attachments?.find((a) => a.isResume) || app.attachments?.[0];
+    if (!resume) {
+      toast.error("No resume or attachment uploaded by this candidate.");
+      return;
+    }
+    setPreviewTarget({
+      applicationId: app._id,
+      candidateName: app.candidateInformation?.fullName || "Candidate",
+      file: resume,
+    });
   };
 
   const handleDownloadResume = async (app: JobApplicationItem) => {
@@ -105,8 +128,8 @@ export default function PositionApplicationsPage() {
       await deleteAppMutation.mutateAsync(deleteTarget._id);
       toast.success("Candidate application deleted");
       setDeleteTarget(null);
-    } catch (err: any) {
-      toast.error(err?.response?.data?.message || "Failed to delete application");
+    } catch (err: unknown) {
+      toast.error(getRecruitmentErrorMessage(err, "Failed to delete application"));
     }
   };
 
@@ -452,14 +475,24 @@ export default function PositionApplicationsPage() {
                           </Link>
 
                           {hasAttachment && (
-                            <button
-                              type="button"
-                              onClick={() => handleDownloadResume(app)}
-                              className="p-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 text-slate-700 dark:text-slate-200 cursor-pointer"
-                              title="Download Resume"
-                            >
-                              <Download className="w-3.5 h-3.5" />
-                            </button>
+                            <>
+                              <button
+                                type="button"
+                                onClick={() => handlePreviewResume(app)}
+                                className="p-1.5 rounded-lg bg-indigo-50 dark:bg-indigo-950/50 hover:bg-indigo-100 text-indigo-700 dark:text-indigo-300 cursor-pointer"
+                                title="Preview Resume (No Download)"
+                              >
+                                <FileText className="w-3.5 h-3.5" />
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => handleDownloadResume(app)}
+                                className="p-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 text-slate-700 dark:text-slate-200 cursor-pointer"
+                                title="Download Resume"
+                              >
+                                <Download className="w-3.5 h-3.5" />
+                              </button>
+                            </>
                           )}
 
                           <button
@@ -571,6 +604,13 @@ export default function PositionApplicationsPage() {
           </div>
         </AdminModal>
       )}
+      <ResumePreviewModal
+        isOpen={Boolean(previewTarget)}
+        onClose={() => setPreviewTarget(null)}
+        applicationId={previewTarget?.applicationId || ""}
+        candidateName={previewTarget?.candidateName || "Candidate"}
+        file={previewTarget?.file || null}
+      />
     </div>
   );
 }
