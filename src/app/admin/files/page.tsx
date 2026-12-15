@@ -25,6 +25,7 @@ import { toast } from "sonner";
 import { useAdminMediaQuery, useDeleteAdminMediaMutation } from "@/hooks/use-api-queries";
 import { uploadAdminImage } from "@/lib/api/admin-api";
 import { useQueryClient } from "@tanstack/react-query";
+import { usePermissions } from "@/providers/access-provider";
 
 interface MediaItem {
   _id: string;
@@ -40,6 +41,11 @@ interface MediaItem {
 }
 
 export default function FilesPage() {
+  const { hasAnyPermission } = usePermissions();
+  const canUpload = hasAnyPermission("files.upload", "media.upload");
+  const canDownload = hasAnyPermission("files.download", "media.download");
+  const canDelete = hasAnyPermission("files.delete", "media.delete");
+
   const [searchTerm, setSearchTerm] = useState("");
   const [isUploading, setIsUploading] = useState(false);
   const [downloadingId, setDownloadingId] = useState<string | null>(null);
@@ -89,12 +95,10 @@ export default function FilesPage() {
       const headers: Record<string, string> = {};
       if (token) headers["Authorization"] = `Bearer ${token}`;
 
-      // 1. Try download via backend streaming route (bypasses CORS & sets exact filename header)
+      // 1. Try download via backend streaming route (Authorization header carries JWT)
       let downloaded = false;
       try {
-        const downloadUrl = token
-          ? `/api/v1/admin/media/${fileId}/download?token=${encodeURIComponent(token)}`
-          : `/api/v1/admin/media/${fileId}/download`;
+        const downloadUrl = `/api/v1/admin/media/${fileId}/download`;
         const res = await fetch(downloadUrl, { headers });
         if (res.ok) {
           const blob = await res.blob();
@@ -299,47 +303,51 @@ export default function FilesPage() {
           </p>
         </div>
 
-        <button
-          onClick={() => fileInputRef.current?.click()}
-          disabled={isUploading}
-          className="relative z-10 px-5 py-3 rounded-2xl bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 text-white font-bold text-xs shadow-lg shadow-blue-600/30 transition-all flex items-center justify-center gap-2 disabled:opacity-50 cursor-pointer"
-        >
-          {isUploading ? (
-            <>
-              <Loader2 className="w-4 h-4 animate-spin" />
-              <span>Uploading Asset...</span>
-            </>
-          ) : (
-            <>
-              <Upload className="w-4 h-4" />
-              <span>Upload New Asset</span>
-            </>
-          )}
-        </button>
+        {canUpload && (
+          <button
+            onClick={() => fileInputRef.current?.click()}
+            disabled={isUploading}
+            className="relative z-10 px-5 py-3 rounded-2xl bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 text-white font-bold text-xs shadow-lg shadow-blue-600/30 transition-all flex items-center justify-center gap-2 disabled:opacity-50 cursor-pointer"
+          >
+            {isUploading ? (
+              <>
+                <Loader2 className="w-4 h-4 animate-spin" />
+                <span>Uploading Asset...</span>
+              </>
+            ) : (
+              <>
+                <Upload className="w-4 h-4" />
+                <span>Upload New Asset</span>
+              </>
+            )}
+          </button>
+        )}
       </div>
 
       {/* Drag & Drop Upload Dropzone */}
-      <div
-        onDragOver={handleDragOver}
-        onDragLeave={handleDragLeave}
-        onDrop={handleDrop}
-        onClick={() => fileInputRef.current?.click()}
-        className={`border-2 border-dashed rounded-3xl p-6 sm:p-8 text-center transition-all cursor-pointer flex flex-col items-center justify-center gap-2 ${
-          isDragging
-            ? "border-blue-500 bg-blue-50/80 dark:bg-blue-950/30 scale-[1.01]"
-            : "border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/60 hover:border-blue-400 dark:hover:border-blue-500 hover:bg-slate-50/50"
-        }`}
-      >
-        <div className="w-12 h-12 rounded-2xl bg-blue-50 dark:bg-blue-950/60 text-blue-600 flex items-center justify-center shadow-inner">
-          <Upload className="w-6 h-6" />
+      {canUpload && (
+        <div
+          onDragOver={handleDragOver}
+          onDragLeave={handleDragLeave}
+          onDrop={handleDrop}
+          onClick={() => fileInputRef.current?.click()}
+          className={`border-2 border-dashed rounded-3xl p-6 sm:p-8 text-center transition-all cursor-pointer flex flex-col items-center justify-center gap-2 ${
+            isDragging
+              ? "border-blue-500 bg-blue-50/80 dark:bg-blue-950/30 scale-[1.01]"
+              : "border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/60 hover:border-blue-400 dark:hover:border-blue-500 hover:bg-slate-50/50"
+          }`}
+        >
+          <div className="w-12 h-12 rounded-2xl bg-blue-50 dark:bg-blue-950/60 text-blue-600 flex items-center justify-center shadow-inner">
+            <Upload className="w-6 h-6" />
+          </div>
+          <div className="text-sm font-bold text-slate-800 dark:text-slate-200">
+            Drag & Drop assets here, or <span className="text-blue-600 dark:text-sky-400 underline decoration-2 underline-offset-4">browse files</span>
+          </div>
+          <div className="text-xs text-slate-400">
+            Supports PNG, JPG, WEBP, SVG, PDF, DOCX, XLSX, ZIP, and text documents up to 50 MB
+          </div>
         </div>
-        <div className="text-sm font-bold text-slate-800 dark:text-slate-200">
-          Drag & Drop assets here, or <span className="text-blue-600 dark:text-sky-400 underline decoration-2 underline-offset-4">browse files</span>
-        </div>
-        <div className="text-xs text-slate-400">
-          Supports PNG, JPG, WEBP, SVG, PDF, DOCX, XLSX, ZIP, and text documents up to 50 MB
-        </div>
-      </div>
+      )}
 
       {/* Storage Indicator & Controls */}
       <div className="p-6 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm flex flex-col sm:flex-row items-center justify-between gap-4">
@@ -462,19 +470,21 @@ export default function FilesPage() {
                           </button>
 
                           {/* Direct Download Button */}
-                          <button
-                            type="button"
-                            onClick={() => handleDownload(file)}
-                            disabled={isDownloading}
-                            className="p-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-emerald-50 dark:hover:bg-emerald-950/60 text-slate-600 dark:text-slate-300 hover:text-emerald-600 transition-colors disabled:opacity-50 cursor-pointer"
-                            title="Download Asset"
-                          >
-                            {isDownloading ? (
-                              <Loader2 className="w-3.5 h-3.5 animate-spin text-emerald-600" />
-                            ) : (
-                              <Download className="w-3.5 h-3.5" />
-                            )}
-                          </button>
+                          {canDownload && (
+                            <button
+                              type="button"
+                              onClick={() => handleDownload(file)}
+                              disabled={isDownloading}
+                              className="p-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-emerald-50 dark:hover:bg-emerald-950/60 text-slate-600 dark:text-slate-300 hover:text-emerald-600 transition-colors disabled:opacity-50 cursor-pointer"
+                              title="Download Asset"
+                            >
+                              {isDownloading ? (
+                                <Loader2 className="w-3.5 h-3.5 animate-spin text-emerald-600" />
+                              ) : (
+                                <Download className="w-3.5 h-3.5" />
+                              )}
+                            </button>
+                          )}
 
                           {/* Copy Link Button */}
                           <button
@@ -491,14 +501,16 @@ export default function FilesPage() {
                           </button>
 
                           {/* Delete Button */}
-                          <button
-                            type="button"
-                            onClick={() => handleDelete(file._id, file.filename)}
-                            className="p-2 rounded-xl bg-rose-50 dark:bg-rose-950/40 hover:bg-rose-100 dark:hover:bg-rose-900/60 text-rose-600 transition-colors cursor-pointer"
-                            title="Delete Asset"
-                          >
-                            <Trash2 className="w-3.5 h-3.5" />
-                          </button>
+                          {canDelete && (
+                            <button
+                              type="button"
+                              onClick={() => handleDelete(file._id, file.filename)}
+                              className="p-2 rounded-xl bg-rose-50 dark:bg-rose-950/40 hover:bg-rose-100 dark:hover:bg-rose-900/60 text-rose-600 transition-colors cursor-pointer"
+                              title="Delete Asset"
+                            >
+                              <Trash2 className="w-3.5 h-3.5" />
+                            </button>
+                          )}
                         </div>
                       </td>
                     </tr>
@@ -683,33 +695,37 @@ export default function FilesPage() {
               </div>
 
               <div className="flex items-center gap-2">
-                <button
-                  type="button"
-                  onClick={() => handleDelete(selectedFile._id, selectedFile.filename)}
-                  className="px-3.5 py-2 rounded-xl bg-rose-50 dark:bg-rose-950/40 hover:bg-rose-100 text-rose-600 font-bold text-xs flex items-center gap-1.5 transition-colors cursor-pointer"
-                >
-                  <Trash2 className="w-3.5 h-3.5" />
-                  <span>Delete</span>
-                </button>
+                {canDelete && (
+                  <button
+                    type="button"
+                    onClick={() => handleDelete(selectedFile._id, selectedFile.filename)}
+                    className="px-3.5 py-2 rounded-xl bg-rose-50 dark:bg-rose-950/40 hover:bg-rose-100 text-rose-600 font-bold text-xs flex items-center gap-1.5 transition-colors cursor-pointer"
+                  >
+                    <Trash2 className="w-3.5 h-3.5" />
+                    <span>Delete</span>
+                  </button>
+                )}
 
-                <button
-                  type="button"
-                  onClick={() => handleDownload(selectedFile)}
-                  disabled={downloadingId === selectedFile._id}
-                  className="px-5 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-bold text-xs shadow-md shadow-blue-600/30 flex items-center gap-2 transition-all cursor-pointer disabled:opacity-50"
-                >
-                  {downloadingId === selectedFile._id ? (
-                    <>
-                      <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                      <span>Downloading...</span>
-                    </>
-                  ) : (
-                    <>
-                      <Download className="w-3.5 h-3.5" />
-                      <span>Download File</span>
-                    </>
-                  )}
-                </button>
+                {canDownload && (
+                  <button
+                    type="button"
+                    onClick={() => handleDownload(selectedFile)}
+                    disabled={downloadingId === selectedFile._id}
+                    className="px-5 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-bold text-xs shadow-md shadow-blue-600/30 flex items-center gap-2 transition-all cursor-pointer disabled:opacity-50"
+                  >
+                    {downloadingId === selectedFile._id ? (
+                      <>
+                        <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                        <span>Downloading...</span>
+                      </>
+                    ) : (
+                      <>
+                        <Download className="w-3.5 h-3.5" />
+                        <span>Download File</span>
+                      </>
+                    )}
+                  </button>
+                )}
               </div>
             </div>
           </div>

@@ -10,11 +10,14 @@ const routes = [
   "/portfolio",
   "/case-studies",
   "/careers",
+  "/career-assistance",
   "/blog",
   "/contact",
   "/book-consultation",
   "/privacy-policy",
   "/terms",
+  "/refund-policy",
+  "/data-deletion",
 ];
 
 export default function sitemap(): MetadataRoute.Sitemap {

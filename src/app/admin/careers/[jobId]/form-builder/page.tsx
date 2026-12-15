@@ -2,7 +2,7 @@
 
 import React, { useMemo, useRef, useState } from "react";
 import Link from "next/link";
-import { useParams } from "next/navigation";
+import { useParams, usePathname } from "next/navigation";
 import { toast } from "sonner";
 import {
   ArrowDown,
@@ -290,6 +290,10 @@ function FormBuilderWorkspace({
   };
 
   const publicUrl = getPublicApplicationUrl(job.applicationToken);
+  const pathname = usePathname();
+  const recruitmentBasePath = pathname.startsWith("/employee/workspace/recruitment")
+    ? "/employee/workspace/recruitment"
+    : "/admin/careers";
 
   return (
     <div className="space-y-5 max-w-[1440px] mx-auto pb-16">
@@ -297,7 +301,7 @@ function FormBuilderWorkspace({
       <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-5 shadow-sm flex flex-col xl:flex-row xl:items-center justify-between gap-4">
         <div className="flex items-start gap-3.5">
           <Link
-            href="/admin/careers"
+            href={recruitmentBasePath}
             className="p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 transition-colors mt-0.5"
             title="Back to Recruitment Dashboard"
           >
@@ -336,7 +340,7 @@ function FormBuilderWorkspace({
 
         <div className="flex flex-wrap items-center gap-2">
           <Link
-            href={`/admin/careers/${job._id}/applications`}
+            href={`${recruitmentBasePath}/${job._id}/applications`}
             className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-xs font-bold text-slate-700 dark:text-slate-200"
           >
             <Users className="w-3.5 h-3.5" />

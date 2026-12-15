@@ -59,6 +59,32 @@ export function SocketProvider({ children }: { children: React.ReactNode }) {
     socketInstance.on("task_update", handleRealtimeUpdate);
     socketInstance.on("project_update", handleRealtimeUpdate);
 
+    socketInstance.on("permissions_updated", () => {
+      queryClient.invalidateQueries({ queryKey: ["portalAccess"] });
+      queryClient.refetchQueries({ queryKey: ["portalAccess"] });
+      if (typeof window !== "undefined") {
+        window.dispatchEvent(new CustomEvent("nuvexora:permission-revision-changed"));
+      }
+    });
+
+    socketInstance.on("account_status_changed", (payload: any) => {
+      queryClient.invalidateQueries({ queryKey: ["portalAccess"] });
+      if (typeof window !== "undefined") {
+        if (payload?.status && payload.status !== "active") {
+          window.dispatchEvent(
+            new CustomEvent("nuvexora:account-blocked", {
+              detail: {
+                status: payload.status,
+                message: `Your account has been ${payload.status} by an administrator.`,
+              },
+            })
+          );
+        } else {
+          window.dispatchEvent(new CustomEvent("nuvexora:permission-revision-changed"));
+        }
+      }
+    });
+
     // Fallback periodic background sync every 12 seconds to guarantee automated refresh across tabs
     const autoRefreshInterval = setInterval(() => {
       queryClient.invalidateQueries();

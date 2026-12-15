@@ -2,15 +2,33 @@
 
 import React, { createContext, useContext, useState, useEffect } from "react";
 
+export type PortalUserRole =
+  | "SUPER_ADMIN"
+  | "ADMIN"
+  | "MANAGER"
+  | "DEVELOPER"
+  | "DESIGNER"
+  | "QA_ENGINEER"
+  | "HR"
+  | "SALES"
+  | "MARKETING"
+  | "FINANCE"
+  | "EMPLOYEE"
+  | "CLIENT"
+  | "USER";
+
 export interface UserSession {
   id?: string;
   email: string;
   name: string;
-  role: "SUPER_ADMIN" | "ADMIN" | "CLIENT" | "EMPLOYEE";
+  role: PortalUserRole;
   avatar?: string;
   companyName?: string;
   department?: string;
   jobTitle?: string;
+  employeeId?: string;
+  permissions?: string[];
+  permissionRevision?: number;
 }
 
 interface AuthContextType {

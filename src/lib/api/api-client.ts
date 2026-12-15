@@ -50,9 +50,42 @@ const processQueue = (error: any, token: string | null = null) => {
 };
 
 apiClient.interceptors.response.use(
-  (response) => response,
+  (response) => {
+    if (typeof window !== "undefined") {
+      const serverRev = response.headers?.["x-permission-revision"];
+      if (serverRev) {
+        const prevRev = (window as any).__NUVEXORA_PERM_REV__;
+        if (prevRev && prevRev !== String(serverRev)) {
+          (window as any).__NUVEXORA_PERM_REV__ = String(serverRev);
+          window.dispatchEvent(new CustomEvent("nuvexora:permission-revision-changed"));
+        } else if (!prevRev) {
+          (window as any).__NUVEXORA_PERM_REV__ = String(serverRev);
+        }
+      }
+    }
+    return response;
+  },
   async (error) => {
     const originalRequest = error.config;
+
+    if (typeof window !== "undefined" && error.response?.status === 403) {
+      const msg = String(error.response?.data?.message || "");
+      const serverRev = error.response?.headers?.["x-permission-revision"];
+      if (serverRev) {
+        (window as any).__NUVEXORA_PERM_REV__ = String(serverRev);
+      }
+      if (
+        msg.toLowerCase().includes("suspended") ||
+        msg.toLowerCase().includes("deactivated") ||
+        msg.toLowerCase().includes("terminated")
+      ) {
+        window.dispatchEvent(
+          new CustomEvent("nuvexora:account-blocked", { detail: { message: msg } })
+        );
+      } else {
+        window.dispatchEvent(new CustomEvent("nuvexora:permission-revision-changed"));
+      }
+    }
 
     if (error.response?.status === 401 && !originalRequest._retry) {
       if (isRefreshing) {

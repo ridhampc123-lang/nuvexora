@@ -2,6 +2,7 @@ import React from "react";
 import { AdminSidebar } from "@/components/admin/admin-sidebar";
 import { AdminHeader } from "@/components/admin/admin-header";
 import { AuthGuard } from "@/components/auth/auth-guard";
+import { AdminRouteGuard } from "@/components/admin/admin-route-guard";
 
 export default function AdminLayout({ children }: { children: React.ReactNode }) {
   return (
@@ -11,10 +12,10 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
         <AdminSidebar />
 
         {/* Main Content Pane */}
-        <div className="flex-1 flex flex-col h-full overflow-hidden">
+        <div className="flex-1 flex flex-col min-w-0 h-full overflow-hidden">
           <AdminHeader />
-          <main className="flex-1 overflow-y-auto p-6 sm:p-8 bg-slate-50/70 dark:bg-slate-950/70" data-lenis-prevent>
-            {children}
+          <main className="flex-1 min-h-0 overflow-y-auto overscroll-contain p-6 sm:p-8 bg-slate-50/70 dark:bg-slate-950/70" data-lenis-prevent>
+            <AdminRouteGuard>{children}</AdminRouteGuard>
           </main>
         </div>
       </div>

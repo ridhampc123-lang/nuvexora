@@ -18,13 +18,55 @@ export function useLenis() {
   return useContext(LenisContext);
 }
 
+const PORTAL_ROUTE_PREFIXES = ["/admin", "/employee", "/client", "/business", "/dashboard"];
+
+function shouldPreventLenis(node: HTMLElement): boolean {
+  if (!node || typeof window === "undefined") return false;
+  if (node.hasAttribute("data-lenis-prevent") || node.closest("[data-lenis-prevent]")) {
+    return true;
+  }
+  if (node.closest('[role="dialog"], [aria-modal="true"]')) {
+    return true;
+  }
+
+  let current: HTMLElement | null = node;
+  while (current && current !== document.body && current !== document.documentElement) {
+    const style = window.getComputedStyle(current);
+    if (style.position === "fixed" && style.pointerEvents !== "none") {
+      return true;
+    }
+    const isScrollableY =
+      (style.overflowY === "auto" || style.overflowY === "scroll") &&
+      current.scrollHeight > current.clientHeight + 1;
+    if (isScrollableY) {
+      return true;
+    }
+    current = current.parentElement;
+  }
+  return false;
+}
+
 export function SmoothScrollProvider({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const [lenisInstance, setLenisInstance] = useState<Lenis | null>(null);
   const lenisRef = useRef<Lenis | null>(null);
 
+  const isPortalRoute = PORTAL_ROUTE_PREFIXES.some(
+    (prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`)
+  );
+
   useEffect(() => {
-    // Initialize Lenis with ultra-smooth settings optimized for 60-120Hz displays
+    // Portals (/admin, /employee, /client, /business) use native app-shell & drawer scrolling.
+    // Disabling Lenis on portal routes guarantees modals, drawers, sidebars, and tables never get wheel-locked.
+    if (isPortalRoute) {
+      if (lenisRef.current) {
+        lenisRef.current.destroy();
+        lenisRef.current = null;
+        setLenisInstance(null);
+      }
+      return;
+    }
+
     const lenis = new Lenis({
       duration: 0.9,
       easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
@@ -34,13 +76,12 @@ export function SmoothScrollProvider({ children }: { children: React.ReactNode }
       wheelMultiplier: 1.0,
       touchMultiplier: 1.5,
       autoResize: true,
-      prevent: (node) => node.hasAttribute("data-lenis-prevent") || !!node.closest("[data-lenis-prevent]"),
+      prevent: shouldPreventLenis,
     });
 
     lenisRef.current = lenis;
     setLenisInstance(lenis);
 
-    // Attach to global window object for fallback utility access
     if (typeof window !== "undefined") {
       (window as unknown as { __lenis?: Lenis }).__lenis = lenis;
     }
@@ -63,9 +104,8 @@ export function SmoothScrollProvider({ children }: { children: React.ReactNode }
         delete (window as unknown as { __lenis?: Lenis }).__lenis;
       }
     };
-  }, []);
+  }, [isPortalRoute]);
 
-  // Recalculate dimensions on route changes without scroll jumps
   useEffect(() => {
     if (lenisRef.current) {
       lenisRef.current.scrollTo(0, { immediate: true });

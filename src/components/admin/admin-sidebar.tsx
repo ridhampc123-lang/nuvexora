@@ -4,13 +4,14 @@ import React, { useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { NuvexoraLogoMark } from "@/components/common/nuvexora-logo-mark";
+import { usePermissions } from "@/providers/access-provider";
 import { 
   LayoutDashboard, Users, UserPlus, Briefcase, FolderKanban, CheckSquare,
   Milestone, Building2, Landmark, Clock, CalendarDays, Video, Calendar,
   MessageSquare, LifeBuoy, FileSpreadsheet, CreditCard, ScrollText, PenTool,
   FolderOpen, LineChart, PieChart, LayoutTemplate, PenBox, FolderHeart, ShieldCheck,
   Image as ImageIcon, Key, History, Settings, ChevronLeft, ChevronRight, Sparkles,
-  Coins, Database
+  Coins, Database, GraduationCap
 } from "lucide-react";
 
 const navGroups = [
@@ -40,6 +41,7 @@ const navGroups = [
     title: "HR & Recruitment",
     items: [
       { label: "Recruitment & Jobs", href: "/admin/careers", icon: UserPlus },
+      { label: "Career Assistance", href: "/admin/career-assistance", icon: GraduationCap },
       { label: "Employees", href: "/admin/employees", icon: Briefcase },
       { label: "Departments", href: "/admin/departments", icon: Landmark },
       { label: "Attendance", href: "/admin/attendance", icon: Clock },
@@ -99,6 +101,17 @@ const navGroups = [
 export function AdminSidebar() {
   const pathname = usePathname();
   const [isCollapsed, setIsCollapsed] = useState(false);
+  const { isSuperAdmin, authorizedResources } = usePermissions();
+
+  const allowedRoutes = new Set(authorizedResources.map((r) => r.route));
+  const visibleGroups = isSuperAdmin
+    ? navGroups
+    : navGroups
+        .map((g) => ({
+          ...g,
+          items: g.items.filter((item) => allowedRoutes.has(item.href)),
+        }))
+        .filter((g) => g.items.length > 0);
 
   return (
     <aside
@@ -130,7 +143,7 @@ export function AdminSidebar() {
       {/* Navigation List */}
       <nav className="flex-1 py-4 overflow-y-auto custom-scrollbar" data-lenis-prevent>
         <div className="px-3 space-y-6">
-          {navGroups.map((group, groupIndex) => (
+          {visibleGroups.map((group, groupIndex) => (
             <div key={groupIndex} className="space-y-1">
               {!isCollapsed && (
                 <h3 className="px-3 text-[10px] font-extrabold text-slate-500 uppercase tracking-widest mb-2">

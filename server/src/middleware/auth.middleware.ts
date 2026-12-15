@@ -3,9 +3,9 @@ import jwt from "jsonwebtoken";
 import { AuthenticatedRequest, IUserPayload } from "../types/index.js";
 import { ApiError } from "../utils/api-error.js";
 import { User } from "../models/user.model.js";
-import { Role } from "../models/role.model.js";
+import { PermissionService } from "../services/permission.service.js";
 
-export const verifyJWT = async (req: AuthenticatedRequest, _res: Response, next: NextFunction) => {
+export const verifyJWT = async (req: AuthenticatedRequest, res: Response, next: NextFunction) => {
   try {
     const authHeader = req.headers.authorization;
     let token = authHeader && authHeader.startsWith("Bearer ") ? authHeader.split(" ")[1] : null;
@@ -14,58 +14,61 @@ export const verifyJWT = async (req: AuthenticatedRequest, _res: Response, next:
     }
 
     if (!token) {
-      throw new ApiError(401, "Authentication token missing.");
+      throw new ApiError(401, "Authentication required.");
     }
 
     const secret = process.env.JWT_SECRET;
     if (!secret && process.env.NODE_ENV === "production") {
-      throw new ApiError(500, "Server security configuration error: JWT_SECRET missing");
+      throw new ApiError(500, "Server security configuration error");
     }
     const jwtSecret = secret || "nuvexora_dev_jwt_secret_key_minimum_32_characters_secure";
     const decoded = jwt.verify(token, jwtSecret) as IUserPayload;
 
-    const user = await User.findById(decoded.userId).select("status permissionsOverride role email name");
-    if (!user || user.status !== "active") {
-      throw new ApiError(401, "User account is suspended, deactivated, or no longer exists.");
+    const user = await User.findById(decoded.userId).select(
+      "status permissionsOverride role email name"
+    );
+    if (!user || user.status === "soft_deleted") {
+      throw new ApiError(401, "Account no longer exists.");
     }
 
-    // Resolve dynamic permissions assigned to the user's role in the database
-    const effectivePermissions: string[] = Array.isArray(user.permissionsOverride)
-      ? [...user.permissionsOverride]
-      : [];
-
-    try {
-      const roleDoc = await Role.findOne({ code: user.role }).populate("permissions");
-      if (roleDoc && Array.isArray(roleDoc.permissions)) {
-        for (const p of roleDoc.permissions as any[]) {
-          const pCode = typeof p === "string" ? p : p?.code;
-          if (pCode && !effectivePermissions.includes(pCode)) {
-            effectivePermissions.push(pCode);
-          }
-        }
-      }
-    } catch (roleErr) {
-      console.warn("Could not populate role permissions:", roleErr);
+    if (user.status !== "active") {
+      throw new ApiError(403, `Account is ${user.status}. Access blocked.`);
     }
+
+    const authz = await PermissionService.resolveAuthorizationForUser({
+      _id: user._id as any,
+      role: user.role,
+      email: user.email,
+      status: user.status,
+      permissionsOverride: user.permissionsOverride,
+    });
+
+    res.setHeader("X-Permission-Revision", String(authz.revision));
 
     req.user = {
-      userId: decoded.userId,
-      email: decoded.email,
+      userId: user._id.toString(),
+      email: user.email,
       name: user.name,
       role: user.role,
-      permissions: effectivePermissions,
+      permissions: authz.permissions,
+      employeeId: authz.employeeId,
+      permissionRevision: authz.revision,
+      resourceScopes: authz.resourceScopes,
     };
 
     next();
   } catch (error: any) {
-    next(new ApiError(401, error.message || "Invalid or expired authentication token"));
+    if (error instanceof ApiError) {
+      return next(error);
+    }
+    return next(new ApiError(401, "Invalid or expired authentication token"));
   }
 };
 
 export const requireRole = (...allowedRoles: string[]) => {
   return (req: AuthenticatedRequest, _res: Response, next: NextFunction) => {
     if (!req.user) {
-      return next(new ApiError(401, "User is not authenticated"));
+      return next(new ApiError(401, "Authentication required"));
     }
 
     if (req.user.role === "SUPER_ADMIN") {
@@ -73,7 +76,7 @@ export const requireRole = (...allowedRoles: string[]) => {
     }
 
     if (!allowedRoles.includes(req.user.role)) {
-      return next(new ApiError(403, `Access denied. Requires role: ${allowedRoles.join(" or ")}`));
+      return next(new ApiError(403, "Access denied. Insufficient role privileges."));
     }
 
     next();
@@ -87,10 +90,10 @@ export const authorizeRoles = requireRole;
 export const requirePermission = (...requiredPermissions: string[]) => {
   return (req: AuthenticatedRequest, _res: Response, next: NextFunction) => {
     if (!req.user) {
-      return next(new ApiError(401, "User is not authenticated"));
+      return next(new ApiError(401, "Authentication required"));
     }
 
-    // Super Admin has unrestricted wildcard access to all system directives
+    // Super Admin has unrestricted wildcard access
     if (req.user.role === "SUPER_ADMIN") {
       return next();
     }
@@ -100,10 +103,30 @@ export const requirePermission = (...requiredPermissions: string[]) => {
 
     if (!hasPermission) {
       return next(
-        new ApiError(
-          403,
-          `Access denied. You do not possess the required backend permission: [${requiredPermissions.join(", ")}].`
-        )
+        new ApiError(403, "Access denied. You do not have permission to perform this action.")
+      );
+    }
+
+    next();
+  };
+};
+
+export const requireAllPermissions = (...requiredPermissions: string[]) => {
+  return (req: AuthenticatedRequest, _res: Response, next: NextFunction) => {
+    if (!req.user) {
+      return next(new ApiError(401, "Authentication required"));
+    }
+
+    if (req.user.role === "SUPER_ADMIN") {
+      return next();
+    }
+
+    const userPermissions = req.user.permissions || [];
+    const hasAll = requiredPermissions.every((p) => userPermissions.includes(p));
+
+    if (!hasAll) {
+      return next(
+        new ApiError(403, "Access denied. Missing required permissions.")
       );
     }
 
@@ -114,7 +137,7 @@ export const requirePermission = (...requiredPermissions: string[]) => {
 export const requireRoleOrPermission = (allowedRoles: string[], requiredPermissions: string[]) => {
   return (req: AuthenticatedRequest, _res: Response, next: NextFunction) => {
     if (!req.user) {
-      return next(new ApiError(401, "User is not authenticated"));
+      return next(new ApiError(401, "Authentication required"));
     }
 
     if (req.user.role === "SUPER_ADMIN" || allowedRoles.includes(req.user.role)) {
@@ -126,10 +149,7 @@ export const requireRoleOrPermission = (allowedRoles: string[], requiredPermissi
 
     if (!hasPermission) {
       return next(
-        new ApiError(
-          403,
-          `Access denied. Requires one of roles: [${allowedRoles.join(", ")}] or permissions: [${requiredPermissions.join(", ")}].`
-        )
+        new ApiError(403, "Access denied. Insufficient authorization.")
       );
     }
 
@@ -137,7 +157,16 @@ export const requireRoleOrPermission = (allowedRoles: string[], requiredPermissi
   };
 };
 
-export const requireSuperAdmin = requireRole("SUPER_ADMIN");
+export const requireSuperAdmin = (req: AuthenticatedRequest, _res: Response, next: NextFunction) => {
+  if (!req.user) {
+    return next(new ApiError(401, "Authentication required"));
+  }
+  if (req.user.role !== "SUPER_ADMIN") {
+    return next(new ApiError(403, "Access denied. Super Administrator authorization required."));
+  }
+  next();
+};
+
 export const requireAdmin = requireRole("SUPER_ADMIN", "ADMIN");
 
 export const optionalAuth = async (req: AuthenticatedRequest, _res: Response, next: NextFunction) => {

@@ -17,7 +17,7 @@ import {
   Milestone, Building2, Landmark, Clock, CalendarDays, Video, Calendar,
   MessageSquare, LifeBuoy, FileSpreadsheet, CreditCard, ScrollText, PenTool,
   FolderOpen, LineChart, PieChart, LayoutTemplate, PenBox, FolderHeart,
-  Image as ImageIcon, Key, History, Settings
+  Image as ImageIcon, Key, History, Settings, GraduationCap
 } from "lucide-react";
 import { ThemeToggle } from "@/components/layout/theme-toggle";
 import { motion, AnimatePresence } from "framer-motion";
@@ -30,6 +30,7 @@ const mobileNavItems = [
   { label: "Projects", href: "/admin/projects", icon: FolderKanban },
   { label: "Tasks", href: "/admin/tasks", icon: CheckSquare },
   { label: "Recruitment", href: "/admin/careers", icon: UserPlus },
+  { label: "Career Assistance", href: "/admin/career-assistance", icon: GraduationCap },
   { label: "Employees", href: "/admin/employees", icon: Briefcase },
   { label: "Attendance", href: "/admin/attendance", icon: Clock },
   { label: "Meetings", href: "/admin/meetings", icon: Video },

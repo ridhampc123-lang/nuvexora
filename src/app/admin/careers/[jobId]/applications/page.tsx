@@ -2,8 +2,9 @@
 
 import React, { useState } from "react";
 import Link from "next/link";
-import { useParams } from "next/navigation";
+import { useParams, usePathname } from "next/navigation";
 import { toast } from "sonner";
+import { usePermissions } from "@/providers/access-provider";
 import {
   ArrowLeft,
   Check,
@@ -48,6 +49,15 @@ import {
 
 export default function PositionApplicationsPage() {
   const params = useParams();
+  const pathname = usePathname();
+  const recruitmentBasePath = pathname.startsWith("/employee/workspace/recruitment")
+    ? "/employee/workspace/recruitment"
+    : "/admin/careers";
+  const { hasPermission } = usePermissions();
+  const canChangeStatus = hasPermission("recruitment.change_candidate_status");
+  const canDownloadResume = hasPermission("recruitment.download_resumes");
+  const canDeleteApp = hasPermission("recruitment.delete");
+  const canManageForms = hasPermission("recruitment.manage_forms");
   const jobId = String(params.jobId || "");
 
   const [search, setSearch] = useState("");
@@ -184,7 +194,7 @@ export default function PositionApplicationsPage() {
       <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-6 shadow-sm flex flex-col lg:flex-row lg:items-center justify-between gap-4">
         <div className="flex items-start gap-3.5">
           <Link
-            href="/admin/careers"
+            href={recruitmentBasePath}
             className="p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 mt-0.5"
             title="Back to Recruitment Dashboard"
           >
@@ -221,13 +231,15 @@ export default function PositionApplicationsPage() {
             <ExternalLink className="w-3.5 h-3.5" />
             <span>Open Form</span>
           </a>
-          <Link
-            href={`/admin/careers/${jobId}/form-builder`}
-            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-slate-900 dark:bg-slate-800 hover:bg-slate-800 text-white text-xs font-bold"
-          >
-            <Settings2 className="w-3.5 h-3.5" />
-            <span>Configure Form</span>
-          </Link>
+          {canManageForms && (
+            <Link
+              href={`${recruitmentBasePath}/${jobId}/form-builder`}
+              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-slate-900 dark:bg-slate-800 hover:bg-slate-800 text-white text-xs font-bold"
+            >
+              <Settings2 className="w-3.5 h-3.5" />
+              <span>Configure Form</span>
+            </Link>
+          )}
         </div>
       </div>
 
@@ -395,7 +407,7 @@ export default function PositionApplicationsPage() {
                     >
                       <td className="px-5 py-4">
                         <Link
-                          href={`/admin/careers/${jobId}/applications/${app._id}`}
+                          href={`${recruitmentBasePath}/${jobId}/applications/${app._id}`}
                           className="font-bold text-slate-900 dark:text-white hover:text-blue-600 block"
                         >
                           {app.candidateInformation?.fullName || "Candidate"}
@@ -452,8 +464,8 @@ export default function PositionApplicationsPage() {
                           onChange={(e) =>
                             handleStatusChange(app._id, e.target.value as ApplicationStatus)
                           }
-                          disabled={updateStatusMutation.isPending}
-                          className="px-2.5 py-1.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 text-xs font-bold outline-none cursor-pointer"
+                          disabled={updateStatusMutation.isPending || !canChangeStatus}
+                          className="px-2.5 py-1.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 text-xs font-bold outline-none cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed"
                         >
                           {APPLICATION_STATUS_LIST.map((st) => (
                             <option key={st} value={st}>
@@ -466,7 +478,7 @@ export default function PositionApplicationsPage() {
                       <td className="px-5 py-4">
                         <div className="flex items-center justify-end gap-1.5">
                           <Link
-                            href={`/admin/careers/${jobId}/applications/${app._id}`}
+                            href={`${recruitmentBasePath}/${jobId}/applications/${app._id}`}
                             className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-blue-50 dark:bg-blue-950/60 text-blue-700 dark:text-blue-300 hover:bg-blue-100 font-bold"
                             title="View Complete Profile"
                           >
@@ -474,7 +486,7 @@ export default function PositionApplicationsPage() {
                             <span>View</span>
                           </Link>
 
-                          {hasAttachment && (
+                          {hasAttachment && canDownloadResume && (
                             <>
                               <button
                                 type="button"
@@ -495,41 +507,47 @@ export default function PositionApplicationsPage() {
                             </>
                           )}
 
-                          <button
-                            type="button"
-                            onClick={() => handleStatusChange(app._id, "Shortlisted")}
-                            className="p-1.5 rounded-lg bg-amber-50 dark:bg-amber-950/40 text-amber-600 hover:bg-amber-100 cursor-pointer"
-                            title="Shortlist Candidate"
-                          >
-                            <UserCheck className="w-3.5 h-3.5" />
-                          </button>
+                          {canChangeStatus && (
+                            <>
+                              <button
+                                type="button"
+                                onClick={() => handleStatusChange(app._id, "Shortlisted")}
+                                className="p-1.5 rounded-lg bg-amber-50 dark:bg-amber-950/40 text-amber-600 hover:bg-amber-100 cursor-pointer"
+                                title="Shortlist Candidate"
+                              >
+                                <UserCheck className="w-3.5 h-3.5" />
+                              </button>
 
-                          <button
-                            type="button"
-                            onClick={() => handleStatusChange(app._id, "Rejected")}
-                            className="p-1.5 rounded-lg bg-rose-50 dark:bg-rose-950/40 text-rose-600 hover:bg-rose-100 cursor-pointer"
-                            title="Reject Candidate"
-                          >
-                            <XCircle className="w-3.5 h-3.5" />
-                          </button>
+                              <button
+                                type="button"
+                                onClick={() => handleStatusChange(app._id, "Rejected")}
+                                className="p-1.5 rounded-lg bg-rose-50 dark:bg-rose-950/40 text-rose-600 hover:bg-rose-100 cursor-pointer"
+                                title="Reject Candidate"
+                              >
+                                <XCircle className="w-3.5 h-3.5" />
+                              </button>
 
-                          <button
-                            type="button"
-                            onClick={() => handleStatusChange(app._id, "Hired")}
-                            className="p-1.5 rounded-lg bg-emerald-50 dark:bg-emerald-950/40 text-emerald-600 hover:bg-emerald-100 cursor-pointer"
-                            title="Mark as Hired"
-                          >
-                            <CheckCircle2 className="w-3.5 h-3.5" />
-                          </button>
+                              <button
+                                type="button"
+                                onClick={() => handleStatusChange(app._id, "Hired")}
+                                className="p-1.5 rounded-lg bg-emerald-50 dark:bg-emerald-950/40 text-emerald-600 hover:bg-emerald-100 cursor-pointer"
+                                title="Mark as Hired"
+                              >
+                                <CheckCircle2 className="w-3.5 h-3.5" />
+                              </button>
+                            </>
+                          )}
 
-                          <button
-                            type="button"
-                            onClick={() => setDeleteTarget(app)}
-                            className="p-1.5 rounded-lg text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-950/40 cursor-pointer"
-                            title="Delete Application"
-                          >
-                            <Trash2 className="w-3.5 h-3.5" />
-                          </button>
+                          {canDeleteApp && (
+                            <button
+                              type="button"
+                              onClick={() => setDeleteTarget(app)}
+                              className="p-1.5 rounded-lg text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-950/40 cursor-pointer"
+                              title="Delete Application"
+                            >
+                              <Trash2 className="w-3.5 h-3.5" />
+                            </button>
+                          )}
                         </div>
                       </td>
                     </tr>

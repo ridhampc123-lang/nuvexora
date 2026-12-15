@@ -8,7 +8,6 @@ import {
   updateLeadStatus,
   deleteLead,
   sendLeadMeetingLink,
-
   getAllClients,
   createClient,
   updateClient,
@@ -90,8 +89,16 @@ import {
   getAdminAnalyticsData,
   getAdminReportsData,
   getAdminSiteSettings,
-  updateAdminSiteSettings
+  updateAdminSiteSettings,
 } from "../controllers/admin.controller.js";
+import {
+  getDynamicPermissionResources,
+  getEmployeeAccess,
+  updateEmployeeAccess,
+  resetEmployeeAccess,
+  updateEmployeeAccountStatus,
+  getEmployeeAccessHistory,
+} from "../controllers/access.controller.js";
 import { upload } from "../config/cloudinary.js";
 import { getAdminBlogs, updateBlog, deleteBlog, createBlog as createAdminBlog } from "../controllers/admin-blog.controller.js";
 import { getAdminPortfolio, createPortfolioItem, updatePortfolioItem, deletePortfolioItem } from "../controllers/admin-portfolio.controller.js";
@@ -108,222 +115,228 @@ import {
   deleteCurrency,
   exportMasterExcel,
   getMasterDataSnapshot,
-  restoreEmergencyBackup
+  restoreEmergencyBackup,
 } from "../controllers/pricing.controller.js";
-import { verifyJWT, requireRole, requireRoleOrPermission } from "../middleware/auth.middleware.js";
+import {
+  verifyJWT,
+  requirePermission,
+  requireSuperAdmin,
+} from "../middleware/auth.middleware.js";
+import { validate } from "../middleware/validate.middleware.js";
+import {
+  updateEmployeeAccessSchema,
+  updateEmployeeStatusSchema,
+} from "../validations/access.validation.js";
 import recruitmentAdminRoutes from "./recruitment-admin.routes.js";
+import careerAssistanceAdminRoutes from "./career-assistance-admin.routes.js";
 
 const router = Router();
 
+// All admin API routes require verified JWT + live DB status/permission resolution
 router.use(verifyJWT);
-router.use(
-  requireRoleOrPermission(
-    ["SUPER_ADMIN", "ADMIN"],
-    [
-      "ROLES_MANAGE",
-      "USERS_VIEW",
-      "USERS_MANAGE",
-      "PROJECTS_VIEW",
-      "PROJECTS_MANAGE",
-      "INVOICES_VIEW",
-      "INVOICES_MANAGE",
-      "LEADS_VIEW",
-      "LEADS_MANAGE",
-      "AUDIT_VIEW",
-      "MEDIA_MANAGE",
-      "BLOG_MANAGE",
-      "TASKS_VIEW",
-      "TASKS_MANAGE",
-      "RECRUITMENT_VIEW",
-      "RECRUITMENT_MANAGE"
-    ]
-  )
+
+// ==================== DYNAMIC ACCESS & PERMISSION MANAGEMENT (SUPER ADMIN ONLY) ====================
+router.get("/access/resources", requireSuperAdmin, getDynamicPermissionResources);
+router.get("/employees/:id/access", requireSuperAdmin, getEmployeeAccess);
+router.put(
+  "/employees/:id/access",
+  requireSuperAdmin,
+  validate(updateEmployeeAccessSchema),
+  updateEmployeeAccess
 );
+router.post("/employees/:id/access/reset", requireSuperAdmin, resetEmployeeAccess);
+router.patch(
+  "/employees/:id/status",
+  requireSuperAdmin,
+  validate(updateEmployeeStatusSchema),
+  updateEmployeeAccountStatus
+);
+router.get("/employees/:id/access-history", requireSuperAdmin, getEmployeeAccessHistory);
 
 // Media Image Upload Endpoint
-router.post("/upload", upload.single("image"), uploadMediaImage);
+router.post("/upload", requirePermission("media.upload", "files.upload"), upload.single("image"), uploadMediaImage);
 
 // Blogs Management
-router.get("/blogs", getAdminBlogs);
-router.post("/blogs", createAdminBlog);
-router.patch("/blogs/:id", updateBlog);
-router.delete("/blogs/:id", deleteBlog);
+router.get("/blogs", requirePermission("blog.view"), getAdminBlogs);
+router.post("/blogs", requirePermission("blog.create"), createAdminBlog);
+router.patch("/blogs/:id", requirePermission("blog.edit", "blog.publish"), updateBlog);
+router.delete("/blogs/:id", requirePermission("blog.delete"), deleteBlog);
 
 // Portfolio Management
-router.get("/portfolio", getAdminPortfolio);
-router.post("/portfolio", createPortfolioItem);
-router.patch("/portfolio/:id", updatePortfolioItem);
-router.delete("/portfolio/:id", deletePortfolioItem);
+router.get("/portfolio", requirePermission("portfolio.view"), getAdminPortfolio);
+router.post("/portfolio", requirePermission("portfolio.create"), createPortfolioItem);
+router.patch("/portfolio/:id", requirePermission("portfolio.edit"), updatePortfolioItem);
+router.delete("/portfolio/:id", requirePermission("portfolio.delete"), deletePortfolioItem);
 
 // Case Studies Management
-router.get("/case-studies", getAdminCaseStudies);
-router.post("/case-studies", createCaseStudy);
-router.patch("/case-studies/:id", updateCaseStudy);
-router.delete("/case-studies/:id", deleteCaseStudy);
+router.get("/case-studies", requirePermission("case_studies.view"), getAdminCaseStudies);
+router.post("/case-studies", requirePermission("case_studies.create"), createCaseStudy);
+router.patch("/case-studies/:id", requirePermission("case_studies.edit"), updateCaseStudy);
+router.delete("/case-studies/:id", requirePermission("case_studies.delete"), deleteCaseStudy);
 
 // Dashboard Metrics
-router.get("/metrics", getAdminDashboardMetrics);
+router.get("/metrics", requirePermission("dashboard.view", "analytics.view"), getAdminDashboardMetrics);
 
-// Users Management
-router.get("/users", requireRole("SUPER_ADMIN", "ADMIN"), getAllUsers);
-router.patch("/users/:id", requireRole("SUPER_ADMIN", "ADMIN"), updateUser);
-router.delete("/users/:id", requireRole("SUPER_ADMIN", "ADMIN"), deleteUser);
+// Users Management (Super Admin Only - prevents privilege escalation)
+router.get("/users", requireSuperAdmin, getAllUsers);
+router.patch("/users/:id", requireSuperAdmin, updateUser);
+router.delete("/users/:id", requireSuperAdmin, deleteUser);
 
 // Leads Management
-router.get("/leads", getAllLeads);
-router.patch("/leads/:id", updateLeadStatus);
-router.post("/leads/:id/send-meeting", sendLeadMeetingLink);
-router.delete("/leads/:id", deleteLead);
-
-
+router.get("/leads", requirePermission("leads.view"), getAllLeads);
+router.patch("/leads/:id", requirePermission("leads.edit"), updateLeadStatus);
+router.post("/leads/:id/send-meeting", requirePermission("leads.send_meeting"), sendLeadMeetingLink);
+router.delete("/leads/:id", requirePermission("leads.delete"), deleteLead);
 
 // Clients CRM Management
-router.get("/clients", getAllClients);
-router.post("/clients", createClient);
-router.patch("/clients/:id", updateClient);
-router.get("/clients/:id", getClientById);
-router.delete("/clients/:id", deleteClient);
+router.get("/clients", requirePermission("clients.view"), getAllClients);
+router.post("/clients", requirePermission("clients.create"), createClient);
+router.patch("/clients/:id", requirePermission("clients.edit"), updateClient);
+router.get("/clients/:id", requirePermission("clients.view"), getClientById);
+router.delete("/clients/:id", requirePermission("clients.delete"), deleteClient);
 
 // Employees Management
-router.get("/employees", getAllEmployees);
-router.get("/employees/:id", getEmployeeById);
-router.post("/employees", createEmployee);
-router.patch("/employees/:id", updateEmployee);
-router.delete("/employees/:id", deleteEmployee);
+router.get("/employees", requirePermission("employees.view"), getAllEmployees);
+router.get("/employees/:id", requirePermission("employees.view"), getEmployeeById);
+router.post("/employees", requirePermission("employees.create"), createEmployee);
+router.patch("/employees/:id", requirePermission("employees.edit"), updateEmployee);
+router.delete("/employees/:id", requirePermission("employees.delete"), deleteEmployee);
 
 // Departments Management
-router.get("/departments", getAllDepartments);
-router.post("/departments", createDepartment);
-router.patch("/departments/:id", updateDepartment);
-router.delete("/departments/:id", deleteDepartment);
+router.get("/departments", requirePermission("departments.view"), getAllDepartments);
+router.post("/departments", requirePermission("departments.create"), createDepartment);
+router.patch("/departments/:id", requirePermission("departments.edit"), updateDepartment);
+router.delete("/departments/:id", requirePermission("departments.delete"), deleteDepartment);
 
 // Attendance Management
-router.get("/attendance", getAllAttendance);
-router.post("/attendance", createAttendance);
-router.patch("/attendance/:id", updateAttendance);
-router.delete("/attendance/:id", deleteAttendance);
+router.get("/attendance", requirePermission("attendance.view"), getAllAttendance);
+router.post("/attendance", requirePermission("attendance.create"), createAttendance);
+router.patch("/attendance/:id", requirePermission("attendance.edit"), updateAttendance);
+router.delete("/attendance/:id", requirePermission("attendance.delete"), deleteAttendance);
 
 // Leave Requests Management
-router.get("/leave", getAllLeaveRequests);
-router.post("/leave", createLeaveRequest);
-router.patch("/leave/:id", updateLeaveRequest);
-router.delete("/leave/:id", deleteLeaveRequest);
+router.get("/leave", requirePermission("leave.view"), getAllLeaveRequests);
+router.post("/leave", requirePermission("leave.create"), createLeaveRequest);
+router.patch("/leave/:id", requirePermission("leave.approve"), updateLeaveRequest);
+router.delete("/leave/:id", requirePermission("leave.delete"), deleteLeaveRequest);
 
 // Task Management
-router.get("/tasks", getAllTasks);
-router.post("/tasks", createTask);
-router.patch("/tasks/:id", updateTask);
-router.delete("/tasks/:id", deleteTask);
+router.get("/tasks", requirePermission("tasks.view"), getAllTasks);
+router.post("/tasks", requirePermission("tasks.create"), createTask);
+router.patch("/tasks/:id", requirePermission("tasks.edit", "tasks.update_status", "tasks.assign"), updateTask);
+router.delete("/tasks/:id", requirePermission("tasks.delete"), deleteTask);
 
 // Project Management
-router.get("/projects", getAllProjects);
-router.post("/projects", createProject);
-router.patch("/projects/:id", updateProject);
-router.delete("/projects/:id", deleteProject);
+router.get("/projects", requirePermission("projects.view"), getAllProjects);
+router.post("/projects", requirePermission("projects.create"), createProject);
+router.patch("/projects/:id", requirePermission("projects.edit", "projects.update_status", "projects.assign"), updateProject);
+router.delete("/projects/:id", requirePermission("projects.delete"), deleteProject);
 
 // Milestone Management
-router.get("/milestones", getAllMilestones);
-router.post("/milestones", createMilestone);
-router.patch("/milestones/:id", updateMilestone);
-router.delete("/milestones/:id", deleteMilestone);
+router.get("/milestones", requirePermission("milestones.view"), getAllMilestones);
+router.post("/milestones", requirePermission("milestones.create"), createMilestone);
+router.patch("/milestones/:id", requirePermission("milestones.edit"), updateMilestone);
+router.delete("/milestones/:id", requirePermission("milestones.delete"), deleteMilestone);
 
 // Invoice Management
-router.get("/invoices", getAllInvoices);
-router.post("/invoices", createInvoice);
-router.patch("/invoices/:id", updateInvoice);
-router.delete("/invoices/:id", deleteInvoice);
+router.get("/invoices", requirePermission("invoices.view"), getAllInvoices);
+router.post("/invoices", requirePermission("invoices.create"), createInvoice);
+router.patch("/invoices/:id", requirePermission("invoices.edit"), updateInvoice);
+router.delete("/invoices/:id", requirePermission("invoices.delete"), deleteInvoice);
 
 // Payment Management
-router.get("/payments", getAllPayments);
-router.post("/payments", createPayment);
-router.patch("/payments/:id", updatePayment);
-router.delete("/payments/:id", deletePayment);
+router.get("/payments", requirePermission("payments.view"), getAllPayments);
+router.post("/payments", requirePermission("payments.create"), createPayment);
+router.patch("/payments/:id", requirePermission("payments.edit"), updatePayment);
+router.delete("/payments/:id", requirePermission("payments.delete"), deletePayment);
 
 // Proposal Management
-router.get("/proposals", getAllProposals);
-router.post("/proposals", createProposal);
-router.patch("/proposals/:id", updateProposal);
-router.delete("/proposals/:id", deleteProposal);
+router.get("/proposals", requirePermission("proposals.view"), getAllProposals);
+router.post("/proposals", requirePermission("proposals.create"), createProposal);
+router.patch("/proposals/:id", requirePermission("proposals.edit"), updateProposal);
+router.delete("/proposals/:id", requirePermission("proposals.delete"), deleteProposal);
 
 // Contract Management
-router.get("/contracts", getAllContracts);
-router.post("/contracts", createContract);
-router.patch("/contracts/:id", updateContract);
-router.delete("/contracts/:id", deleteContract);
+router.get("/contracts", requirePermission("contracts.view"), getAllContracts);
+router.post("/contracts", requirePermission("contracts.create"), createContract);
+router.patch("/contracts/:id", requirePermission("contracts.edit"), updateContract);
+router.delete("/contracts/:id", requirePermission("contracts.delete"), deleteContract);
 
 // Message Management
-router.get("/messages", getAllMessages);
-router.patch("/messages/:id", updateMessageStatus);
-router.delete("/messages/:id", deleteMessage);
+router.get("/messages", requirePermission("messages.view"), getAllMessages);
+router.patch("/messages/:id", requirePermission("messages.reply"), updateMessageStatus);
+router.delete("/messages/:id", requirePermission("messages.delete"), deleteMessage);
 
 // Meeting Management
-router.get("/meetings", getAllMeetings);
-router.post("/meetings", createMeeting);
-router.patch("/meetings/:id", updateMeeting);
-router.delete("/meetings/:id", deleteMeeting);
+router.get("/meetings", requirePermission("meetings.view"), getAllMeetings);
+router.post("/meetings", requirePermission("meetings.create"), createMeeting);
+router.patch("/meetings/:id", requirePermission("meetings.edit"), updateMeeting);
+router.delete("/meetings/:id", requirePermission("meetings.delete"), deleteMeeting);
 
 // Ticket Management
-router.get("/tickets", getAllTickets);
-router.patch("/tickets/:id", updateTicket);
-router.delete("/tickets/:id", deleteTicket);
+router.get("/tickets", requirePermission("support.view"), getAllTickets);
+router.patch("/tickets/:id", requirePermission("support.edit"), updateTicket);
+router.delete("/tickets/:id", requirePermission("support.delete"), deleteTicket);
 
-// Audit Logs
-router.get("/audit-logs", getAuditLogs);
+// Audit Logs (Super Admin Only)
+router.get("/audit-logs", requireSuperAdmin, getAuditLogs);
 
-// Permissions
-router.get("/permissions", getPermissions);
+// Permissions (Super Admin Only)
+router.get("/permissions", requireSuperAdmin, getPermissions);
 
-// Roles
-router.get("/roles", requireRole("SUPER_ADMIN", "ADMIN"), getRoles);
-router.post("/roles", requireRole("SUPER_ADMIN"), createRole);
-router.patch("/roles/:id", requireRole("SUPER_ADMIN"), updateRole);
-router.delete("/roles/:id", requireRole("SUPER_ADMIN"), deleteRole);
+// Roles (Super Admin Only)
+router.get("/roles", requireSuperAdmin, getRoles);
+router.post("/roles", requireSuperAdmin, createRole);
+router.patch("/roles/:id", requireSuperAdmin, updateRole);
+router.delete("/roles/:id", requireSuperAdmin, deleteRole);
 
 // Services Management
-router.get("/services", getAllServices);
-router.post("/services", createService);
-router.patch("/services/:id", updateService);
-router.delete("/services/:id", deleteService);
+router.get("/services", requirePermission("services.view"), getAllServices);
+router.post("/services", requirePermission("services.create"), createService);
+router.patch("/services/:id", requirePermission("services.edit"), updateService);
+router.delete("/services/:id", requirePermission("services.delete"), deleteService);
 
-// Media Management
-router.get("/media", getAllMedia);
-router.get("/media/:id/download", downloadMedia);
-router.delete("/media/:id", deleteMedia);
+// Media & Files Management
+router.get("/media", requirePermission("media.view", "files.view"), getAllMedia);
+router.get("/media/:id/download", requirePermission("media.download", "files.download"), downloadMedia);
+router.delete("/media/:id", requirePermission("media.delete", "files.delete"), deleteMedia);
 
 // Careers Management
-router.get("/careers", getAllCareers);
-router.post("/careers", createCareer);
-router.patch("/careers/:id", updateCareer);
-router.delete("/careers/:id", deleteCareer);
+router.get("/careers", requirePermission("recruitment.view"), getAllCareers);
+router.post("/careers", requirePermission("recruitment.create"), createCareer);
+router.patch("/careers/:id", requirePermission("recruitment.edit"), updateCareer);
+router.delete("/careers/:id", requirePermission("recruitment.delete"), deleteCareer);
 
-// Dynamic Recruitment Management System
+// Dynamic Recruitment Management System (per-route permissions enforced inside router)
 router.use("/recruitment", recruitmentAdminRoutes);
 
+// Career Assistance Management System (per-route permissions enforced inside router)
+router.use("/career-assistance", careerAssistanceAdminRoutes);
+
 // Analytics & Reports
-router.get("/analytics", getAdminAnalyticsData);
-router.get("/reports", getAdminReportsData);
+router.get("/analytics", requirePermission("analytics.view"), getAdminAnalyticsData);
+router.get("/reports", requirePermission("reports.view"), getAdminReportsData);
 
 // Dynamic Pricing Management
-router.get("/pricing", getAdminPricing);
-router.post("/pricing", createPricingPlan);
-router.patch("/pricing/:id", updatePricingPlan);
-router.delete("/pricing/:id", deletePricingPlan);
-router.post("/pricing/reorder", reorderPricingPlans);
+router.get("/pricing", requirePermission("pricing.view"), getAdminPricing);
+router.post("/pricing", requirePermission("pricing.create"), createPricingPlan);
+router.patch("/pricing/:id", requirePermission("pricing.edit"), updatePricingPlan);
+router.delete("/pricing/:id", requirePermission("pricing.delete"), deletePricingPlan);
+router.post("/pricing/reorder", requirePermission("pricing.edit"), reorderPricingPlans);
 
 // Currency Management
-router.get("/currencies", getCurrencies);
-router.post("/currencies", createCurrency);
-router.patch("/currencies/:id", updateCurrency);
-router.delete("/currencies/:id", deleteCurrency);
+router.get("/currencies", requirePermission("pricing.view"), getCurrencies);
+router.post("/currencies", requirePermission("pricing.create"), createCurrency);
+router.patch("/currencies/:id", requirePermission("pricing.edit"), updateCurrency);
+router.delete("/currencies/:id", requirePermission("pricing.delete"), deleteCurrency);
 
-// Master Data Export & Emergency Backups
-router.get("/export/excel", requireRole("SUPER_ADMIN", "ADMIN"), exportMasterExcel);
-router.get("/backup/snapshot", requireRole("SUPER_ADMIN"), getMasterDataSnapshot);
-router.post("/backup/restore", requireRole("SUPER_ADMIN"), restoreEmergencyBackup);
+// Master Data Export & Emergency Backups (Super Admin Only)
+router.get("/export/excel", requireSuperAdmin, exportMasterExcel);
+router.get("/backup/snapshot", requireSuperAdmin, getMasterDataSnapshot);
+router.post("/backup/restore", requireSuperAdmin, restoreEmergencyBackup);
 
-// Global Site Settings CMS
-router.get("/settings", getAdminSiteSettings);
-router.put("/settings", requireRole("SUPER_ADMIN", "ADMIN"), updateAdminSiteSettings);
+// Global Site Settings CMS (Super Admin Only)
+router.get("/settings", requireSuperAdmin, getAdminSiteSettings);
+router.put("/settings", requireSuperAdmin, updateAdminSiteSettings);
 
 export default router;
-

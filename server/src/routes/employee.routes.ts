@@ -1,5 +1,6 @@
 import { Router } from "express";
-import { authenticateJWT, authorizeRoles } from "../middleware/auth.middleware";
+import { authenticateJWT, authorizeRoles, requirePermission } from "../middleware/auth.middleware.js";
+import { getMyPortalAccess } from "../controllers/access.controller.js";
 
 const router = Router();
 
@@ -21,14 +22,17 @@ router.use(
   )
 );
 
+// Dynamic Live Access & Sidebar Navigation Endpoint
+router.get("/access/me", getMyPortalAccess);
+
 import { Employee } from "../models/employee.model.js";
 import { Project } from "../models/project.model.js";
 import { Task } from "../models/task.model.js";
 import { Meeting } from "../models/meeting.model.js";
 import { Notification } from "../models/notification.model.js";
 
-// Scoped Employee Endpoints (Strictly filtered by authenticated user ID)
-router.get("/my/projects", async (req: any, res) => {
+// Scoped Employee Endpoints (Strictly filtered by authenticated user ID + explicit permission)
+router.get("/my/projects", requirePermission("projects.view"), async (req: any, res) => {
   try {
     const employee = await Employee.findOne({ userId: req.user.userId });
     if (!employee) {
@@ -41,7 +45,7 @@ router.get("/my/projects", async (req: any, res) => {
   }
 });
 
-router.get("/my/tasks", async (req: any, res) => {
+router.get("/my/tasks", requirePermission("tasks.view"), async (req: any, res) => {
   try {
     const tasks = await Task.find({ assignedTo: req.user.userId }).populate("projectId", "title");
     return res.json({ success: true, tasks });
@@ -51,7 +55,7 @@ router.get("/my/tasks", async (req: any, res) => {
 });
 
 // --- MEETINGS: Shows meetings where this employee is invited ---
-router.get("/my/meetings", async (req: any, res) => {
+router.get("/my/meetings", requirePermission("meetings.view"), async (req: any, res) => {
   try {
     const employee = await Employee.findOne({
       $or: [{ userId: req.user.userId }, { email: req.user.email }],
@@ -135,7 +139,7 @@ async function getOrCreateEmployee(user: any) {
   return emp;
 }
 
-router.get("/my/timesheets", async (req: any, res) => {
+router.get("/my/timesheets", requirePermission("attendance.view"), async (req: any, res) => {
   try {
     const employee = await getOrCreateEmployee(req.user);
     const now = new Date();
@@ -169,7 +173,7 @@ router.get("/my/timesheets", async (req: any, res) => {
 });
 
 // GET /api/v1/employee/my/attendance - Fetch today status and history
-router.get("/my/attendance", async (req: any, res) => {
+router.get("/my/attendance", requirePermission("attendance.view"), async (req: any, res) => {
   try {
     const employee = await getOrCreateEmployee(req.user);
     
@@ -203,7 +207,7 @@ router.get("/my/attendance", async (req: any, res) => {
 });
 
 // POST /api/v1/employee/my/check-in - Clock In
-router.post("/my/check-in", async (req: any, res) => {
+router.post("/my/check-in", requirePermission("attendance.create", "attendance.view"), async (req: any, res) => {
   try {
     const employee = await getOrCreateEmployee(req.user);
 
@@ -254,7 +258,7 @@ router.post("/my/check-in", async (req: any, res) => {
 });
 
 // POST /api/v1/employee/my/check-out - Clock Out
-router.post("/my/check-out", async (req: any, res) => {
+router.post("/my/check-out", requirePermission("attendance.create", "attendance.view"), async (req: any, res) => {
   try {
     const employee = await getOrCreateEmployee(req.user);
 
@@ -309,7 +313,7 @@ router.post("/my/check-out", async (req: any, res) => {
 import { LeaveRequest } from "../models/leave-request.model.js";
 
 // GET /api/v1/employee/my/leave-requests
-router.get("/my/leave-requests", async (req: any, res) => {
+router.get("/my/leave-requests", requirePermission("leave.view"), async (req: any, res) => {
   try {
     const employee = await getOrCreateEmployee(req.user);
     const requests = await LeaveRequest.find({ employeeId: employee._id })
@@ -323,7 +327,7 @@ router.get("/my/leave-requests", async (req: any, res) => {
 });
 
 // POST /api/v1/employee/my/leave-requests
-router.post("/my/leave-requests", async (req: any, res) => {
+router.post("/my/leave-requests", requirePermission("leave.create"), async (req: any, res) => {
   try {
     const employee = await getOrCreateEmployee(req.user);
     const { type, startDate, endDate, reason } = req.body;
@@ -361,7 +365,7 @@ import { Ticket } from "../models/ticket.model.js";
 import { Media } from "../models/media.model.js";
 
 // GET /api/v1/employee/my/files
-router.get("/my/files", async (req: any, res) => {
+router.get("/my/files", requirePermission("files.view"), async (req: any, res) => {
   try {
     const files = await Media.find({
       $or: [
@@ -378,7 +382,7 @@ router.get("/my/files", async (req: any, res) => {
 });
 
 // GET /api/v1/employee/my/tickets
-router.get("/my/tickets", async (req: any, res) => {
+router.get("/my/tickets", requirePermission("support.view"), async (req: any, res) => {
   try {
     const tickets = await Ticket.find({
       $or: [
@@ -394,7 +398,7 @@ router.get("/my/tickets", async (req: any, res) => {
 });
 
 // POST /api/v1/employee/my/tickets
-router.post("/my/tickets", async (req: any, res) => {
+router.post("/my/tickets", requirePermission("support.edit", "support.view"), async (req: any, res) => {
   try {
     const { subject, category, priority, description } = req.body;
     if (!subject || !description) {

@@ -8,28 +8,28 @@ import {
   getFinanceLedger,
   generateAiContent,
 } from "../controllers/business.controller.js";
-import { verifyJWT, requireRole } from "../middleware/auth.middleware.js";
+import { verifyJWT, requirePermission } from "../middleware/auth.middleware.js";
 
 const router = Router();
 
 router.use(verifyJWT);
 
-// CRM pipeline restricted to Admin, Sales, and Leadership
-router.get("/crm/deals", requireRole("SUPER_ADMIN", "ADMIN", "SALES", "MANAGER"), getDealsPipeline);
-router.post("/crm/deals", requireRole("SUPER_ADMIN", "ADMIN", "SALES", "MANAGER"), createDeal);
-router.patch("/crm/deals/:id", requireRole("SUPER_ADMIN", "ADMIN", "SALES", "MANAGER"), updateDealStatus);
+// CRM pipeline
+router.get("/crm/deals", requirePermission("leads.view"), getDealsPipeline);
+router.post("/crm/deals", requirePermission("leads.edit"), createDeal);
+router.patch("/crm/deals/:id", requirePermission("leads.edit"), updateDealStatus);
 
-// Internal HR employee directory restricted to Admin, HR, and Leadership
-router.get("/hr/employees", requireRole("SUPER_ADMIN", "ADMIN", "HR", "MANAGER"), getEmployees);
+// Internal HR employee directory
+router.get("/hr/employees", requirePermission("employees.view"), getEmployees);
 
 // Support tickets desk overview
-router.get("/support/tickets", requireRole("SUPER_ADMIN", "ADMIN", "MANAGER"), getTickets);
+router.get("/support/tickets", requirePermission("support.view"), getTickets);
 
-// Corporate finance & gross ledger strictly restricted to Finance & System Admins
-router.get("/finance/ledger", requireRole("SUPER_ADMIN", "ADMIN", "FINANCE"), getFinanceLedger);
+// Corporate finance & gross ledger
+router.get("/finance/ledger", requirePermission("invoices.view", "payments.view"), getFinanceLedger);
 
-// AI generator restricted to privileged staff
-router.post("/ai/generate", requireRole("SUPER_ADMIN", "ADMIN", "MANAGER", "SALES"), generateAiContent);
+// AI generator
+router.post("/ai/generate", requirePermission("proposals.create", "blog.create"), generateAiContent);
 
 export default router;
 

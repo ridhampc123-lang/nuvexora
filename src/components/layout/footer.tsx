@@ -143,7 +143,9 @@ function Footer() {
           <p>© {new Date().getFullYear()} {siteConfig.name}. All rights reserved.</p>
           <div className="flex flex-wrap items-center gap-6">
             <Link href="/privacy-policy" className="transition-colors hover:text-white">Privacy Policy</Link>
-            <Link href="/terms" className="transition-colors hover:text-white">Terms of Service</Link>
+            <Link href="/terms" className="transition-colors hover:text-white">Terms & Conditions</Link>
+            <Link href="/refund-policy" className="transition-colors hover:text-white">Refund & Cancellation Policy</Link>
+            <Link href="/data-deletion" className="transition-colors hover:text-white">Data Deletion Request</Link>
             <Link href="/contact" className="transition-colors hover:text-white">Contact Us</Link>
           </div>
         </Container>

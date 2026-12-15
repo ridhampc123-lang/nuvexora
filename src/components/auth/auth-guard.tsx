@@ -2,13 +2,13 @@
 
 import React, { useEffect, useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
-import { useAuth } from "@/providers/auth-provider";
+import { useAuth, type PortalUserRole } from "@/providers/auth-provider";
 import { Lock, ShieldAlert, Sparkles, Loader2, ArrowRight } from "lucide-react";
 import Link from "next/link";
 
 interface AuthGuardProps {
   children: React.ReactNode;
-  allowedRoles: Array<"SUPER_ADMIN" | "ADMIN" | "CLIENT" | "EMPLOYEE">;
+  allowedRoles: PortalUserRole[];
   portalName?: string;
 }
 

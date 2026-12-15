@@ -5,8 +5,14 @@ import { AdminDataTable, Column } from "@/components/admin/admin-data-table";
 import { useAdminInvoicesQuery, useCreateAdminInvoiceMutation, useUpdateAdminInvoiceMutation, useDeleteAdminInvoiceMutation, useAdminProjectsQuery, useAdminClientsQuery } from "@/hooks/use-api-queries";
 import { motion, AnimatePresence } from "framer-motion";
 import { X, Plus, FileSpreadsheet, FileText, Clock } from "lucide-react";
+import { usePermissions } from "@/providers/access-provider";
 
 export default function InvoicesPage() {
+  const { hasPermission } = usePermissions();
+  const canCreate = hasPermission("invoices.create");
+  const canEdit = hasPermission("invoices.edit");
+  const canDelete = hasPermission("invoices.delete");
+
   const { data: invoices = [], isLoading } = useAdminInvoicesQuery();
   const { data: projects = [] } = useAdminProjectsQuery();
   const { data: clients = [] } = useAdminClientsQuery();
@@ -134,18 +140,25 @@ export default function InvoicesPage() {
       header: "Actions",
       cell: (row) => (
         <div className="flex items-center gap-2">
-          <button
-            onClick={() => openDrawer(row)}
-            className="px-3 py-1 rounded-lg text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors"
-          >
-            Edit
-          </button>
-          <button
-            onClick={() => deleteInvoice.mutate(row._id)}
-            className="px-3 py-1 rounded-lg text-xs font-semibold bg-rose-50 dark:bg-rose-500/10 text-rose-600 dark:text-rose-400 hover:bg-rose-100 dark:hover:bg-rose-500/20 transition-colors"
-          >
-            Delete
-          </button>
+          {canEdit && (
+            <button
+              onClick={() => openDrawer(row)}
+              className="px-3 py-1 rounded-lg text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors"
+            >
+              Edit
+            </button>
+          )}
+          {canDelete && (
+            <button
+              onClick={() => deleteInvoice.mutate(row._id)}
+              className="px-3 py-1 rounded-lg text-xs font-semibold bg-rose-50 dark:bg-rose-500/10 text-rose-600 dark:text-rose-400 hover:bg-rose-100 dark:hover:bg-rose-500/20 transition-colors"
+            >
+              Delete
+            </button>
+          )}
+          {!canEdit && !canDelete && (
+            <span className="text-[11px] text-slate-400 font-medium">View Only</span>
+          )}
         </div>
       )
     }
@@ -160,13 +173,15 @@ export default function InvoicesPage() {
         data={isLoading ? [] : invoices}
         searchPlaceholder="Search invoices..."
         actionButton={
-          <button
-            onClick={() => openDrawer()}
-            className="flex items-center gap-2 px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-sm font-bold transition-colors shadow-lg shadow-indigo-600/20"
-          >
-            <Plus className="w-4 h-4" />
-            Create Invoice
-          </button>
+          canCreate ? (
+            <button
+              onClick={() => openDrawer()}
+              className="flex items-center gap-2 px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-sm font-bold transition-colors shadow-lg shadow-indigo-600/20"
+            >
+              <Plus className="w-4 h-4" />
+              Create Invoice
+            </button>
+          ) : undefined
         }
       />
 

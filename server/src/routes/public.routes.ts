@@ -9,6 +9,7 @@ import {
   submitPublicJobApplication,
 } from "../controllers/recruitment.controller.js";
 import { recruitmentUploadMiddleware } from "../helpers/recruitment-storage.helper.js";
+import careerAssistancePublicRoutes from "./career-assistance-public.routes.js";
 
 const router = Router();
 
@@ -50,5 +51,8 @@ router.post(
   recruitmentUploadMiddleware.any(),
   submitPublicJobApplication
 );
+
+// Public Career Assistance Program & Razorpay Endpoints
+router.use("/career-assistance", careerAssistancePublicRoutes);
 
 export default router;

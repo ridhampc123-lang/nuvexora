@@ -20,7 +20,8 @@ export interface IEmployee extends Document {
   address?: string;
   emergencyContact?: string;
   profileImage?: string;
-  status: "active" | "on_leave" | "terminated";
+  status: "active" | "on_leave" | "suspended" | "deactivated" | "terminated";
+  lastPermissionUpdate?: Date;
   notes?: string;
   assignedProjects: mongoose.Types.ObjectId[];
   assignedTasks: mongoose.Types.ObjectId[];
@@ -49,7 +50,8 @@ const EmployeeSchema = new Schema<IEmployee>(
     address: { type: String },
     emergencyContact: { type: String },
     profileImage: { type: String },
-    status: { type: String, enum: ["active", "on_leave", "terminated"], default: "active" },
+    status: { type: String, enum: ["active", "on_leave", "suspended", "deactivated", "terminated"], default: "active" },
+    lastPermissionUpdate: { type: Date },
     notes: { type: String },
     assignedProjects: [{ type: Schema.Types.ObjectId, ref: "Project" }],
     assignedTasks: [{ type: Schema.Types.ObjectId, ref: "Task" }],

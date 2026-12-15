@@ -5,6 +5,7 @@ import { AdminDataTable, Column } from "@/components/admin/admin-data-table";
 import { useAdminTasksQuery, useCreateAdminTaskMutation, useUpdateAdminTaskMutation, useDeleteAdminTaskMutation, useAdminProjectsQuery, useAdminUsersQuery } from "@/hooks/use-api-queries";
 import { motion, AnimatePresence } from "framer-motion";
 import { CheckSquare, X, Plus, AlertCircle, Clock, CalendarDays, User } from "lucide-react";
+import { usePermissions } from "@/providers/access-provider";
 
 interface Task {
   _id: string;
@@ -19,6 +20,11 @@ interface Task {
 }
 
 export default function TasksPage() {
+  const { hasPermission } = usePermissions();
+  const canCreate = hasPermission("tasks.create");
+  const canEdit = hasPermission("tasks.edit") || hasPermission("tasks.update_status");
+  const canDelete = hasPermission("tasks.delete");
+
   const { data: tasks = [], isLoading } = useAdminTasksQuery();
   const { data: projects = [] } = useAdminProjectsQuery();
   const { data: users = [] } = useAdminUsersQuery(); // For assigning to users (employees, devs, etc)
@@ -163,18 +169,25 @@ export default function TasksPage() {
       header: "Actions",
       cell: (row) => (
         <div className="flex items-center gap-2">
-          <button
-            onClick={() => openDrawer(row)}
-            className="px-3 py-1 rounded-lg text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors"
-          >
-            Edit
-          </button>
-          <button
-            onClick={() => deleteTask.mutate(row._id)}
-            className="px-3 py-1 rounded-lg text-xs font-semibold bg-rose-50 dark:bg-rose-500/10 text-rose-600 dark:text-rose-400 hover:bg-rose-100 dark:hover:bg-rose-500/20 transition-colors"
-          >
-            Delete
-          </button>
+          {canEdit && (
+            <button
+              onClick={() => openDrawer(row)}
+              className="px-3 py-1 rounded-lg text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors"
+            >
+              Edit
+            </button>
+          )}
+          {canDelete && (
+            <button
+              onClick={() => deleteTask.mutate(row._id)}
+              className="px-3 py-1 rounded-lg text-xs font-semibold bg-rose-50 dark:bg-rose-500/10 text-rose-600 dark:text-rose-400 hover:bg-rose-100 dark:hover:bg-rose-500/20 transition-colors"
+            >
+              Delete
+            </button>
+          )}
+          {!canEdit && !canDelete && (
+            <span className="text-[11px] text-slate-400 font-medium">View Only</span>
+          )}
         </div>
       ),
     },
@@ -189,13 +202,15 @@ export default function TasksPage() {
         data={isLoading ? [] : tasks}
         searchPlaceholder="Search tasks..."
         actionButton={
-          <button
-            onClick={() => openDrawer()}
-            className="flex items-center gap-2 px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-sm font-bold transition-colors shadow-lg shadow-indigo-600/20"
-          >
-            <Plus className="w-4 h-4" />
-            Create Task
-          </button>
+          canCreate ? (
+            <button
+              onClick={() => openDrawer()}
+              className="flex items-center gap-2 px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-sm font-bold transition-colors shadow-lg shadow-indigo-600/20"
+            >
+              <Plus className="w-4 h-4" />
+              Create Task
+            </button>
+          ) : undefined
         }
       />
 

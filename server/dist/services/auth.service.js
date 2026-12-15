@@ -6,9 +6,10 @@ Object.defineProperty(exports, "__esModule", { value: true });
 exports.AuthService = void 0;
 const crypto_1 = __importDefault(require("crypto"));
 const user_model_js_1 = require("../models/user.model.js");
-const role_model_js_1 = require("../models/role.model.js");
+const employee_model_js_1 = require("../models/employee.model.js");
 const refresh_token_model_js_1 = require("../models/refresh-token.model.js");
 const audit_log_model_js_1 = require("../models/audit-log.model.js");
+const permission_service_js_1 = require("./permission.service.js");
 const api_error_js_1 = require("../utils/api-error.js");
 const jwt_helper_js_1 = require("../helpers/jwt.helper.js");
 const email_service_js_1 = require("./email.service.js");
@@ -75,6 +76,14 @@ class AuthService {
         if (user.status !== "active") {
             throw new api_error_js_1.ApiError(403, "Account is deactivated or suspended. Please contact support.");
         }
+        if (user.role !== "SUPER_ADMIN" && user.role !== "CLIENT" && user.role !== "USER") {
+            const linkedEmp = await employee_model_js_1.Employee.findOne({
+                $or: [{ userId: user._id }, { email: user.email.toLowerCase() }],
+            }).select("status");
+            if (linkedEmp && ["suspended", "deactivated", "terminated"].includes(linkedEmp.status)) {
+                throw new api_error_js_1.ApiError(403, `Employee account is ${linkedEmp.status}. Please contact your administrator.`);
+            }
+        }
         if (user.isLocked()) {
             throw new api_error_js_1.ApiError(423, "Account temporarily locked due to consecutive failed login attempts. Try again in 15 minutes.");
         }
@@ -114,22 +123,14 @@ class AuthService {
             ipAddress,
             userAgent,
         });
-        // Dynamically resolve permissions assigned to this user's role
-        const effectivePermissions = Array.isArray(user.permissionsOverride)
-            ? [...user.permissionsOverride]
-            : [];
-        try {
-            const roleDoc = await role_model_js_1.Role.findOne({ code: user.role }).populate("permissions");
-            if (roleDoc && Array.isArray(roleDoc.permissions)) {
-                for (const p of roleDoc.permissions) {
-                    const pCode = typeof p === "string" ? p : p?.code;
-                    if (pCode && !effectivePermissions.includes(pCode)) {
-                        effectivePermissions.push(pCode);
-                    }
-                }
-            }
-        }
-        catch { }
+        // Authoritatively resolve employee permissions & revision from database
+        const authz = await permission_service_js_1.PermissionService.resolveAuthorizationForUser({
+            _id: user._id,
+            role: user.role,
+            email: user.email,
+            status: user.status,
+            permissionsOverride: user.permissionsOverride,
+        });
         const userPayload = {
             id: user._id,
             name: user.name,
@@ -137,7 +138,9 @@ class AuthService {
             role: user.role,
             avatar: user.avatar,
             company: user.company,
-            permissions: effectivePermissions,
+            employeeId: authz.employeeId,
+            permissionRevision: authz.revision,
+            permissions: authz.permissions,
         };
         return { user: userPayload, accessToken, refreshToken };
     }
@@ -152,6 +155,12 @@ class AuthService {
         const user = await user_model_js_1.User.findById(tokenDoc.userId);
         if (!user || user.status !== "active") {
             throw new api_error_js_1.ApiError(401, "User no longer active");
+        }
+        const linkedEmp = await employee_model_js_1.Employee.findOne({
+            $or: [{ userId: user._id }, { email: user.email.toLowerCase() }],
+        }).select("status");
+        if (linkedEmp && ["suspended", "deactivated", "terminated"].includes(linkedEmp.status)) {
+            throw new api_error_js_1.ApiError(403, "Employee account is suspended or deactivated");
         }
         // Revoke old refresh token (Token Rotation)
         tokenDoc.isRevoked = true;
@@ -302,6 +311,13 @@ class AuthService {
             userAgent,
             expiresAt,
         });
+        const authz = await permission_service_js_1.PermissionService.resolveAuthorizationForUser({
+            _id: user._id,
+            role: user.role,
+            email: user.email,
+            status: user.status,
+            permissionsOverride: user.permissionsOverride,
+        });
         const userPayload = {
             id: user._id,
             name: user.name,
@@ -309,7 +325,9 @@ class AuthService {
             role: user.role,
             avatar: user.avatar,
             company: user.company,
-            permissions: user.permissionsOverride,
+            employeeId: authz.employeeId,
+            permissionRevision: authz.revision,
+            permissions: authz.permissions,
         };
         return { user: userPayload, accessToken, refreshToken };
     }

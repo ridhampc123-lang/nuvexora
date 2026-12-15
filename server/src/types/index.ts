@@ -6,6 +6,9 @@ export interface IUserPayload {
   name?: string;
   role: string;
   permissions?: string[];
+  employeeId?: string;
+  permissionRevision?: number;
+  resourceScopes?: Record<string, string>;
 }
 
 export interface AuthenticatedRequest extends Request {

@@ -1,0 +1,249 @@
+import Razorpay from "razorpay";
+import {
+  validatePaymentVerification,
+  validateWebhookSignature,
+} from "razorpay/dist/utils/razorpay-utils.js";
+import {
+  CAREER_ASSISTANCE_CURRENCY,
+  CAREER_ASSISTANCE_FEE_PAISE,
+  CAREER_ASSISTANCE_PROGRAM_NAME,
+} from "../constants/career-assistance.constants.js";
+import { ApiError } from "../utils/api-error.js";
+
+export interface RazorpayPublicConfig {
+  configured: boolean;
+  mode: "test" | "live" | "unconfigured";
+  keyId: string | null;
+  webhookConfigured: boolean;
+}
+
+export class RazorpayService {
+  static getCredentials(): {
+    keyId: string;
+    keySecret: string;
+    webhookSecret: string;
+  } {
+    const keyId = (process.env.RAZORPAY_KEY_ID || "").trim();
+    const keySecret = (process.env.RAZORPAY_KEY_SECRET || "").trim();
+    const webhookSecret = (process.env.RAZORPAY_WEBHOOK_SECRET || "").trim();
+    return { keyId, keySecret, webhookSecret };
+  }
+
+  static getPublicConfig(): RazorpayPublicConfig {
+    const { keyId, keySecret, webhookSecret } = this.getCredentials();
+    const isPlaceholder =
+      !keyId ||
+      !keySecret ||
+      keyId.includes("your_") ||
+      keySecret.includes("your_") ||
+      keyId === "rzp_test_placeholder";
+
+    if (isPlaceholder) {
+      return {
+        configured: false,
+        mode: "unconfigured",
+        keyId: null,
+        webhookConfigured: Boolean(webhookSecret && !webhookSecret.includes("your_")),
+      };
+    }
+
+    const mode: "test" | "live" = keyId.startsWith("rzp_live_") ? "live" : "test";
+    return {
+      configured: true,
+      mode,
+      keyId,
+      webhookConfigured: Boolean(webhookSecret && !webhookSecret.includes("your_")),
+    };
+  }
+
+  static getClient(): Razorpay {
+    const { keyId, keySecret } = this.getCredentials();
+    const pub = this.getPublicConfig();
+    if (!pub.configured) {
+      throw new ApiError(
+        503,
+        "Razorpay payment gateway is not configured yet. Please configure RAZORPAY_KEY_ID and RAZORPAY_KEY_SECRET on the server."
+      );
+    }
+
+    return new Razorpay({
+      key_id: keyId,
+      key_secret: keySecret,
+    });
+  }
+
+  /**
+   * Creates an authoritative ₹299 (29900 paise) INR Razorpay Order.
+   * Never accepts amount or currency from the client.
+   */
+  static async createCareerAssistanceOrder(params: {
+    registrationReference: string;
+    registrationId: string;
+    candidateEmail: string;
+    candidateName: string;
+  }) {
+    const client = this.getClient();
+
+    const order = await client.orders.create({
+      amount: CAREER_ASSISTANCE_FEE_PAISE,
+      currency: CAREER_ASSISTANCE_CURRENCY,
+      receipt: params.registrationReference.slice(0, 40),
+      notes: {
+        program: CAREER_ASSISTANCE_PROGRAM_NAME,
+        registrationReference: params.registrationReference,
+        registrationId: params.registrationId,
+        candidateEmail: params.candidateEmail,
+        candidateName: params.candidateName,
+      },
+    });
+
+    if (
+      !order ||
+      !order.id ||
+      Number(order.amount) !== CAREER_ASSISTANCE_FEE_PAISE ||
+      order.currency !== CAREER_ASSISTANCE_CURRENCY
+    ) {
+      throw new ApiError(502, "Razorpay returned an invalid order configuration.");
+    }
+
+    return order;
+  }
+
+  /**
+   * Verifies checkout payment signature using Razorpay's official helper
+   * and backend secret (timing-safe HMAC-SHA256 inside official SDK).
+   */
+  static verifyCheckoutSignature(params: {
+    razorpayOrderId: string;
+    razorpayPaymentId: string;
+    razorpaySignature: string;
+  }): boolean {
+    const { keySecret } = this.getCredentials();
+    if (!keySecret) {
+      throw new ApiError(503, "Razorpay verification secret is not configured.");
+    }
+
+    try {
+      return validatePaymentVerification(
+        {
+          order_id: params.razorpayOrderId,
+          payment_id: params.razorpayPaymentId,
+        },
+        params.razorpaySignature,
+        keySecret
+      );
+    } catch {
+      return false;
+    }
+  }
+
+  /**
+   * Verifies webhook signature using the raw request body and RAZORPAY_WEBHOOK_SECRET.
+   */
+  static verifyWebhookSignature(rawBody: string | Buffer, signature: string): boolean {
+    const { webhookSecret } = this.getCredentials();
+    if (!webhookSecret || webhookSecret.includes("your_")) {
+      return false;
+    }
+    if (!rawBody || !signature) {
+      return false;
+    }
+
+    const bodyStr = Buffer.isBuffer(rawBody) ? rawBody.toString("utf8") : rawBody;
+    try {
+      return validateWebhookSignature(bodyStr, signature, webhookSecret);
+    } catch {
+      return false;
+    }
+  }
+
+  /**
+   * Fetches authoritative payment details from Razorpay API to verify amount,
+   * currency, order association, and captured status.
+   */
+  static async fetchAndValidatePayment(params: {
+    paymentId: string;
+    expectedOrderId: string;
+  }): Promise<{
+    verified: boolean;
+    status: string;
+    amount: number;
+    currency: string;
+    method?: string;
+    capturedAt?: Date;
+  }> {
+    const client = this.getClient();
+    const payment = await client.payments.fetch(params.paymentId);
+
+    if (!payment) {
+      throw new ApiError(400, "Unable to retrieve payment record from Razorpay.");
+    }
+
+    const amount = Number(payment.amount);
+    const currency = String(payment.currency || "").toUpperCase();
+    const orderId = String(payment.order_id || "");
+    const status = String(payment.status || "").toLowerCase();
+
+    if (orderId !== params.expectedOrderId) {
+      throw new ApiError(400, "Razorpay payment order mismatch detected.");
+    }
+
+    if (amount !== CAREER_ASSISTANCE_FEE_PAISE || currency !== CAREER_ASSISTANCE_CURRENCY) {
+      throw new ApiError(
+        400,
+        `Payment amount or currency mismatch (expected ₹299 INR, received ${amount} ${currency}).`
+      );
+    }
+
+    // If authorized (rare auto-capture race), attempt capture or mark pending
+    if (status === "authorized") {
+      try {
+        const captured = await client.payments.capture(
+          params.paymentId,
+          CAREER_ASSISTANCE_FEE_PAISE,
+          CAREER_ASSISTANCE_CURRENCY
+        );
+        return {
+          verified: String(captured.status).toLowerCase() === "captured",
+          status: String(captured.status).toLowerCase(),
+          amount,
+          currency,
+          method: captured.method || payment.method,
+          capturedAt: new Date(),
+        };
+      } catch {
+        return {
+          verified: false,
+          status: "authorized",
+          amount,
+          currency,
+          method: payment.method,
+        };
+      }
+    }
+
+    return {
+      verified: status === "captured",
+      status,
+      amount,
+      currency,
+      method: payment.method,
+      capturedAt: payment.created_at ? new Date(Number(payment.created_at) * 1000) : new Date(),
+    };
+  }
+
+  /**
+   * Initiates a Razorpay refund for a captured payment.
+   */
+  static async initiateRefund(params: {
+    paymentId: string;
+    amountPaise?: number;
+    notes?: Record<string, string>;
+  }) {
+    const client = this.getClient();
+    return client.payments.refund(params.paymentId, {
+      amount: params.amountPaise || CAREER_ASSISTANCE_FEE_PAISE,
+      notes: params.notes,
+    });
+  }
+}

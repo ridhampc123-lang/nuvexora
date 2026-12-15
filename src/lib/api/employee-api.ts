@@ -60,3 +60,8 @@ export const changeUserPassword = async (payload: { currentPassword: string; new
   const { data } = await apiClient.post("/auth/change-password", payload);
   return data;
 };
+
+export const getMyPortalAccess = async () => {
+  const { data } = await apiClient.get("/employee/access/me");
+  return data.data;
+};

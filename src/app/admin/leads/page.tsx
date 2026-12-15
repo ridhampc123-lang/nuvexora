@@ -3,6 +3,7 @@
 import React, { useState } from "react";
 import { AdminDataTable, Column } from "@/components/admin/admin-data-table";
 import { AdminModal } from "@/components/admin/admin-modal";
+import { usePermissions } from "@/providers/access-provider";
 import {
   useAdminLeadsQuery,
   useUpdateLeadStatusMutation,
@@ -55,6 +56,11 @@ interface LeadItem {
 }
 
 export default function LeadsCRMPage() {
+  const { hasPermission } = usePermissions();
+  const canEditLead = hasPermission("leads.edit");
+  const canSendMeeting = hasPermission("leads.send_meeting");
+  const canDeleteLead = hasPermission("leads.delete");
+
   const { data: leads = [], isLoading } = useAdminLeadsQuery();
   const updateStatusMutation = useUpdateLeadStatusMutation();
   const deleteLeadMutation = useDeleteLeadMutation();
@@ -223,8 +229,8 @@ export default function LeadsCRMPage() {
           <select
             value={row.status || "new"}
             onChange={(e) => handleStatusChange(leadId, e.target.value)}
-            disabled={updateStatusMutation.isPending}
-            className={`px-3 py-1.5 rounded-xl text-xs font-bold border outline-none cursor-pointer transition-all ${
+            disabled={updateStatusMutation.isPending || !canEditLead}
+            className={`px-3 py-1.5 rounded-xl text-xs font-bold border outline-none cursor-pointer transition-all disabled:opacity-60 disabled:cursor-not-allowed ${
               row.status === "new"
                 ? "bg-rose-50 dark:bg-rose-950/80 text-rose-700 dark:text-rose-300 border-rose-200 dark:border-rose-800/80"
                 : row.status === "contacted" || row.status === "qualified"
@@ -263,21 +269,25 @@ export default function LeadsCRMPage() {
         const leadId = row._id || row.id || "";
         return (
           <div className="flex items-center gap-2">
-            <button
-              onClick={() => openLeadModal(row)}
-              className="p-1.5 rounded-lg bg-blue-50 dark:bg-blue-950/80 text-blue-600 dark:text-blue-400 hover:bg-blue-100 dark:hover:bg-blue-900 transition-colors flex items-center gap-1 font-semibold text-xs px-2.5"
-              title="View Scope & Send Google Meet"
-            >
-              <Video className="w-3.5 h-3.5" />
-              <span>Respond</span>
-            </button>
-            <button
-              onClick={() => handleDelete(leadId)}
-              className="p-1.5 rounded-lg bg-rose-50 dark:bg-rose-950/40 text-rose-600 dark:text-rose-400 hover:bg-rose-100 dark:hover:bg-rose-900/60 transition-colors"
-              title="Delete Inquiry"
-            >
-              <Trash2 className="w-4 h-4" />
-            </button>
+            {canSendMeeting && (
+              <button
+                onClick={() => openLeadModal(row)}
+                className="p-1.5 rounded-lg bg-blue-50 dark:bg-blue-950/80 text-blue-600 dark:text-blue-400 hover:bg-blue-100 dark:hover:bg-blue-900 transition-colors flex items-center gap-1 font-semibold text-xs px-2.5"
+                title="View Scope & Send Google Meet"
+              >
+                <Video className="w-3.5 h-3.5" />
+                <span>Respond</span>
+              </button>
+            )}
+            {canDeleteLead && (
+              <button
+                onClick={() => handleDelete(leadId)}
+                className="p-1.5 rounded-lg bg-rose-50 dark:bg-rose-950/40 text-rose-600 dark:text-rose-400 hover:bg-rose-100 dark:hover:bg-rose-900/60 transition-colors"
+                title="Delete Inquiry"
+              >
+                <Trash2 className="w-4 h-4" />
+              </button>
+            )}
           </div>
         );
       },

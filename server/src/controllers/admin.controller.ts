@@ -33,7 +33,38 @@ import { Role } from "../models/role.model.js";
 import { Service } from "../models/service.model.js";
 import { Career } from "../models/career.model.js";
 import { Notification as NotificationModel } from "../models/notification.model.js";
+import { EmployeePermission } from "../models/employee-permission.model.js";
+import { PermissionRevision } from "../models/permission-revision.model.js";
 import { sendMeetingInviteEmail, sendLeadMeetingLinkEmail } from "../services/email.service.js";
+
+const hasPerm = (req: AuthenticatedRequest, perm: string): boolean => {
+  if (!req.user) return false;
+  if (req.user.role === "SUPER_ADMIN") return true;
+  return Array.isArray(req.user.permissions) && req.user.permissions.includes(perm);
+};
+
+const getCallerEmployee = async (req: AuthenticatedRequest) => {
+  if (!req.user) return null;
+  return Employee.findOne({
+    $or: [{ userId: req.user.userId }, { email: req.user.email.toLowerCase() }],
+  }).lean();
+};
+
+const sanitizeEmployeeForCaller = (emp: any, req: AuthenticatedRequest) => {
+  const isSelf =
+    emp?.userId?._id?.toString() === req.user?.userId ||
+    emp?.userId?.toString() === req.user?.userId ||
+    emp?.email?.toLowerCase() === req.user?.email?.toLowerCase();
+  if (isSelf || hasPerm(req, "employees.view_sensitive")) {
+    return emp;
+  }
+  const copy = { ...emp };
+  delete copy.salary;
+  delete copy.emergencyContact;
+  delete copy.address;
+  delete copy.notes;
+  return copy;
+};
 
 
 export const uploadMediaImage = asyncHandler(async (req: AuthenticatedRequest, res: Response) => {
@@ -162,7 +193,7 @@ export const uploadMediaImage = asyncHandler(async (req: AuthenticatedRequest, r
 });
 
 
-export const getAdminDashboardMetrics = asyncHandler(async (_req: Request, res: Response) => {
+export const getAdminDashboardMetrics = asyncHandler(async (req: AuthenticatedRequest, res: Response) => {
   const [
     totalUsers, totalLeads, activeProjects, totalClients, totalTasks, upcomingMeetings,
     totalInvoices, totalTickets, totalMedia, totalBlogs, completedTasks,
@@ -185,9 +216,10 @@ export const getAdminDashboardMetrics = asyncHandler(async (_req: Request, res: 
     Invoice.countDocuments({ status: "overdue" })
   ]);
 
+  const canViewRevenue = hasPerm(req, "dashboard.view_analytics");
   const paymentsSum = paymentsSumAgg[0]?.total || 0;
   const invoicesSum = invoicesSumAgg[0]?.total || 0;
-  const totalRevenue = paymentsSum > 0 ? paymentsSum : invoicesSum;
+  const totalRevenue = canViewRevenue ? (paymentsSum > 0 ? paymentsSum : invoicesSum) : 0;
 
   return res.status(200).json(
     new ApiResponse(
@@ -200,13 +232,13 @@ export const getAdminDashboardMetrics = asyncHandler(async (_req: Request, res: 
         totalTasks: totalTasks || 0,
         completedTasks: completedTasks || 0,
         upcomingMeetings: upcomingMeetings || 0,
-        totalInvoices: totalInvoices || 0,
+        totalInvoices: canViewRevenue ? (totalInvoices || 0) : 0,
         totalTickets: totalTickets || 0,
         totalMedia: totalMedia || 0,
         totalBlogs: totalBlogs || 0,
         totalRevenue: totalRevenue || 0,
         urgentTasks: urgentTasksCount || 0,
-        overdueInvoices: overdueInvoicesCount || 0,
+        overdueInvoices: canViewRevenue ? (overdueInvoicesCount || 0) : 0,
         systemHealth: "OPTIMAL",
       },
       "Admin dashboard metrics retrieved successfully"
@@ -251,6 +283,20 @@ export const updateUser = asyncHandler(async (req: any, res: Response) => {
     { ...(role && { role }), ...(status && { status }) },
     { new: true, runValidators: true }
   ).select("-password");
+
+  if (status && ["active", "suspended", "deactivated"].includes(status)) {
+    await Employee.updateMany(
+      { $or: [{ userId: id }, { email: targetUser.email }] },
+      { $set: { status } }
+    );
+    if (status !== "active") {
+      const { RefreshToken } = await import("../models/refresh-token.model.js");
+      await RefreshToken.updateMany({ userId: id, isRevoked: false }, { $set: { isRevoked: true } });
+    }
+    try {
+      getIO().to(`user_${id}`).emit("account_status_changed", { status });
+    } catch {}
+  }
 
   await AuditLog.create({
     userId: req.user?.userId,
@@ -438,46 +484,163 @@ export const deleteClient = asyncHandler(async (req: Request, res: Response) => 
 
 // --- EMPLOYEE HR MANAGEMENT ---
 
-export const getAllEmployees = asyncHandler(async (_req: Request, res: Response) => {
+export const getAllEmployees = asyncHandler(async (req: AuthenticatedRequest, res: Response) => {
   const employees = await Employee.find({ status: { $ne: "terminated" } })
-    .populate("userId", "name email role")
+    .populate("userId", "name email role status")
     .populate("manager", "name email")
-    .sort({ createdAt: -1 });
-  return res.status(200).json(new ApiResponse(200, employees, "Employees retrieved successfully"));
+    .sort({ createdAt: -1 })
+    .lean();
+
+  const empIds = employees.map((e: any) => e._id);
+  const [permAgg, revDocs] = await Promise.all([
+    EmployeePermission.aggregate([
+      { $match: { employeeId: { $in: empIds }, "allowedActions.0": { $exists: true } } },
+      { $group: { _id: "$employeeId", pagesCount: { $sum: 1 } } },
+    ]),
+    PermissionRevision.find({ employeeId: { $in: empIds } }).lean(),
+  ]);
+
+  const pagesMap = new Map(permAgg.map((p: any) => [p._id.toString(), p.pagesCount]));
+  const revMap = new Map(revDocs.map((r: any) => [r.employeeId.toString(), r.revision]));
+
+  const enriched = employees.map((emp: any) => {
+    const linkedUser: any = emp.userId;
+    const accountStatus =
+      emp.status === "suspended" || linkedUser?.status === "suspended"
+        ? "suspended"
+        : emp.status === "deactivated" || linkedUser?.status === "deactivated"
+        ? "deactivated"
+        : "active";
+
+    return sanitizeEmployeeForCaller(
+      {
+        ...emp,
+        assignedPagesCount: pagesMap.get(emp._id.toString()) || 0,
+        permissionRevision: revMap.get(emp._id.toString()) || 1,
+        accountStatus,
+      },
+      req
+    );
+  });
+
+  return res.status(200).json(new ApiResponse(200, enriched, "Employees retrieved successfully"));
 });
 
 export const createEmployee = asyncHandler(async (req: Request, res: Response) => {
-  const { name, email, role, department } = req.body;
+  const { name, email, role, department, designation, employmentType, phone, country, skills, technologyStack, salary, experience, address, emergencyContact, notes } = req.body;
+  const safeRole = role === "SUPER_ADMIN" ? "EMPLOYEE" : role || "EMPLOYEE";
   
   // 1. Create User & Trigger Activation Email
   const user = await AuthService.createAccountWithActivation(
-    { name, email, role, type: "EMPLOYEE" },
+    { name, email, role: safeRole, type: "EMPLOYEE" },
     req.ip,
     req.get("user-agent")
   );
 
-  // 2. Create Employee Profile
+  // 2. Create Employee Profile (explicitly zero permissions by default)
   const employeeId = `EMP-${Math.floor(100000 + Math.random() * 900000)}`;
-  const employee = await Employee.create({ ...req.body, employeeId, userId: user._id });
+  const employee = await Employee.create({
+    name,
+    email,
+    role: safeRole,
+    department,
+    designation,
+    employmentType,
+    phone,
+    country,
+    skills,
+    technologyStack,
+    salary,
+    experience,
+    address,
+    emergencyContact,
+    notes,
+    employeeId,
+    userId: user._id,
+  });
   
-  getIO().emit("dashboard_update");
+  try {
+    getIO().emit("dashboard_update");
+  } catch {}
   return res.status(201).json(new ApiResponse(201, employee, "Employee created and activation email sent successfully"));
 });
 
-export const getEmployeeById = asyncHandler(async (req: Request, res: Response) => {
+export const getEmployeeById = asyncHandler(async (req: AuthenticatedRequest, res: Response) => {
   const { id } = req.params;
-  const employee = await Employee.findById(id).populate("manager", "name email");
+  if (!mongoose.Types.ObjectId.isValid(String(id))) {
+    throw new ApiError(400, "Invalid employee ID");
+  }
+  const employee = await Employee.findById(id)
+    .populate("manager", "name email")
+    .populate("userId", "name email role status")
+    .lean();
   if (!employee) {
     return res.status(404).json(new ApiResponse(404, null, "Employee not found"));
   }
-  return res.status(200).json(new ApiResponse(200, employee, "Employee retrieved successfully"));
+  const [pagesCount, revDoc] = await Promise.all([
+    EmployeePermission.countDocuments({ employeeId: employee._id, "allowedActions.0": { $exists: true } }),
+    PermissionRevision.findOne({ employeeId: employee._id }).lean(),
+  ]);
+  const linkedUser: any = employee.userId;
+  const accountStatus =
+    employee.status === "suspended" || linkedUser?.status === "suspended"
+      ? "suspended"
+      : employee.status === "deactivated" || linkedUser?.status === "deactivated"
+      ? "deactivated"
+      : "active";
+
+  const sanitized = sanitizeEmployeeForCaller(
+    {
+      ...employee,
+      assignedPagesCount: pagesCount,
+      permissionRevision: revDoc?.revision || 1,
+      accountStatus,
+    },
+    req
+  );
+  return res.status(200).json(new ApiResponse(200, sanitized, "Employee retrieved successfully"));
 });
 
-export const updateEmployee = asyncHandler(async (req: Request, res: Response) => {
+export const updateEmployee = asyncHandler(async (req: AuthenticatedRequest, res: Response) => {
   const { id } = req.params;
-  const employee = await Employee.findByIdAndUpdate(id, req.body, { new: true });
-  getIO().emit("dashboard_update");
-  return res.status(200).json(new ApiResponse(200, employee, "Employee updated successfully"));
+  const allowedFields = [
+    "name",
+    "department",
+    "designation",
+    "salary",
+    "employmentType",
+    "phone",
+    "country",
+    "emergencyContact",
+    "skills",
+    "technologyStack",
+    "address",
+    "notes",
+    "assignedProjects",
+    "assignedTasks",
+    "manager",
+  ];
+  const updates: Record<string, any> = {};
+  for (const field of allowedFields) {
+    if (req.body[field] !== undefined) {
+      updates[field] = req.body[field];
+    }
+  }
+  // Prevent non-SuperAdmin from editing sensitive HR salary/notes
+  if (!hasPerm(req, "employees.view_sensitive")) {
+    delete updates.salary;
+    delete updates.emergencyContact;
+    delete updates.address;
+    delete updates.notes;
+  }
+  const employee = await Employee.findByIdAndUpdate(id, { $set: updates }, { new: true });
+  if (!employee) {
+    throw new ApiError(404, "Employee not found");
+  }
+  try {
+    getIO().emit("dashboard_update");
+  } catch {}
+  return res.status(200).json(new ApiResponse(200, sanitizeEmployeeForCaller(employee.toObject(), req), "Employee updated successfully"));
 });
 
 export const deleteEmployee = asyncHandler(async (req: Request, res: Response) => {
@@ -488,10 +651,12 @@ export const deleteEmployee = asyncHandler(async (req: Request, res: Response) =
     return res.status(404).json(new ApiResponse(404, null, "Employee not found"));
   }
 
-  // Delete associated user if exists
+  // Delete associated user & permission records if exists
   if (employee.userId) {
     await User.findByIdAndDelete(employee.userId);
   }
+  await EmployeePermission.deleteMany({ employeeId: employee._id });
+  await PermissionRevision.deleteMany({ employeeId: employee._id });
 
   // Delete the employee profile
   await Employee.findByIdAndDelete(id);
@@ -529,8 +694,13 @@ export const deleteDepartment = asyncHandler(async (req: Request, res: Response)
 
 // --- ATTENDANCE MANAGEMENT ---
 
-export const getAllAttendance = asyncHandler(async (_req: Request, res: Response) => {
-  const attendanceRecords = await Attendance.find()
+export const getAllAttendance = asyncHandler(async (req: AuthenticatedRequest, res: Response) => {
+  const filter: any = {};
+  if (!hasPerm(req, "attendance.view_all_records")) {
+    const emp = await getCallerEmployee(req);
+    filter.employeeId = emp ? emp._id : new mongoose.Types.ObjectId();
+  }
+  const attendanceRecords = await Attendance.find(filter)
     .populate({
       path: "employeeId",
       select: "name email employeeId department designation",
@@ -553,8 +723,16 @@ export const createAttendance = asyncHandler(async (req: Request, res: Response)
   return res.status(201).json(new ApiResponse(201, attendance, "Attendance record created successfully"));
 });
 
-export const updateAttendance = asyncHandler(async (req: Request, res: Response) => {
+export const updateAttendance = asyncHandler(async (req: AuthenticatedRequest, res: Response) => {
   const { id } = req.params;
+  const existing = await Attendance.findById(id);
+  if (!existing) throw new ApiError(404, "Attendance record not found");
+  if (!hasPerm(req, "attendance.view_all_records")) {
+    const emp = await getCallerEmployee(req);
+    if (!emp || existing.employeeId.toString() !== emp._id.toString()) {
+      throw new ApiError(403, "Access denied. You may only modify your own attendance records.");
+    }
+  }
   const data = { ...req.body };
   if (data.checkIn && data.checkOut) {
     const checkInMs = new Date(data.checkIn).getTime();
@@ -568,8 +746,16 @@ export const updateAttendance = asyncHandler(async (req: Request, res: Response)
   return res.status(200).json(new ApiResponse(200, attendance, "Attendance record updated successfully"));
 });
 
-export const deleteAttendance = asyncHandler(async (req: Request, res: Response) => {
+export const deleteAttendance = asyncHandler(async (req: AuthenticatedRequest, res: Response) => {
   const { id } = req.params;
+  const existing = await Attendance.findById(id);
+  if (!existing) throw new ApiError(404, "Attendance record not found");
+  if (!hasPerm(req, "attendance.view_all_records")) {
+    const emp = await getCallerEmployee(req);
+    if (!emp || existing.employeeId.toString() !== emp._id.toString()) {
+      throw new ApiError(403, "Access denied. Cannot delete another employee's attendance.");
+    }
+  }
   await Attendance.findByIdAndDelete(id);
   try {
     getIO().emit("dashboard_update");
@@ -579,8 +765,13 @@ export const deleteAttendance = asyncHandler(async (req: Request, res: Response)
 
 // --- LEAVE MANAGEMENT ---
 
-export const getAllLeaveRequests = asyncHandler(async (_req: Request, res: Response) => {
-  const leaveRequests = await LeaveRequest.find()
+export const getAllLeaveRequests = asyncHandler(async (req: AuthenticatedRequest, res: Response) => {
+  const filter: any = {};
+  if (!hasPerm(req, "leave.view_all_records")) {
+    const emp = await getCallerEmployee(req);
+    filter.employeeId = emp ? emp._id : new mongoose.Types.ObjectId();
+  }
+  const leaveRequests = await LeaveRequest.find(filter)
     .populate({ path: "employeeId", select: "name email employeeId" })
     .populate({ path: "reviewedBy", select: "name" })
     .sort({ createdAt: -1 });
@@ -593,12 +784,9 @@ export const createLeaveRequest = asyncHandler(async (req: Request, res: Respons
   return res.status(201).json(new ApiResponse(201, leave, "Leave request created successfully"));
 });
 
-export const updateLeaveRequest = asyncHandler(async (req: any, res: Response) => {
+export const updateLeaveRequest = asyncHandler(async (req: AuthenticatedRequest, res: Response) => {
   const { id } = req.params;
-  
-  // If status is being updated, we assume the admin who made the request is the reviewer
-  // In a real scenario we'd extract the user from req.user, but for this demo, we just update the status
-  const updateData = req.body;
+  const updateData = { ...req.body };
   if (req.user && req.user.userId && (updateData.status === 'approved' || updateData.status === 'rejected')) {
     updateData.reviewedBy = req.user.userId;
   }
@@ -608,8 +796,16 @@ export const updateLeaveRequest = asyncHandler(async (req: any, res: Response) =
   return res.status(200).json(new ApiResponse(200, leave, "Leave request updated successfully"));
 });
 
-export const deleteLeaveRequest = asyncHandler(async (req: Request, res: Response) => {
+export const deleteLeaveRequest = asyncHandler(async (req: AuthenticatedRequest, res: Response) => {
   const { id } = req.params;
+  const existing = await LeaveRequest.findById(id);
+  if (!existing) throw new ApiError(404, "Leave request not found");
+  if (!hasPerm(req, "leave.view_all_records")) {
+    const emp = await getCallerEmployee(req);
+    if (!emp || existing.employeeId.toString() !== emp._id.toString()) {
+      throw new ApiError(403, "Access denied. Cannot delete another employee's leave request.");
+    }
+  }
   await LeaveRequest.findByIdAndDelete(id);
   getIO().emit("dashboard_update");
   return res.status(200).json(new ApiResponse(200, null, "Leave request deleted successfully"));
@@ -617,9 +813,13 @@ export const deleteLeaveRequest = asyncHandler(async (req: Request, res: Respons
 
 // --- TASK MANAGEMENT ---
 
-export const getAllTasks = asyncHandler(async (_req: Request, res: Response) => {
-  const tasks = await Task.find()
-    .populate({ path: "projectId", select: "name" })
+export const getAllTasks = asyncHandler(async (req: AuthenticatedRequest, res: Response) => {
+  const filter: any = {};
+  if (!hasPerm(req, "tasks.view_all_records")) {
+    filter.assignedTo = req.user?.userId;
+  }
+  const tasks = await Task.find(filter)
+    .populate({ path: "projectId", select: "name title" })
     .populate({ path: "assignedTo", select: "name email role" })
     .sort({ createdAt: -1 });
   return res.status(200).json(new ApiResponse(200, tasks, "Tasks retrieved successfully"));
@@ -631,15 +831,50 @@ export const createTask = asyncHandler(async (req: Request, res: Response) => {
   return res.status(201).json(new ApiResponse(201, task, "Task created successfully"));
 });
 
-export const updateTask = asyncHandler(async (req: Request, res: Response) => {
+export const updateTask = asyncHandler(async (req: AuthenticatedRequest, res: Response) => {
   const { id } = req.params;
-  const task = await Task.findByIdAndUpdate(id, req.body, { new: true });
+  const existing = await Task.findById(id);
+  if (!existing) throw new ApiError(404, "Task not found");
+
+  if (!hasPerm(req, "tasks.view_all_records")) {
+    if (!existing.assignedTo || existing.assignedTo.toString() !== req.user?.userId) {
+      throw new ApiError(403, "Access denied. You can only update tasks assigned to you.");
+    }
+  }
+
+  const updates: Record<string, any> = {};
+  if (hasPerm(req, "tasks.edit")) {
+    for (const field of ["title", "description", "priority", "dueDate", "projectId"]) {
+      if (req.body[field] !== undefined) updates[field] = req.body[field];
+    }
+  }
+  if (hasPerm(req, "tasks.update_status") || hasPerm(req, "tasks.edit")) {
+    if (req.body.status !== undefined) updates.status = req.body.status;
+  }
+  if (hasPerm(req, "tasks.assign")) {
+    if (req.body.assignedTo !== undefined) updates.assignedTo = req.body.assignedTo;
+  }
+
+  if (Object.keys(updates).length === 0) {
+    throw new ApiError(403, "Access denied. You do not have permission to modify these task fields.");
+  }
+
+  const task = await Task.findByIdAndUpdate(id, { $set: updates }, { new: true });
   getIO().emit("dashboard_update");
   return res.status(200).json(new ApiResponse(200, task, "Task updated successfully"));
 });
 
-export const deleteTask = asyncHandler(async (req: Request, res: Response) => {
+export const deleteTask = asyncHandler(async (req: AuthenticatedRequest, res: Response) => {
   const { id } = req.params;
+  const existing = await Task.findById(id);
+  if (!existing) throw new ApiError(404, "Task not found");
+
+  if (!hasPerm(req, "tasks.view_all_records")) {
+    if (!existing.assignedTo || existing.assignedTo.toString() !== req.user?.userId) {
+      throw new ApiError(403, "Access denied. Cannot delete unassigned tasks.");
+    }
+  }
+
   await Task.findByIdAndDelete(id);
   getIO().emit("dashboard_update");
   return res.status(200).json(new ApiResponse(200, null, "Task deleted successfully"));
@@ -647,9 +882,14 @@ export const deleteTask = asyncHandler(async (req: Request, res: Response) => {
 
 // --- PROJECT MANAGEMENT ---
 
-export const getAllProjects = asyncHandler(async (_req: Request, res: Response) => {
-  const projects = await Project.find()
-    .populate({ path: "clientId", select: "name email company" })
+export const getAllProjects = asyncHandler(async (req: AuthenticatedRequest, res: Response) => {
+  const filter: any = {};
+  if (!hasPerm(req, "projects.view_all_records")) {
+    const emp = await getCallerEmployee(req);
+    filter._id = { $in: emp?.assignedProjects || [] };
+  }
+  const projects = await Project.find(filter)
+    .populate({ path: "clientId", select: "name email company companyName ownerName" })
     .sort({ createdAt: -1 });
   return res.status(200).json(new ApiResponse(200, projects, "Projects retrieved successfully"));
 });
@@ -660,15 +900,48 @@ export const createProject = asyncHandler(async (req: Request, res: Response) =>
   return res.status(201).json(new ApiResponse(201, project, "Project created successfully"));
 });
 
-export const updateProject = asyncHandler(async (req: Request, res: Response) => {
+export const updateProject = asyncHandler(async (req: AuthenticatedRequest, res: Response) => {
   const { id } = req.params;
-  const project = await Project.findByIdAndUpdate(id, req.body, { new: true });
+  const existing = await Project.findById(id);
+  if (!existing) throw new ApiError(404, "Project not found");
+
+  if (!hasPerm(req, "projects.view_all_records")) {
+    const emp = await getCallerEmployee(req);
+    const isAssigned = emp?.assignedProjects?.some((p) => p.toString() === String(id));
+    if (!isAssigned) {
+      throw new ApiError(403, "Access denied. You can only modify projects assigned to you.");
+    }
+  }
+
+  const updates: Record<string, any> = {};
+  if (hasPerm(req, "projects.edit")) {
+    for (const field of ["title", "clientId", "category", "techStack", "estimatedCompletion"]) {
+      if (req.body[field] !== undefined) updates[field] = req.body[field];
+    }
+  }
+  if (hasPerm(req, "projects.update_status") || hasPerm(req, "projects.edit")) {
+    if (req.body.status !== undefined) updates.status = req.body.status;
+    if (req.body.progressPercentage !== undefined) updates.progressPercentage = req.body.progressPercentage;
+  }
+
+  if (Object.keys(updates).length === 0) {
+    throw new ApiError(403, "Access denied. You do not have permission to update these project fields.");
+  }
+
+  const project = await Project.findByIdAndUpdate(id, { $set: updates }, { new: true });
   getIO().emit("dashboard_update");
   return res.status(200).json(new ApiResponse(200, project, "Project updated successfully"));
 });
 
-export const deleteProject = asyncHandler(async (req: Request, res: Response) => {
+export const deleteProject = asyncHandler(async (req: AuthenticatedRequest, res: Response) => {
   const { id } = req.params;
+  if (!hasPerm(req, "projects.view_all_records")) {
+    const emp = await getCallerEmployee(req);
+    const isAssigned = emp?.assignedProjects?.some((p) => p.toString() === String(id));
+    if (!isAssigned) {
+      throw new ApiError(403, "Access denied. Cannot delete an unassigned project.");
+    }
+  }
   await Project.findByIdAndDelete(id);
   getIO().emit("dashboard_update");
   return res.status(200).json(new ApiResponse(200, null, "Project deleted successfully"));
@@ -676,8 +949,13 @@ export const deleteProject = asyncHandler(async (req: Request, res: Response) =>
 
 // --- MILESTONE MANAGEMENT (Embedded in Projects) ---
 
-export const getAllMilestones = asyncHandler(async (_req: Request, res: Response) => {
-  const projects = await Project.find().select("title milestones").lean();
+export const getAllMilestones = asyncHandler(async (req: AuthenticatedRequest, res: Response) => {
+  const filter: any = {};
+  if (!hasPerm(req, "milestones.view_all_records")) {
+    const emp = await getCallerEmployee(req);
+    filter._id = { $in: emp?.assignedProjects || [] };
+  }
+  const projects = await Project.find(filter).select("title milestones").lean();
   const allMilestones = projects.flatMap(p => 
     (p.milestones || []).map((m: any) => ({
       ...m,
@@ -690,10 +968,17 @@ export const getAllMilestones = asyncHandler(async (_req: Request, res: Response
   return res.status(200).json(new ApiResponse(200, allMilestones, "Milestones retrieved successfully"));
 });
 
-export const createMilestone = asyncHandler(async (req: Request, res: Response) => {
+export const createMilestone = asyncHandler(async (req: AuthenticatedRequest, res: Response) => {
   const { projectId, ...milestoneData } = req.body;
+  if (!hasPerm(req, "milestones.view_all_records")) {
+    const emp = await getCallerEmployee(req);
+    const isAssigned = emp?.assignedProjects?.some((p) => p.toString() === String(projectId));
+    if (!isAssigned) {
+      throw new ApiError(403, "Access denied. Cannot add milestones to an unassigned project.");
+    }
+  }
   const project = await Project.findById(projectId);
-  if (!project) throw new Error("Project not found");
+  if (!project) throw new ApiError(404, "Project not found");
   
   project.milestones.push(milestoneData);
   await project.save();
@@ -702,9 +987,16 @@ export const createMilestone = asyncHandler(async (req: Request, res: Response) 
   return res.status(201).json(new ApiResponse(201, project.milestones[project.milestones.length - 1], "Milestone created successfully"));
 });
 
-export const updateMilestone = asyncHandler(async (req: Request, res: Response) => {
+export const updateMilestone = asyncHandler(async (req: AuthenticatedRequest, res: Response) => {
   const { id } = req.params; // milestoneId
   const { projectId, ...milestoneData } = req.body;
+  if (!hasPerm(req, "milestones.view_all_records")) {
+    const emp = await getCallerEmployee(req);
+    const isAssigned = emp?.assignedProjects?.some((p) => p.toString() === String(projectId));
+    if (!isAssigned) {
+      throw new ApiError(403, "Access denied. Cannot update milestones on an unassigned project.");
+    }
+  }
   
   const project = await Project.findOneAndUpdate(
     { _id: projectId, "milestones._id": id },
@@ -717,15 +1009,22 @@ export const updateMilestone = asyncHandler(async (req: Request, res: Response) 
     { new: true }
   );
   
-  if (!project) throw new Error("Milestone or project not found");
+  if (!project) throw new ApiError(404, "Milestone or project not found");
   
   getIO().emit("dashboard_update");
   return res.status(200).json(new ApiResponse(200, null, "Milestone updated successfully"));
 });
 
-export const deleteMilestone = asyncHandler(async (req: Request, res: Response) => {
+export const deleteMilestone = asyncHandler(async (req: AuthenticatedRequest, res: Response) => {
   const { id } = req.params; // milestoneId
   const { projectId } = req.query; // pass projectId in query
+  if (!hasPerm(req, "milestones.view_all_records")) {
+    const emp = await getCallerEmployee(req);
+    const isAssigned = emp?.assignedProjects?.some((p) => p.toString() === String(projectId));
+    if (!isAssigned) {
+      throw new ApiError(403, "Access denied. Cannot delete milestones on an unassigned project.");
+    }
+  }
   
   const project = await Project.findByIdAndUpdate(
     projectId,
@@ -733,7 +1032,7 @@ export const deleteMilestone = asyncHandler(async (req: Request, res: Response) 
     { new: true }
   );
   
-  if (!project) throw new Error("Project not found");
+  if (!project) throw new ApiError(404, "Project not found");
   
   getIO().emit("dashboard_update");
   return res.status(200).json(new ApiResponse(200, null, "Milestone deleted successfully"));
@@ -894,8 +1193,18 @@ export const deleteMessage = asyncHandler(async (req: Request, res: Response) =>
 
 // --- MEETINGS MANAGEMENT ---
 
-export const getAllMeetings = asyncHandler(async (_req: Request, res: Response) => {
-  const meetings = await Meeting.find()
+export const getAllMeetings = asyncHandler(async (req: AuthenticatedRequest, res: Response) => {
+  const filter: any = {};
+  if (!hasPerm(req, "meetings.view_all_records")) {
+    const emp = await getCallerEmployee(req);
+    const candidateIds: any[] = [req.user?.userId];
+    if (emp) candidateIds.push(emp._id);
+    filter.$or = [
+      { invitedEmployees: { $in: candidateIds } },
+      { organizerEmail: req.user?.email },
+    ];
+  }
+  const meetings = await Meeting.find(filter)
     .populate("invitedEmployees", "name email role")
     .sort({ meetingDate: 1 });
   return res.status(200).json(new ApiResponse(200, meetings, "Meetings retrieved successfully"));
@@ -1033,23 +1342,48 @@ export const deleteMeeting = asyncHandler(async (req: Request, res: Response) =>
 
 // --- SUPPORT TICKETS MANAGEMENT ---
 
-export const getAllTickets = asyncHandler(async (_req: Request, res: Response) => {
-  const tickets = await Ticket.find()
+export const getAllTickets = asyncHandler(async (req: AuthenticatedRequest, res: Response) => {
+  const filter: any = {};
+  if (!hasPerm(req, "support.view_all_records")) {
+    filter.$or = [
+      { submittedByUserId: req.user?.userId },
+      { assignedTo: req.user?.userId },
+    ];
+  }
+  const tickets = await Ticket.find(filter)
     .populate({ path: "clientId", select: "name email company" })
     .populate({ path: "projectId", select: "title" })
     .sort({ createdAt: -1 });
   return res.status(200).json(new ApiResponse(200, tickets, "Tickets retrieved successfully"));
 });
 
-export const updateTicket = asyncHandler(async (req: Request, res: Response) => {
+export const updateTicket = asyncHandler(async (req: AuthenticatedRequest, res: Response) => {
   const { id } = req.params;
+  const existing = await Ticket.findById(id);
+  if (!existing) throw new ApiError(404, "Ticket not found");
+  if (!hasPerm(req, "support.view_all_records")) {
+    const isOwner =
+      existing.submittedByUserId?.toString() === req.user?.userId ||
+      existing.assignedTo?.toString() === req.user?.userId;
+    if (!isOwner) {
+      throw new ApiError(403, "Access denied. You cannot modify another user's support ticket.");
+    }
+  }
   const ticket = await Ticket.findByIdAndUpdate(id, req.body, { new: true });
   getIO().emit("dashboard_update");
   return res.status(200).json(new ApiResponse(200, ticket, "Ticket updated successfully"));
 });
 
-export const deleteTicket = asyncHandler(async (req: Request, res: Response) => {
+export const deleteTicket = asyncHandler(async (req: AuthenticatedRequest, res: Response) => {
   const { id } = req.params;
+  const existing = await Ticket.findById(id);
+  if (!existing) throw new ApiError(404, "Ticket not found");
+  if (!hasPerm(req, "support.view_all_records")) {
+    const isOwner = existing.submittedByUserId?.toString() === req.user?.userId;
+    if (!isOwner) {
+      throw new ApiError(403, "Access denied. Cannot delete another user's support ticket.");
+    }
+  }
   await Ticket.findByIdAndDelete(id);
   getIO().emit("dashboard_update");
   return res.status(200).json(new ApiResponse(200, null, "Ticket deleted successfully"));
@@ -1265,10 +1599,23 @@ export const deleteMedia = asyncHandler(async (req: Request, res: Response) => {
   return res.status(200).json(new ApiResponse(200, null, "Media item deleted successfully"));
 });
 
-export const downloadMedia = asyncHandler(async (req: Request, res: Response) => {
+export const downloadMedia = asyncHandler(async (req: AuthenticatedRequest, res: Response) => {
   const { id } = req.params;
   const media = await Media.findById(id);
   if (!media) throw new ApiError(404, "Asset not found");
+
+  if (!hasPerm(req, "media.download") && !hasPerm(req, "files.download")) {
+    throw new ApiError(403, "Access denied. Download permission required.");
+  }
+
+  // If employee only has files.download (not media.download), enforce ownership/deliverables scope
+  if (req.user?.role !== "SUPER_ADMIN" && !hasPerm(req, "media.download")) {
+    const isOwner = media.uploadedBy?.toString() === req.user?.userId;
+    const isSharedDeliverable = ["deliverables", "projects"].includes(media.folder || "");
+    if (!isOwner && !isSharedDeliverable) {
+      throw new ApiError(403, "Access denied. You cannot download restricted files.");
+    }
+  }
 
   const originalName = media.filename || "asset";
   const mediaUrl = media.secureUrl || media.url;

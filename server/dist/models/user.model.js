@@ -70,7 +70,7 @@ const UserSchema = new mongoose_1.Schema({
     language: { type: String, default: "en" },
     status: {
         type: String,
-        enum: ["active", "deactivated", "soft_deleted"],
+        enum: ["active", "suspended", "deactivated", "soft_deleted"],
         default: "active",
     },
     isEmailVerified: { type: Boolean, default: false },

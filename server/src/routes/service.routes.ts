@@ -7,7 +7,7 @@ import {
   updateService, 
   deleteService 
 } from "../controllers/service.controller.js";
-import { verifyJWT, requireRole } from "../middleware/auth.middleware.js";
+import { verifyJWT, requirePermission } from "../middleware/auth.middleware.js";
 
 const router = Router();
 
@@ -17,9 +17,9 @@ router.get("/slug/:slug", getServiceBySlug);
 router.get("/:id", getServiceById);
 
 // Admin routes
-router.use(verifyJWT, requireRole("SUPER_ADMIN", "ADMIN"));
-router.post("/", createService);
-router.patch("/:id", updateService);
-router.delete("/:id", deleteService);
+router.use(verifyJWT);
+router.post("/", requirePermission("services.create"), createService);
+router.patch("/:id", requirePermission("services.edit"), updateService);
+router.delete("/:id", requirePermission("services.delete"), deleteService);
 
 export default router;

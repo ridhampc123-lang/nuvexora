@@ -1,9 +1,10 @@
 import crypto from "crypto";
 import jwt from "jsonwebtoken";
 import { User, IUser } from "../models/user.model.js";
-import { Role } from "../models/role.model.js";
+import { Employee } from "../models/employee.model.js";
 import { RefreshToken } from "../models/refresh-token.model.js";
 import { AuditLog } from "../models/audit-log.model.js";
+import { PermissionService } from "./permission.service.js";
 import { ApiError } from "../utils/api-error.js";
 import { generateAccessToken, generateRefreshToken } from "../helpers/jwt.helper.js";
 import { sendEmail, sendWelcomeEmail, sendClientWelcomeEmail } from "./email.service.js";
@@ -91,6 +92,15 @@ export class AuthService {
       throw new ApiError(403, "Account is deactivated or suspended. Please contact support.");
     }
 
+    if (user.role !== "SUPER_ADMIN" && user.role !== "CLIENT" && user.role !== "USER") {
+      const linkedEmp = await Employee.findOne({
+        $or: [{ userId: user._id }, { email: user.email.toLowerCase() }],
+      }).select("status");
+      if (linkedEmp && ["suspended", "deactivated", "terminated"].includes(linkedEmp.status)) {
+        throw new ApiError(403, `Employee account is ${linkedEmp.status}. Please contact your administrator.`);
+      }
+    }
+
     if (user.isLocked()) {
       throw new ApiError(423, "Account temporarily locked due to consecutive failed login attempts. Try again in 15 minutes.");
     }
@@ -138,22 +148,14 @@ export class AuthService {
       userAgent,
     });
 
-    // Dynamically resolve permissions assigned to this user's role
-    const effectivePermissions: string[] = Array.isArray(user.permissionsOverride)
-      ? [...user.permissionsOverride]
-      : [];
-
-    try {
-      const roleDoc = await Role.findOne({ code: user.role }).populate("permissions");
-      if (roleDoc && Array.isArray(roleDoc.permissions)) {
-        for (const p of roleDoc.permissions as any[]) {
-          const pCode = typeof p === "string" ? p : p?.code;
-          if (pCode && !effectivePermissions.includes(pCode)) {
-            effectivePermissions.push(pCode);
-          }
-        }
-      }
-    } catch {}
+    // Authoritatively resolve employee permissions & revision from database
+    const authz = await PermissionService.resolveAuthorizationForUser({
+      _id: user._id as any,
+      role: user.role,
+      email: user.email,
+      status: user.status,
+      permissionsOverride: user.permissionsOverride,
+    });
 
     const userPayload = {
       id: user._id,
@@ -162,7 +164,9 @@ export class AuthService {
       role: user.role,
       avatar: user.avatar,
       company: user.company,
-      permissions: effectivePermissions,
+      employeeId: authz.employeeId,
+      permissionRevision: authz.revision,
+      permissions: authz.permissions,
     };
 
     return { user: userPayload, accessToken, refreshToken };
@@ -181,6 +185,13 @@ export class AuthService {
     const user = await User.findById(tokenDoc.userId);
     if (!user || user.status !== "active") {
       throw new ApiError(401, "User no longer active");
+    }
+
+    const linkedEmp = await Employee.findOne({
+      $or: [{ userId: user._id }, { email: user.email.toLowerCase() }],
+    }).select("status");
+    if (linkedEmp && ["suspended", "deactivated", "terminated"].includes(linkedEmp.status)) {
+      throw new ApiError(403, "Employee account is suspended or deactivated");
     }
 
     // Revoke old refresh token (Token Rotation)
@@ -362,6 +373,14 @@ export class AuthService {
       expiresAt,
     });
 
+    const authz = await PermissionService.resolveAuthorizationForUser({
+      _id: user._id as any,
+      role: user.role,
+      email: user.email,
+      status: user.status,
+      permissionsOverride: user.permissionsOverride,
+    });
+
     const userPayload = {
       id: user._id,
       name: user.name,
@@ -369,7 +388,9 @@ export class AuthService {
       role: user.role,
       avatar: user.avatar,
       company: user.company,
-      permissions: user.permissionsOverride,
+      employeeId: authz.employeeId,
+      permissionRevision: authz.revision,
+      permissions: authz.permissions,
     };
 
     return { user: userPayload, accessToken, refreshToken };

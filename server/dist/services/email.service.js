@@ -3,7 +3,7 @@ var __importDefault = (this && this.__importDefault) || function (mod) {
     return (mod && mod.__esModule) ? mod : { "default": mod };
 };
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.sendLeadMeetingLinkEmail = exports.sendMeetingInviteEmail = exports.sendClientWelcomeEmail = exports.sendWelcomeEmail = exports.sendEmail = void 0;
+exports.sendCareerAssistanceCandidateEmail = exports.sendCareerAssistanceConfirmationEmail = exports.sendLeadMeetingLinkEmail = exports.sendMeetingInviteEmail = exports.sendClientWelcomeEmail = exports.sendWelcomeEmail = exports.sendEmail = void 0;
 const nodemailer_1 = __importDefault(require("nodemailer"));
 const sendEmail = async ({ to, subject, html, }) => {
     try {
@@ -218,3 +218,88 @@ const sendLeadMeetingLinkEmail = async ({ toEmail, clientName, meetingLink, meet
     });
 };
 exports.sendLeadMeetingLinkEmail = sendLeadMeetingLinkEmail;
+const sendCareerAssistanceConfirmationEmail = async ({ toEmail, candidateName, registrationReference, paymentReference, amountInr = 299, }) => {
+    const safeName = candidateName.replace(/[<>]/g, "");
+    const html = `
+    <div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; max-width: 620px; margin: 0 auto; border: 1px solid #e2e8f0; border-radius: 16px; overflow: hidden; background: #ffffff;">
+      <div style="background: #0f172a; padding: 32px; text-align: center;">
+        <p style="color: #60a5fa; font-size: 12px; font-weight: 700; letter-spacing: 1.5px; text-transform: uppercase; margin: 0 0 8px;">Nuvexora Technologies</p>
+        <h1 style="color: #ffffff; font-size: 22px; margin: 0; font-weight: 800;">Career Assistance Registration Confirmed</h1>
+      </div>
+      <div style="padding: 32px; color: #334155;">
+        <p style="font-size: 15px; margin: 0 0 16px;">Hello <strong>${safeName}</strong>,</p>
+        <p style="font-size: 15px; line-height: 1.6; margin: 0 0 24px;">
+          Thank you for registering for the <strong>Nuvexora Career Assistance Program</strong>. Your registration and one-time ₹${amountInr} fee payment have been verified.
+        </p>
+        <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 12px; padding: 20px; margin-bottom: 24px;">
+          <table style="width: 100%; border-collapse: collapse; font-size: 14px;">
+            <tr>
+              <td style="padding: 6px 0; color: #64748b; font-weight: 600;">Program</td>
+              <td style="padding: 6px 0; color: #0f172a; font-weight: 700; text-align: right;">Career Assistance Program</td>
+            </tr>
+            <tr>
+              <td style="padding: 6px 0; color: #64748b; font-weight: 600;">Registration Reference</td>
+              <td style="padding: 6px 0; color: #0f172a; font-weight: 700; font-family: monospace; text-align: right;">${registrationReference}</td>
+            </tr>
+            <tr>
+              <td style="padding: 6px 0; color: #64748b; font-weight: 600;">Amount Paid</td>
+              <td style="padding: 6px 0; color: #059669; font-weight: 700; text-align: right;">₹${amountInr} INR</td>
+            </tr>
+            <tr>
+              <td style="padding: 6px 0; color: #64748b; font-weight: 600;">Payment Reference</td>
+              <td style="padding: 6px 0; color: #0f172a; font-weight: 700; font-family: monospace; text-align: right;">${paymentReference}</td>
+            </tr>
+          </table>
+        </div>
+        <h3 style="font-size: 14px; color: #0f172a; margin: 0 0 8px;">What Happens Next?</h3>
+        <ol style="font-size: 14px; line-height: 1.6; color: #475569; padding-left: 18px; margin: 0 0 24px;">
+          <li>Our career guidance team reviews your submitted profile, resume, and career challenges.</li>
+          <li>A Nuvexora representative will contact you via email, phone, or WhatsApp to schedule your initial guidance interaction.</li>
+          <li>You will receive personalized improvement recommendations tailored to your profile.</li>
+        </ol>
+        <p style="font-size: 13px; color: #64748b; line-height: 1.5; margin: 0;">
+          Note: This program provides career assessment and personalized guidance and does not guarantee job placement or interview selection.
+          For questions, write to <a href="mailto:nuvexoratech@gmail.com" style="color: #2563eb;">nuvexoratech@gmail.com</a> or call +91 9213612847.
+        </p>
+      </div>
+      <div style="background: #f8fafc; border-top: 1px solid #e2e8f0; padding: 16px 32px; text-align: center; font-size: 12px; color: #94a3b8;">
+        &copy; ${new Date().getFullYear()} Nuvexora Technologies. All rights reserved.
+      </div>
+    </div>
+  `;
+    return await (0, exports.sendEmail)({
+        to: toEmail,
+        subject: `Career Assistance Registration Confirmed (${registrationReference}) - Nuvexora Technologies`,
+        html,
+    });
+};
+exports.sendCareerAssistanceConfirmationEmail = sendCareerAssistanceConfirmationEmail;
+const sendCareerAssistanceCandidateEmail = async ({ toEmail, candidateName, registrationReference, subject, message, senderName, }) => {
+    const safeName = candidateName.replace(/[<>]/g, "");
+    const safeBody = message.replace(/[<>]/g, "").replace(/\n/g, "<br/>");
+    const html = `
+    <div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; max-width: 620px; margin: 0 auto; border: 1px solid #e2e8f0; border-radius: 16px; overflow: hidden; background: #ffffff;">
+      <div style="background: #0f172a; padding: 24px 32px;">
+        <p style="color: #60a5fa; font-size: 11px; font-weight: 700; letter-spacing: 1.4px; text-transform: uppercase; margin: 0 0 6px;">Nuvexora Career Assistance Program</p>
+        <h2 style="color: #ffffff; font-size: 18px; margin: 0;">Update on Reference ${registrationReference}</h2>
+      </div>
+      <div style="padding: 28px 32px; color: #334155;">
+        <p style="font-size: 15px; margin: 0 0 16px;">Hello <strong>${safeName}</strong>,</p>
+        <div style="font-size: 14px; line-height: 1.7; color: #334155; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 12px; padding: 18px; margin-bottom: 20px;">
+          ${safeBody}
+        </div>
+        <p style="font-size: 13px; color: #64748b; margin: 0;">
+          Regards,<br/>
+          <strong>${senderName.replace(/[<>]/g, "")}</strong><br/>
+          Nuvexora Technologies · nuvexoratech@gmail.com · +91 9213612847
+        </p>
+      </div>
+    </div>
+  `;
+    return await (0, exports.sendEmail)({
+        to: toEmail,
+        subject,
+        html,
+    });
+};
+exports.sendCareerAssistanceCandidateEmail = sendCareerAssistanceCandidateEmail;

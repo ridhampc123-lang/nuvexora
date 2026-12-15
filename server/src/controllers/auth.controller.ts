@@ -96,6 +96,9 @@ export const getMe = asyncHandler(async (req: AuthenticatedRequest, res: Respons
   const userWithPermissions = {
     ...user,
     permissions: req.user?.permissions || [],
+    employeeId: req.user?.employeeId,
+    permissionRevision: req.user?.permissionRevision || 1,
+    resourceScopes: req.user?.resourceScopes || {},
   };
 
   return res.status(200).json(new ApiResponse(200, userWithPermissions, "User profile retrieved successfully"));

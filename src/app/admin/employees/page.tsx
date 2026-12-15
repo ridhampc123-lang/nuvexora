@@ -1,6 +1,8 @@
 "use client";
 
 import React, { useState } from "react";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { 
   useAdminEmployeesQuery, 
   useCreateAdminEmployeeMutation, 
@@ -8,12 +10,16 @@ import {
   useUpdateAdminEmployeeMutation,
   useAdminProjectsQuery
 } from "@/hooks/use-api-queries";
+import { useAuth } from "@/providers/auth-provider";
 import { Container } from "@/components/ui/container";
-import { Plus, Search, UserCircle2, Briefcase, Mail, Phone, Calendar as CalendarIcon, CheckCircle2, ShieldAlert, Trash2 } from "lucide-react";
+import { Plus, Search, UserCircle2, Briefcase, Mail, Phone, Calendar as CalendarIcon, CheckCircle2, ShieldAlert, Trash2, Key, ArrowUpRight } from "lucide-react";
 import { toast } from "sonner";
 import { motion, AnimatePresence } from "framer-motion";
 
 export default function AdminEmployeeManagement() {
+  const router = useRouter();
+  const { user } = useAuth();
+  const isSuperAdmin = user?.role === "SUPER_ADMIN";
   const { data: employees, isLoading, isError } = useAdminEmployeesQuery();
   const createEmployee = useCreateAdminEmployeeMutation();
   const deleteEmployee = useDeleteAdminEmployeeMutation();
@@ -139,20 +145,25 @@ export default function AdminEmployeeManagement() {
         </div>
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
-          {filteredEmployees.map((emp: any) => (
-            <div key={emp._id} onClick={() => { setSelectedEmployee(emp); setIsDetailDrawerOpen(true); }} className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-5 hover:shadow-xl hover:border-blue-500/50 transition-all group relative overflow-hidden cursor-pointer">
+          {filteredEmployees.map((emp: any) => {
+            const displayStatus = emp.accountStatus || emp.status || "active";
+            return (
+            <div key={emp._id} onClick={() => router.push(`/admin/employees/${emp._id}`)} className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-5 hover:shadow-xl hover:border-blue-500/50 transition-all group relative overflow-hidden cursor-pointer">
               <div className="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-blue-500 to-indigo-500 opacity-0 group-hover:opacity-100 transition-opacity"></div>
               
-              <div className="flex items-center gap-4 mb-4">
-                <div className="w-12 h-12 rounded-full bg-blue-100 dark:bg-blue-900/30 text-blue-600 flex items-center justify-center font-bold text-lg shrink-0">
-                  {emp.profileImage ? <img src={emp.profileImage} alt={emp.name} className="w-full h-full rounded-full object-cover" /> : emp.name.charAt(0).toUpperCase()}
-                </div>
-                <div className="overflow-hidden">
-                  <h3 className="font-bold text-slate-900 dark:text-white text-sm truncate">{emp.name}</h3>
-                  <div className="text-[10px] font-bold text-blue-500 tracking-wider uppercase truncate">
-                    {emp.designation}
+              <div className="flex items-center justify-between gap-3 mb-4">
+                <div className="flex items-center gap-3.5 min-w-0">
+                  <div className="w-12 h-12 rounded-full bg-blue-100 dark:bg-blue-900/30 text-blue-600 flex items-center justify-center font-bold text-lg shrink-0">
+                    {emp.profileImage ? <img src={emp.profileImage} alt={emp.name} className="w-full h-full rounded-full object-cover" /> : emp.name.charAt(0).toUpperCase()}
+                  </div>
+                  <div className="overflow-hidden">
+                    <h3 className="font-bold text-slate-900 dark:text-white text-sm truncate group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors">{emp.name}</h3>
+                    <div className="text-[10px] font-bold text-blue-500 tracking-wider uppercase truncate">
+                      {emp.designation}
+                    </div>
                   </div>
                 </div>
+                <ArrowUpRight className="w-4 h-4 text-slate-400 group-hover:text-blue-500 shrink-0" />
               </div>
 
               <div className="space-y-2.5">
@@ -168,17 +179,31 @@ export default function AdminEmployeeManagement() {
                   <CalendarIcon className="w-3.5 h-3.5 shrink-0" />
                   <span>Joined {new Date(emp.joiningDate).toLocaleDateString()}</span>
                 </div>
+                <div className="flex items-center gap-2 text-[11px] font-semibold text-blue-600 dark:text-blue-400">
+                  <Key className="w-3.5 h-3.5 shrink-0" />
+                  <span>{emp.assignedPagesCount || 0} authorized page(s)</span>
+                </div>
               </div>
 
-              <div className="mt-5 pt-4 border-t border-slate-100 dark:border-slate-800 flex justify-between items-center">
+              <div className="mt-5 pt-4 border-t border-slate-100 dark:border-slate-800 flex justify-between items-center gap-2">
                 <span className={`px-2.5 py-1 rounded-full text-[9px] font-bold uppercase tracking-wider ${
-                  emp.status === 'active' ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-500/20 dark:text-emerald-400' :
-                  emp.status === 'on_leave' ? 'bg-amber-100 text-amber-700 dark:bg-amber-500/20 dark:text-amber-400' :
+                  displayStatus === 'active' ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-500/20 dark:text-emerald-400' :
+                  displayStatus === 'on_leave' || displayStatus === 'suspended' ? 'bg-amber-100 text-amber-700 dark:bg-amber-500/20 dark:text-amber-400' :
                   'bg-rose-100 text-rose-700 dark:bg-rose-500/20 dark:text-rose-400'
                 }`}>
-                  {emp.status?.replace("_", " ") || "ACTIVE"}
+                  {displayStatus?.replace("_", " ") || "ACTIVE"}
                 </span>
-                <div className="flex items-center gap-2">
+                <div className="flex items-center gap-1.5">
+                  {isSuperAdmin && (
+                    <Link
+                      href={`/admin/employees/${emp._id}/access`}
+                      onClick={(e) => e.stopPropagation()}
+                      className="px-2 py-1 rounded-lg bg-blue-50 dark:bg-blue-950/50 text-blue-600 dark:text-blue-400 hover:bg-blue-100 text-[10px] font-bold"
+                      title="Manage Page Access"
+                    >
+                      Access
+                    </Link>
+                  )}
                   <span className="text-[10px] text-slate-400 font-mono">{emp.employeeId}</span>
                   <button
                     onClick={(e) => { e.stopPropagation(); softDelete(emp._id); }}
@@ -190,7 +215,8 @@ export default function AdminEmployeeManagement() {
                 </div>
               </div>
             </div>
-          ))}
+            );
+          })}
         </div>
       )}
 
@@ -210,9 +236,10 @@ export default function AdminEmployeeManagement() {
               animate={{ x: 0 }}
               exit={{ x: "100%" }}
               transition={{ type: "spring", damping: 25, stiffness: 200 }}
-              className="fixed top-0 right-0 h-full w-full max-w-2xl bg-white dark:bg-slate-950 shadow-2xl z-50 border-l border-slate-200 dark:border-slate-800 overflow-y-auto flex flex-col"
+              data-lenis-prevent
+              className="fixed inset-y-0 right-0 h-dvh w-full max-w-2xl bg-white dark:bg-slate-950 shadow-2xl z-50 border-l border-slate-200 dark:border-slate-800 flex flex-col overflow-hidden"
             >
-              <div className="p-6 border-b border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/50 sticky top-0 z-10 flex justify-between items-center">
+              <div className="p-6 border-b border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/50 shrink-0 flex justify-between items-center">
                 <div>
                   <h2 className="text-xl font-extrabold text-slate-900 dark:text-white">Onboard New Employee</h2>
                   <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
@@ -220,14 +247,16 @@ export default function AdminEmployeeManagement() {
                   </p>
                 </div>
                 <button
+                  type="button"
                   onClick={() => setIsDrawerOpen(false)}
-                  className="w-8 h-8 flex items-center justify-center rounded-full bg-slate-200 dark:bg-slate-800 text-slate-500 hover:text-slate-900 dark:hover:text-white transition-colors"
+                  className="w-8 h-8 flex items-center justify-center rounded-full bg-slate-200 dark:bg-slate-800 text-slate-500 hover:text-slate-900 dark:hover:text-white transition-colors cursor-pointer"
                 >
                   ✕
                 </button>
               </div>
 
-              <form onSubmit={handleSubmit} className="p-6 flex-1 overflow-y-auto space-y-6">
+              <form onSubmit={handleSubmit} className="flex-1 min-h-0 flex flex-col overflow-hidden">
+                <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain p-6 space-y-6">
                 
                 {/* Section 1: Basic Info */}
                 <div className="space-y-4">
@@ -235,19 +264,19 @@ export default function AdminEmployeeManagement() {
                   <div className="grid grid-cols-2 gap-4">
                     <div className="space-y-1.5 col-span-2 sm:col-span-1">
                       <label className="text-xs font-bold text-slate-700 dark:text-slate-300">Full Name *</label>
-                      <input type="text" required value={formData.name} onChange={e => setFormData({...formData, name: e.target.value})} className="w-full px-3 py-2 rounded-lg bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-sm focus:border-blue-500 outline-none" />
+                      <input type="text" required value={formData.name} onChange={e => setFormData({...formData, name: e.target.value})} className="w-full px-3 py-2 rounded-lg bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-sm text-slate-900 dark:text-white focus:border-blue-500 outline-none" />
                     </div>
                     <div className="space-y-1.5 col-span-2 sm:col-span-1">
                       <label className="text-xs font-bold text-slate-700 dark:text-slate-300">Corporate Email *</label>
-                      <input type="email" required value={formData.email} onChange={e => setFormData({...formData, email: e.target.value})} className="w-full px-3 py-2 rounded-lg bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-sm focus:border-blue-500 outline-none" />
+                      <input type="email" required value={formData.email} onChange={e => setFormData({...formData, email: e.target.value})} className="w-full px-3 py-2 rounded-lg bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-sm text-slate-900 dark:text-white focus:border-blue-500 outline-none" />
                     </div>
                     <div className="space-y-1.5 col-span-2 sm:col-span-1">
                       <label className="text-xs font-bold text-slate-700 dark:text-slate-300">Phone Number</label>
-                      <input type="tel" value={formData.phone} onChange={e => setFormData({...formData, phone: e.target.value})} className="w-full px-3 py-2 rounded-lg bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-sm focus:border-blue-500 outline-none" />
+                      <input type="tel" value={formData.phone} onChange={e => setFormData({...formData, phone: e.target.value})} className="w-full px-3 py-2 rounded-lg bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-sm text-slate-900 dark:text-white focus:border-blue-500 outline-none" />
                     </div>
                     <div className="space-y-1.5 col-span-2 sm:col-span-1">
                       <label className="text-xs font-bold text-slate-700 dark:text-slate-300">Country</label>
-                      <input type="text" value={formData.country} onChange={e => setFormData({...formData, country: e.target.value})} className="w-full px-3 py-2 rounded-lg bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-sm focus:border-blue-500 outline-none" />
+                      <input type="text" value={formData.country} onChange={e => setFormData({...formData, country: e.target.value})} className="w-full px-3 py-2 rounded-lg bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-sm text-slate-900 dark:text-white focus:border-blue-500 outline-none" />
                     </div>
                   </div>
                 </div>
@@ -258,15 +287,15 @@ export default function AdminEmployeeManagement() {
                   <div className="grid grid-cols-2 gap-4">
                     <div className="space-y-1.5 col-span-2 sm:col-span-1">
                       <label className="text-xs font-bold text-slate-700 dark:text-slate-300">Department *</label>
-                      <input type="text" required placeholder="e.g. Engineering" value={formData.department} onChange={e => setFormData({...formData, department: e.target.value})} className="w-full px-3 py-2 rounded-lg bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-sm focus:border-blue-500 outline-none" />
+                      <input type="text" required placeholder="e.g. Engineering" value={formData.department} onChange={e => setFormData({...formData, department: e.target.value})} className="w-full px-3 py-2 rounded-lg bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-sm text-slate-900 dark:text-white focus:border-blue-500 outline-none" />
                     </div>
                     <div className="space-y-1.5 col-span-2 sm:col-span-1">
                       <label className="text-xs font-bold text-slate-700 dark:text-slate-300">Designation / Title *</label>
-                      <input type="text" required placeholder="e.g. Senior Frontend Eng" value={formData.designation} onChange={e => setFormData({...formData, designation: e.target.value})} className="w-full px-3 py-2 rounded-lg bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-sm focus:border-blue-500 outline-none" />
+                      <input type="text" required placeholder="e.g. Senior Frontend Eng" value={formData.designation} onChange={e => setFormData({...formData, designation: e.target.value})} className="w-full px-3 py-2 rounded-lg bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-sm text-slate-900 dark:text-white focus:border-blue-500 outline-none" />
                     </div>
                     <div className="space-y-1.5 col-span-2 sm:col-span-1">
                       <label className="text-xs font-bold text-slate-700 dark:text-slate-300">System Role *</label>
-                      <select required value={formData.role} onChange={e => setFormData({...formData, role: e.target.value})} className="w-full px-3 py-2 rounded-lg bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-sm focus:border-blue-500 outline-none">
+                      <select required value={formData.role} onChange={e => setFormData({...formData, role: e.target.value})} className="w-full px-3 py-2 rounded-lg bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-sm text-slate-900 dark:text-white focus:border-blue-500 outline-none">
                         <option value="EMPLOYEE">Standard Employee</option>
                         <option value="MANAGER">Manager</option>
                         <option value="DEVELOPER">Developer</option>
@@ -279,7 +308,7 @@ export default function AdminEmployeeManagement() {
                     </div>
                     <div className="space-y-1.5 col-span-2 sm:col-span-1">
                       <label className="text-xs font-bold text-slate-700 dark:text-slate-300">Employment Type</label>
-                      <select value={formData.employmentType} onChange={e => setFormData({...formData, employmentType: e.target.value})} className="w-full px-3 py-2 rounded-lg bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-sm focus:border-blue-500 outline-none">
+                      <select value={formData.employmentType} onChange={e => setFormData({...formData, employmentType: e.target.value})} className="w-full px-3 py-2 rounded-lg bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-sm text-slate-900 dark:text-white focus:border-blue-500 outline-none">
                         <option value="FULL_TIME">Full Time</option>
                         <option value="PART_TIME">Part Time</option>
                         <option value="CONTRACT">Contract</option>
@@ -295,20 +324,21 @@ export default function AdminEmployeeManagement() {
                   <div className="grid grid-cols-1 gap-4">
                     <div className="space-y-1.5">
                       <label className="text-xs font-bold text-slate-700 dark:text-slate-300">Skills (Comma separated)</label>
-                      <input type="text" placeholder="e.g. Project Management, Agile, Leadership" value={formData.skills} onChange={e => setFormData({...formData, skills: e.target.value})} className="w-full px-3 py-2 rounded-lg bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-sm focus:border-blue-500 outline-none" />
+                      <input type="text" placeholder="e.g. Project Management, Agile, Leadership" value={formData.skills} onChange={e => setFormData({...formData, skills: e.target.value})} className="w-full px-3 py-2 rounded-lg bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-sm text-slate-900 dark:text-white focus:border-blue-500 outline-none" />
                     </div>
                     <div className="space-y-1.5">
                       <label className="text-xs font-bold text-slate-700 dark:text-slate-300">Technology Stack (Comma separated)</label>
-                      <input type="text" placeholder="e.g. React, Node.js, AWS, Figma" value={formData.technologyStack} onChange={e => setFormData({...formData, technologyStack: e.target.value})} className="w-full px-3 py-2 rounded-lg bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-sm focus:border-blue-500 outline-none" />
+                      <input type="text" placeholder="e.g. React, Node.js, AWS, Figma" value={formData.technologyStack} onChange={e => setFormData({...formData, technologyStack: e.target.value})} className="w-full px-3 py-2 rounded-lg bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-sm text-slate-900 dark:text-white focus:border-blue-500 outline-none" />
                     </div>
                   </div>
                 </div>
+                </div>
 
-                <div className="pt-6 border-t border-slate-200 dark:border-slate-800 flex justify-end gap-3 sticky bottom-0 bg-white dark:bg-slate-950 pb-6">
-                  <button type="button" onClick={() => setIsDrawerOpen(false)} className="px-5 py-2.5 rounded-xl text-xs font-bold text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-900 transition-colors">
+                <div className="px-6 py-4 border-t border-slate-200 dark:border-slate-800 flex justify-end gap-3 shrink-0 bg-white dark:bg-slate-950">
+                  <button type="button" onClick={() => setIsDrawerOpen(false)} className="px-5 py-2.5 rounded-xl text-xs font-bold text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-900 transition-colors cursor-pointer">
                     Cancel
                   </button>
-                  <button type="submit" disabled={createEmployee.isPending} className="px-5 py-2.5 rounded-xl text-xs font-bold bg-blue-600 hover:bg-blue-500 text-white shadow-lg shadow-blue-600/30 transition-all flex items-center gap-2">
+                  <button type="submit" disabled={createEmployee.isPending} className="px-5 py-2.5 rounded-xl text-xs font-bold bg-blue-600 hover:bg-blue-500 text-white shadow-lg shadow-blue-600/30 transition-all flex items-center gap-2 cursor-pointer disabled:opacity-50">
                     {createEmployee.isPending ? "Provisioning..." : "Onboard Employee & Send Welcome"}
                   </button>
                 </div>
@@ -334,9 +364,10 @@ export default function AdminEmployeeManagement() {
               animate={{ x: 0 }}
               exit={{ x: "100%" }}
               transition={{ type: "spring", damping: 25, stiffness: 200 }}
-              className="fixed top-0 right-0 h-full w-full max-w-2xl bg-white dark:bg-slate-950 shadow-2xl z-50 border-l border-slate-200 dark:border-slate-800 overflow-y-auto flex flex-col"
+              data-lenis-prevent
+              className="fixed inset-y-0 right-0 h-dvh w-full max-w-2xl bg-white dark:bg-slate-950 shadow-2xl z-50 border-l border-slate-200 dark:border-slate-800 flex flex-col overflow-hidden"
             >
-              <div className="p-6 border-b border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/50 sticky top-0 z-10 flex justify-between items-center">
+              <div className="p-6 border-b border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/50 shrink-0 flex justify-between items-center">
                 <div>
                   <h2 className="text-xl font-extrabold text-slate-900 dark:text-white">Employee Profile & Project Assignments</h2>
                   <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
@@ -344,6 +375,7 @@ export default function AdminEmployeeManagement() {
                   </p>
                 </div>
                 <button
+                  type="button"
                   onClick={() => setIsDetailDrawerOpen(false)}
                   className="w-8 h-8 flex items-center justify-center rounded-full bg-slate-200 dark:bg-slate-800 text-slate-500 hover:text-slate-900 dark:hover:text-white transition-colors"
                 >
@@ -351,7 +383,7 @@ export default function AdminEmployeeManagement() {
                 </button>
               </div>
 
-              <div className="p-6 flex-1 overflow-y-auto space-y-6 text-sm">
+              <div className="p-6 flex-1 min-h-0 overflow-y-auto overscroll-contain space-y-6 text-sm">
                 {/* Employee Info Header */}
                 <div className="flex items-center gap-4 bg-slate-50 dark:bg-slate-900 p-5 rounded-3xl border border-slate-200 dark:border-slate-800">
                   <div className="w-16 h-16 rounded-full bg-blue-100 dark:bg-blue-900/30 text-blue-600 flex items-center justify-center font-bold text-2xl">
@@ -522,49 +554,49 @@ export default function AdminEmployeeManagement() {
                     </div>
                   )}
                 </div>
+              </div>
 
-                <div className="pt-6 border-t border-slate-200 dark:border-slate-800 flex justify-end gap-3 sticky bottom-0 bg-white dark:bg-slate-950 pb-6">
-                  <button type="button" onClick={() => setIsDetailDrawerOpen(false)} className="px-5 py-2.5 rounded-xl text-xs font-bold text-slate-650 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-900 transition-colors">
-                    Close
-                  </button>
-                  <button
-                    onClick={() => {
-                      const { _id, assignedProjects, department, designation, salary, employmentType, phone, country, emergencyContact, skills, technologyStack, address, notes } = selectedEmployee;
-                      // Extract clean IDs
-                      const cleanProjectIds = (assignedProjects || []).map((p: any) => typeof p === 'object' && p ? p._id : p);
-                      const formattedSkills = typeof skills === "string" ? skills.split(",").map((s: string) => s.trim()).filter(Boolean) : skills;
-                      const formattedTechStack = typeof technologyStack === "string" ? technologyStack.split(",").map((s: string) => s.trim()).filter(Boolean) : technologyStack;
+              <div className="px-6 py-4 border-t border-slate-200 dark:border-slate-800 flex justify-end gap-3 shrink-0 bg-white dark:bg-slate-950">
+                <button type="button" onClick={() => setIsDetailDrawerOpen(false)} className="px-5 py-2.5 rounded-xl text-xs font-bold text-slate-650 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-900 transition-colors cursor-pointer">
+                  Close
+                </button>
+                <button
+                  onClick={() => {
+                    const { _id, assignedProjects, department, designation, salary, employmentType, phone, country, emergencyContact, skills, technologyStack, address, notes } = selectedEmployee;
+                    // Extract clean IDs
+                    const cleanProjectIds = (assignedProjects || []).map((p: any) => typeof p === 'object' && p ? p._id : p);
+                    const formattedSkills = typeof skills === "string" ? skills.split(",").map((s: string) => s.trim()).filter(Boolean) : skills;
+                    const formattedTechStack = typeof technologyStack === "string" ? technologyStack.split(",").map((s: string) => s.trim()).filter(Boolean) : technologyStack;
 
-                      updateEmployeeMutation.mutate({
-                        id: _id,
-                        assignedProjects: cleanProjectIds,
-                        department,
-                        designation,
-                        salary,
-                        employmentType,
-                        phone,
-                        country,
-                        emergencyContact,
-                        skills: formattedSkills,
-                        technologyStack: formattedTechStack,
-                        address,
-                        notes
-                      }, {
-                        onSuccess: () => {
-                          toast.success("Employee details & assignments updated successfully");
-                          setIsDetailDrawerOpen(false);
-                        },
-                        onError: (err: any) => {
-                          toast.error(err.message || "Failed to update employee");
-                        }
-                      });
-                    }}
-                    disabled={updateEmployeeMutation.isPending}
-                    className="px-5 py-2.5 rounded-xl text-xs font-bold bg-blue-600 hover:bg-blue-500 text-white shadow-lg shadow-blue-600/30 transition-all"
-                  >
-                    {updateEmployeeMutation.isPending ? "Saving..." : "Save Changes & Assignments"}
-                  </button>
-                </div>
+                    updateEmployeeMutation.mutate({
+                      id: _id,
+                      assignedProjects: cleanProjectIds,
+                      department,
+                      designation,
+                      salary,
+                      employmentType,
+                      phone,
+                      country,
+                      emergencyContact,
+                      skills: formattedSkills,
+                      technologyStack: formattedTechStack,
+                      address,
+                      notes
+                    }, {
+                      onSuccess: () => {
+                        toast.success("Employee details & assignments updated successfully");
+                        setIsDetailDrawerOpen(false);
+                      },
+                      onError: (err: any) => {
+                        toast.error(err.message || "Failed to update employee");
+                      }
+                    });
+                  }}
+                  disabled={updateEmployeeMutation.isPending}
+                  className="px-5 py-2.5 rounded-xl text-xs font-bold bg-blue-600 hover:bg-blue-500 text-white shadow-lg shadow-blue-600/30 transition-all cursor-pointer disabled:opacity-50"
+                >
+                  {updateEmployeeMutation.isPending ? "Saving..." : "Save Changes & Assignments"}
+                </button>
               </div>
             </motion.div>
           </>

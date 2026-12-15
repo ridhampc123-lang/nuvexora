@@ -2,8 +2,9 @@
 
 import React, { useMemo, useState } from "react";
 import Link from "next/link";
-import { useParams, useRouter } from "next/navigation";
+import { useParams, usePathname, useRouter } from "next/navigation";
 import { toast } from "sonner";
+import { usePermissions } from "@/providers/access-provider";
 import {
   ArrowLeft,
   CheckCircle2,
@@ -63,6 +64,14 @@ const SECTION_ORDER: ProfileSection[] = [
 export default function CandidateProfilePage() {
   const params = useParams();
   const router = useRouter();
+  const pathname = usePathname();
+  const recruitmentBasePath = pathname.startsWith("/employee/workspace/recruitment")
+    ? "/employee/workspace/recruitment"
+    : "/admin/careers";
+  const { hasPermission } = usePermissions();
+  const canChangeStatus = hasPermission("recruitment.change_candidate_status");
+  const canDownloadResume = hasPermission("recruitment.download_resumes");
+  const canDeleteApp = hasPermission("recruitment.delete");
   const jobId = String(params.jobId || "");
   const applicationId = String(params.applicationId || "");
 
@@ -153,7 +162,7 @@ export default function CandidateProfilePage() {
     try {
       await deleteAppMutation.mutateAsync(applicationId);
       toast.success("Application deleted");
-      router.push(`/admin/careers/${jobId}/applications`);
+      router.push(`${recruitmentBasePath}/${jobId}/applications`);
     } catch (err: unknown) {
       toast.error(getRecruitmentErrorMessage(err, "Failed to delete application"));
     }
@@ -175,7 +184,7 @@ export default function CandidateProfilePage() {
           Candidate Application Not Found
         </h2>
         <Link
-          href={`/admin/careers/${jobId}/applications`}
+          href={`${recruitmentBasePath}/${jobId}/applications`}
           className="text-sm text-blue-600 hover:underline"
         >
           Back to Candidate List
@@ -267,7 +276,7 @@ export default function CandidateProfilePage() {
       <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-6 shadow-sm flex flex-col lg:flex-row lg:items-center justify-between gap-4">
         <div className="flex items-start gap-3.5">
           <Link
-            href={`/admin/careers/${jobId}/applications`}
+            href={`${recruitmentBasePath}/${jobId}/applications`}
             className="p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 mt-0.5"
             title="Back to Position Applications"
           >
@@ -292,7 +301,7 @@ export default function CandidateProfilePage() {
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
-          {primaryResume && (
+          {primaryResume && canDownloadResume && (
             <>
               <button
                 type="button"
@@ -313,41 +322,47 @@ export default function CandidateProfilePage() {
             </>
           )}
 
-          <button
-            type="button"
-            onClick={() => handleStatusUpdate("Shortlisted")}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-300 border border-amber-200 dark:border-amber-800 text-xs font-bold cursor-pointer"
-          >
-            <UserCheck className="w-3.5 h-3.5" />
-            <span>Shortlist</span>
-          </button>
+          {canChangeStatus && (
+            <>
+              <button
+                type="button"
+                onClick={() => handleStatusUpdate("Shortlisted")}
+                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-300 border border-amber-200 dark:border-amber-800 text-xs font-bold cursor-pointer"
+              >
+                <UserCheck className="w-3.5 h-3.5" />
+                <span>Shortlist</span>
+              </button>
 
-          <button
-            type="button"
-            onClick={() => handleStatusUpdate("Hired")}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800 text-xs font-bold cursor-pointer"
-          >
-            <CheckCircle2 className="w-3.5 h-3.5" />
-            <span>Mark Hired</span>
-          </button>
+              <button
+                type="button"
+                onClick={() => handleStatusUpdate("Hired")}
+                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800 text-xs font-bold cursor-pointer"
+              >
+                <CheckCircle2 className="w-3.5 h-3.5" />
+                <span>Mark Hired</span>
+              </button>
 
-          <button
-            type="button"
-            onClick={() => handleStatusUpdate("Rejected")}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-rose-50 dark:bg-rose-950/40 text-rose-700 dark:text-rose-300 border border-rose-200 dark:border-rose-800 text-xs font-bold cursor-pointer"
-          >
-            <XCircle className="w-3.5 h-3.5" />
-            <span>Reject</span>
-          </button>
+              <button
+                type="button"
+                onClick={() => handleStatusUpdate("Rejected")}
+                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-rose-50 dark:bg-rose-950/40 text-rose-700 dark:text-rose-300 border border-rose-200 dark:border-rose-800 text-xs font-bold cursor-pointer"
+              >
+                <XCircle className="w-3.5 h-3.5" />
+                <span>Reject</span>
+              </button>
+            </>
+          )}
 
-          <button
-            type="button"
-            onClick={handleDeleteApplication}
-            className="p-2 rounded-xl text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-950/40 border border-slate-200 dark:border-slate-800 cursor-pointer"
-            title="Delete Application"
-          >
-            <Trash2 className="w-4 h-4" />
-          </button>
+          {canDeleteApp && (
+            <button
+              type="button"
+              onClick={handleDeleteApplication}
+              className="p-2 rounded-xl text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-950/40 border border-slate-200 dark:border-slate-800 cursor-pointer"
+              title="Delete Application"
+            >
+              <Trash2 className="w-4 h-4" />
+            </button>
+          )}
         </div>
       </div>
 
@@ -457,14 +472,16 @@ export default function CandidateProfilePage() {
                         <Eye className="w-3.5 h-3.5" />
                         <span>Preview</span>
                       </button>
-                      <button
-                        type="button"
-                        onClick={() => handleDownloadFile(att.fileId, att.originalName)}
-                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 hover:bg-slate-100 text-xs font-bold text-slate-800 dark:text-slate-200 cursor-pointer"
-                      >
-                        <Download className="w-3.5 h-3.5" />
-                        <span>Download</span>
-                      </button>
+                      {canDownloadResume && (
+                        <button
+                          type="button"
+                          onClick={() => handleDownloadFile(att.fileId, att.originalName)}
+                          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 hover:bg-slate-100 text-xs font-bold text-slate-800 dark:text-slate-200 cursor-pointer"
+                        >
+                          <Download className="w-3.5 h-3.5" />
+                          <span>Download</span>
+                        </button>
+                      )}
                     </div>
                   </div>
                 ))}
@@ -503,6 +520,7 @@ export default function CandidateProfilePage() {
         {/* RIGHT COLUMN: Status Management, Private Notes, Status History */}
         <div className="lg:col-span-4 space-y-5">
           {/* Status Workflow Card */}
+          {canChangeStatus && (
           <section className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-5 shadow-xs space-y-3.5 text-xs">
             <h3 className="text-sm font-extrabold text-slate-900 dark:text-white">
               Update Application Status
@@ -535,6 +553,7 @@ export default function CandidateProfilePage() {
               })}
             </div>
           </section>
+          )}
 
           {/* Private Internal Admin Notes */}
           <section className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-5 shadow-xs space-y-4 text-xs">
@@ -548,6 +567,7 @@ export default function CandidateProfilePage() {
               </span>
             </div>
 
+            {canChangeStatus && (
             <form onSubmit={handleAddNote} className="space-y-2">
               <textarea
                 rows={3}
@@ -565,6 +585,7 @@ export default function CandidateProfilePage() {
                 <span>Add Private Note</span>
               </button>
             </form>
+            )}
 
             <div className="space-y-2.5 max-h-72 overflow-y-auto">
               {notes.length === 0 ? (

@@ -824,4 +824,44 @@ export const updateAdminSiteSettings = async (settingsData: any) => {
   return data.data;
 };
 
+// --- DYNAMIC EMPLOYEE ACCESS & PERMISSION MANAGEMENT ---
+export const getDynamicPermissionResources = async () => {
+  const { data } = await apiClient.get("/admin/access/resources");
+  return data.data;
+};
+
+export const getEmployeeAccessProfile = async (employeeId: string) => {
+  const { data } = await apiClient.get(`/admin/employees/${employeeId}/access`);
+  return data.data;
+};
+
+export const saveEmployeePageAccess = async (
+  employeeId: string,
+  pages: Array<{ resourceKey: string; allowedActions: string[]; scope?: string }>
+) => {
+  const { data } = await apiClient.put(`/admin/employees/${employeeId}/access`, { pages });
+  return data.data;
+};
+
+export const resetEmployeePageAccess = async (employeeId: string) => {
+  const { data } = await apiClient.post(`/admin/employees/${employeeId}/access/reset`);
+  return data.data;
+};
+
+export const updateEmployeeAccountStatus = async (
+  employeeId: string,
+  status: "active" | "suspended" | "deactivated"
+) => {
+  const { data } = await apiClient.patch(`/admin/employees/${employeeId}/status`, { status });
+  return data.data;
+};
+
+export const getEmployeeAccessHistory = async (employeeId: string, page = 1, limit = 50) => {
+  const { data } = await apiClient.get(
+    `/admin/employees/${employeeId}/access-history?page=${page}&limit=${limit}`
+  );
+  return data.data;
+};
+
+
 

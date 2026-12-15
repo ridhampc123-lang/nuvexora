@@ -7,21 +7,24 @@ import { ToastProvider } from "@/providers/toast-provider";
 import { QueryProvider } from "@/providers/query-provider";
 import { RouteProgress } from "@/components/layout/route-progress";
 import { AuthProvider } from "@/providers/auth-provider";
+import { AccessProvider } from "@/providers/access-provider";
 import React, { Suspense } from "react";
 
 export function Providers({ children }: { children: React.ReactNode }) {
   return (
     <QueryProvider>
       <AuthProvider>
-        <ThemeProvider>
-          <AnimationProvider>
-            <Suspense fallback={null}>
-              <RouteProgress />
-            </Suspense>
-            <SmoothScrollProvider>{children}</SmoothScrollProvider>
-            <ToastProvider />
-          </AnimationProvider>
-        </ThemeProvider>
+        <AccessProvider>
+          <ThemeProvider>
+            <AnimationProvider>
+              <Suspense fallback={null}>
+                <RouteProgress />
+              </Suspense>
+              <SmoothScrollProvider>{children}</SmoothScrollProvider>
+              <ToastProvider />
+            </AnimationProvider>
+          </ThemeProvider>
+        </AccessProvider>
       </AuthProvider>
     </QueryProvider>
   );

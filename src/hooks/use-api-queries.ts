@@ -91,7 +91,13 @@ import {
   getAdminAnalytics,
   getAdminReports,
   getAdminSiteSettings,
-  updateAdminSiteSettings
+  updateAdminSiteSettings,
+  getDynamicPermissionResources,
+  getEmployeeAccessProfile,
+  saveEmployeePageAccess,
+  resetEmployeePageAccess,
+  updateEmployeeAccountStatus,
+  getEmployeeAccessHistory,
 } from "@/lib/api/admin-api";
 import {
   getBusinessDeals,
@@ -1406,6 +1412,69 @@ export const useEmployeeFilesQuery = () => {
     queryFn: getEmployeeFiles,
   });
 };
+
+// --- DYNAMIC ACCESS & PERMISSION HOOKS ---
+export const useDynamicPermissionResourcesQuery = () => {
+  return useQuery({
+    queryKey: ["dynamicPermissionResources"],
+    queryFn: getDynamicPermissionResources,
+  });
+};
+
+export const useEmployeeAccessProfileQuery = (employeeId: string) => {
+  return useQuery({
+    queryKey: ["employeeAccessProfile", employeeId],
+    queryFn: () => getEmployeeAccessProfile(employeeId),
+    enabled: !!employeeId,
+  });
+};
+
+export const useSaveEmployeeAccessMutation = (employeeId: string) => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (pages: Array<{ resourceKey: string; allowedActions: string[]; scope?: string }>) =>
+      saveEmployeePageAccess(employeeId, pages),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["employeeAccessProfile", employeeId] });
+      queryClient.invalidateQueries({ queryKey: ["employeeAccessHistory", employeeId] });
+      queryClient.invalidateQueries({ queryKey: ["adminEmployees"] });
+    },
+  });
+};
+
+export const useResetEmployeeAccessMutation = (employeeId: string) => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: () => resetEmployeePageAccess(employeeId),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["employeeAccessProfile", employeeId] });
+      queryClient.invalidateQueries({ queryKey: ["employeeAccessHistory", employeeId] });
+      queryClient.invalidateQueries({ queryKey: ["adminEmployees"] });
+    },
+  });
+};
+
+export const useUpdateEmployeeAccountStatusMutation = (employeeId: string) => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (status: "active" | "suspended" | "deactivated") =>
+      updateEmployeeAccountStatus(employeeId, status),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["employeeAccessProfile", employeeId] });
+      queryClient.invalidateQueries({ queryKey: ["employeeAccessHistory", employeeId] });
+      queryClient.invalidateQueries({ queryKey: ["adminEmployees"] });
+    },
+  });
+};
+
+export const useEmployeeAccessHistoryQuery = (employeeId: string, page = 1) => {
+  return useQuery({
+    queryKey: ["employeeAccessHistory", employeeId, page],
+    queryFn: () => getEmployeeAccessHistory(employeeId, page),
+    enabled: !!employeeId,
+  });
+};
+
 
 
 

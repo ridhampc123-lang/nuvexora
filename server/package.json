@@ -8,7 +8,10 @@
     "build": "tsc",
     "start": "node dist/server.js",
     "lint": "tsc --noEmit",
-    "seed": "tsx src/seed/seed.ts"
+    "seed": "tsx src/seed/seed.ts",
+    "verify:rbac": "tsx src/scripts/verify-rbac-integrity.ts",
+    "test:rbac": "tsx src/scripts/test-rbac-security.ts",
+    "test:career-assistance": "tsx src/scripts/test-career-assistance.ts"
   },
   "dependencies": {
     "bcryptjs": "^3.0.3",
@@ -25,6 +28,7 @@
     "morgan": "^1.10.0",
     "multer": "^1.4.5-lts.1",
     "nodemailer": "^6.10.0",
+    "razorpay": "^2.9.8",
     "socket.io": "^4.8.1",
     "xlsx": "^0.18.5",
     "zod": "^3.24.2"

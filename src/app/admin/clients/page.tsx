@@ -13,9 +13,20 @@ import {
   useDeleteAdminClientMutation
 } from "@/hooks/use-api-queries";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { toast } from "sonner";
+import { usePermissions } from "@/providers/access-provider";
 
 export default function AdminClientManagement() {
+  const pathname = usePathname();
+  const clientsBasePath = pathname.startsWith("/employee/workspace/clients")
+    ? "/employee/workspace/clients"
+    : "/admin/clients";
+  const { hasPermission } = usePermissions();
+  const canCreate = hasPermission("clients.create");
+  const canEdit = hasPermission("clients.edit");
+  const canDelete = hasPermission("clients.delete");
+
   const { data: clients = [], isLoading } = useAdminClientsQuery();
   const createMutation = useCreateAdminClientMutation();
   const updateMutation = useUpdateAdminClientMutation();
@@ -95,14 +106,16 @@ export default function AdminClientManagement() {
           </p>
         </div>
 
-        <button
-          onClick={() => setShowDrawer(true)}
-          className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-bold text-sm shadow-md transition-all whitespace-nowrap"
-          disabled={createMutation.isPending}
-        >
-          <Plus className="w-4 h-4" />
-          <span>{createMutation.isPending ? "Adding..." : "Add New Client"}</span>
-        </button>
+        {canCreate && (
+          <button
+            onClick={() => setShowDrawer(true)}
+            className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-bold text-sm shadow-md transition-all whitespace-nowrap"
+            disabled={createMutation.isPending}
+          >
+            <Plus className="w-4 h-4" />
+            <span>{createMutation.isPending ? "Adding..." : "Add New Client"}</span>
+          </button>
+        )}
       </div>
 
       {/* Search */}
@@ -134,7 +147,7 @@ export default function AdminClientManagement() {
               className="p-6 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-4 hover:shadow-md transition-all"
             >
               <div className="flex items-start justify-between">
-                <Link href={`/admin/clients/${client._id}`} className="block group">
+                <Link href={`${clientsBasePath}/${client._id}`} className="block group">
                   <span className="text-[10px] font-mono text-blue-500 bg-blue-50 dark:bg-blue-900/20 px-2 py-0.5 rounded uppercase font-bold tracking-wider mb-2 inline-block">
                     {client.tier}
                   </span>
@@ -178,19 +191,23 @@ export default function AdminClientManagement() {
                   Value: <strong className="text-slate-800 dark:text-slate-200">₹{(client.contractValue || 0).toLocaleString("en-IN")}</strong>
                 </span>
                 <div className="flex items-center gap-1">
-                  <button
-                    onClick={() => toggleStatus(client._id, client.status)}
-                    className="px-3 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 font-semibold"
-                  >
-                    {client.status === "active" ? "Deactivate" : "Activate"}
-                  </button>
-                  <button
-                    onClick={() => softDelete(client._id)}
-                    className="p-1.5 rounded-lg bg-rose-50 dark:bg-rose-900/20 text-rose-600 hover:bg-rose-100 dark:hover:bg-rose-900/40"
-                    title="Delete Client"
-                  >
-                    <Trash2 className="w-4 h-4" />
-                  </button>
+                  {canEdit && (
+                    <button
+                      onClick={() => toggleStatus(client._id, client.status)}
+                      className="px-3 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 font-semibold"
+                    >
+                      {client.status === "active" ? "Deactivate" : "Activate"}
+                    </button>
+                  )}
+                  {canDelete && (
+                    <button
+                      onClick={() => softDelete(client._id)}
+                      className="p-1.5 rounded-lg bg-rose-50 dark:bg-rose-900/20 text-rose-600 hover:bg-rose-100 dark:hover:bg-rose-900/40"
+                      title="Delete Client"
+                    >
+                      <Trash2 className="w-4 h-4" />
+                    </button>
+                  )}
                 </div>
               </div>
             </div>
@@ -207,7 +224,8 @@ export default function AdminClientManagement() {
               animate={{ x: 0 }}
               exit={{ x: "100%" }}
               transition={{ type: "spring", damping: 25, stiffness: 200 }}
-              className="w-full max-w-xl bg-white dark:bg-slate-900 border-l border-slate-200 dark:border-slate-800 h-full p-6 sm:p-8 overflow-y-auto shadow-2xl"
+              data-lenis-prevent
+              className="w-full max-w-xl bg-white dark:bg-slate-900 border-l border-slate-200 dark:border-slate-800 h-dvh p-6 sm:p-8 overflow-y-auto overscroll-contain shadow-2xl"
             >
               <div className="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-4 mb-6">
                 <h2 className="text-xl font-bold text-slate-900 dark:text-white">Onboard New Client</h2>

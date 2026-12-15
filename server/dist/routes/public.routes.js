@@ -1,4 +1,7 @@
 "use strict";
+var __importDefault = (this && this.__importDefault) || function (mod) {
+    return (mod && mod.__esModule) ? mod : { "default": mod };
+};
 Object.defineProperty(exports, "__esModule", { value: true });
 const express_1 = require("express");
 const express_rate_limit_1 = require("express-rate-limit");
@@ -7,6 +10,7 @@ const pricing_controller_js_1 = require("../controllers/pricing.controller.js");
 const case_study_controller_js_1 = require("../controllers/case-study.controller.js");
 const recruitment_controller_js_1 = require("../controllers/recruitment.controller.js");
 const recruitment_storage_helper_js_1 = require("../helpers/recruitment-storage.helper.js");
+const career_assistance_public_routes_js_1 = __importDefault(require("./career-assistance-public.routes.js"));
 const router = (0, express_1.Router)();
 const publicApplyFetchLimiter = (0, express_rate_limit_1.rateLimit)({
     windowMs: 15 * 60 * 1000,
@@ -38,4 +42,6 @@ router.post("/newsletter/subscribe", public_controller_js_1.subscribeNewsletter)
 router.get("/careers", publicApplyFetchLimiter, recruitment_controller_js_1.getPublicCareersList);
 router.get("/apply/:token", publicApplyFetchLimiter, recruitment_controller_js_1.getPublicJobFormByToken);
 router.post("/apply/:token", publicApplySubmitLimiter, recruitment_storage_helper_js_1.recruitmentUploadMiddleware.any(), recruitment_controller_js_1.submitPublicJobApplication);
+// Public Career Assistance Program & Razorpay Endpoints
+router.use("/career-assistance", career_assistance_public_routes_js_1.default);
 exports.default = router;

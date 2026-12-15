@@ -2,8 +2,9 @@
 
 import React, { useMemo, useState } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { toast } from "sonner";
+import { usePermissions } from "@/providers/access-provider";
 import {
   Briefcase,
   Check,
@@ -45,6 +46,18 @@ import type { JobPositionItem, JobStatus } from "@/types/recruitment";
 
 export default function RecruitmentDashboardPage() {
   const router = useRouter();
+  const pathname = usePathname();
+  const recruitmentBasePath = pathname.startsWith("/employee/workspace/recruitment")
+    ? "/employee/workspace/recruitment"
+    : "/admin/careers";
+  const { hasPermission, hasAnyPermission } = usePermissions();
+  const canCreate = hasPermission("recruitment.create");
+  const canEdit = hasPermission("recruitment.edit");
+  const canDelete = hasPermission("recruitment.delete");
+  const canManageForms = hasPermission("recruitment.manage_forms");
+  const canManageLinks = hasPermission("recruitment.manage_links");
+  const canManageApps = hasAnyPermission("recruitment.manage_applications", "recruitment.view");
+
   const { data: jobs = [], isLoading, refetch, isFetching } = useRecruitmentJobsQuery();
   const createJobMutation = useCreateRecruitmentJobMutation();
   const updateJobMutation = useUpdateRecruitmentJobMutation();
@@ -117,8 +130,8 @@ export default function RecruitmentDashboardPage() {
       const created = await createJobMutation.mutateAsync(payload);
       toast.success("Job position created! Configure & publish its application form next.");
       setIsJobModalOpen(false);
-      if (created?._id) {
-        router.push(`/admin/careers/${created._id}/form-builder`);
+      if (created?._id && canManageForms) {
+        router.push(`${recruitmentBasePath}/${created._id}/form-builder`);
       }
     }
   };
@@ -189,17 +202,19 @@ export default function RecruitmentDashboardPage() {
             <span>Refresh</span>
           </button>
 
-          <button
-            type="button"
-            onClick={() => {
-              setEditingJob(null);
-              setIsJobModalOpen(true);
-            }}
-            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs sm:text-sm font-bold shadow-md shadow-blue-600/20 transition-all cursor-pointer"
-          >
-            <Plus className="w-4 h-4" />
-            <span>Create Job Position</span>
-          </button>
+          {canCreate && (
+            <button
+              type="button"
+              onClick={() => {
+                setEditingJob(null);
+                setIsJobModalOpen(true);
+              }}
+              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs sm:text-sm font-bold shadow-md shadow-blue-600/20 transition-all cursor-pointer"
+            >
+              <Plus className="w-4 h-4" />
+              <span>Create Job Position</span>
+            </button>
+          )}
         </div>
       </div>
 
@@ -307,7 +322,7 @@ export default function RecruitmentDashboardPage() {
                 : "Adjust your search or status filter to view other positions."}
             </p>
           </div>
-          {jobs.length === 0 && (
+          {jobs.length === 0 && canCreate && (
             <button
               type="button"
               onClick={() => {
@@ -345,7 +360,7 @@ export default function RecruitmentDashboardPage() {
                   <div className="space-y-2">
                     <div className="flex flex-wrap items-center gap-2.5">
                       <Link
-                        href={`/admin/careers/${job._id}/applications`}
+                        href={`${recruitmentBasePath}/${job._id}/applications`}
                         className="text-lg sm:text-xl font-extrabold text-slate-900 dark:text-white hover:text-blue-600 dark:hover:text-blue-400 transition-colors"
                       >
                         {job.title}
@@ -451,7 +466,7 @@ export default function RecruitmentDashboardPage() {
                 {/* Real Candidate Funnel Counts */}
                 <div className="grid grid-cols-2 sm:grid-cols-5 gap-3">
                   <Link
-                    href={`/admin/careers/${job._id}/applications`}
+                    href={`${recruitmentBasePath}/${job._id}/applications`}
                     className="p-3 rounded-2xl bg-slate-50 dark:bg-slate-950/70 border border-slate-200/80 dark:border-slate-800 hover:border-blue-400 transition-colors"
                   >
                     <div className="text-[11px] font-semibold text-slate-500">Total Received</div>
@@ -488,21 +503,25 @@ export default function RecruitmentDashboardPage() {
                 {/* Actions Bar */}
                 <div className="pt-3 border-t border-slate-100 dark:border-slate-800 flex flex-wrap items-center justify-between gap-2.5">
                   <div className="flex flex-wrap items-center gap-2">
-                    <Link
-                      href={`/admin/careers/${job._id}/applications`}
-                      className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold shadow-xs transition-colors"
-                    >
-                      <Users className="w-3.5 h-3.5" />
-                      <span>View Applications ({stats.total})</span>
-                    </Link>
+                    {canManageApps && (
+                      <Link
+                        href={`${recruitmentBasePath}/${job._id}/applications`}
+                        className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold shadow-xs transition-colors"
+                      >
+                        <Users className="w-3.5 h-3.5" />
+                        <span>View Applications ({stats.total})</span>
+                      </Link>
+                    )}
 
-                    <Link
-                      href={`/admin/careers/${job._id}/form-builder`}
-                      className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-slate-900 dark:bg-slate-800 hover:bg-slate-800 dark:hover:bg-slate-700 text-white text-xs font-bold transition-colors"
-                    >
-                      <Settings2 className="w-3.5 h-3.5" />
-                      <span>Configure Application Form</span>
-                    </Link>
+                    {canManageForms && (
+                      <Link
+                        href={`${recruitmentBasePath}/${job._id}/form-builder`}
+                        className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-slate-900 dark:bg-slate-800 hover:bg-slate-800 dark:hover:bg-slate-700 text-white text-xs font-bold transition-colors"
+                      >
+                        <Settings2 className="w-3.5 h-3.5" />
+                        <span>Configure Application Form</span>
+                      </Link>
+                    )}
 
                     <button
                       type="button"
@@ -513,54 +532,60 @@ export default function RecruitmentDashboardPage() {
                       <span>View Job</span>
                     </button>
 
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setEditingJob(job);
-                        setIsJobModalOpen(true);
-                      }}
-                      className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs font-bold transition-colors cursor-pointer"
-                    >
-                      <Edit3 className="w-3.5 h-3.5" />
-                      <span>Edit Job</span>
-                    </button>
+                    {canEdit && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setEditingJob(job);
+                          setIsJobModalOpen(true);
+                        }}
+                        className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs font-bold transition-colors cursor-pointer"
+                      >
+                        <Edit3 className="w-3.5 h-3.5" />
+                        <span>Edit Job</span>
+                      </button>
+                    )}
                   </div>
 
                   <div className="flex items-center gap-2">
-                    <button
-                      type="button"
-                      onClick={() => handleToggleActive(job)}
-                      disabled={updateLinkMutation.isPending}
-                      className={`inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold border transition-colors cursor-pointer ${
-                        job.status === "active" && job.linkActive
-                          ? "bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-300 border-amber-200 dark:border-amber-800 hover:bg-amber-100"
-                          : "bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 border-emerald-200 dark:border-emerald-800 hover:bg-emerald-100"
-                      }`}
-                    >
-                      {job.status === "active" && job.linkActive ? (
-                        <>
-                          <PauseCircle className="w-3.5 h-3.5" />
-                          <span>Deactivate</span>
-                        </>
-                      ) : (
-                        <>
-                          <PlayCircle className="w-3.5 h-3.5" />
-                          <span>Activate</span>
-                        </>
-                      )}
-                    </button>
+                    {(canManageLinks || canEdit) && (
+                      <button
+                        type="button"
+                        onClick={() => handleToggleActive(job)}
+                        disabled={updateLinkMutation.isPending}
+                        className={`inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold border transition-colors cursor-pointer ${
+                          job.status === "active" && job.linkActive
+                            ? "bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-300 border-amber-200 dark:border-amber-800 hover:bg-amber-100"
+                            : "bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 border-emerald-200 dark:border-emerald-800 hover:bg-emerald-100"
+                        }`}
+                      >
+                        {job.status === "active" && job.linkActive ? (
+                          <>
+                            <PauseCircle className="w-3.5 h-3.5" />
+                            <span>Deactivate</span>
+                          </>
+                        ) : (
+                          <>
+                            <PlayCircle className="w-3.5 h-3.5" />
+                            <span>Activate</span>
+                          </>
+                        )}
+                      </button>
+                    )}
 
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setDeleteTarget(job);
-                        setDeleteConfirmText("");
-                      }}
-                      className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-rose-50 dark:bg-rose-950/40 text-rose-600 dark:text-rose-400 border border-rose-200 dark:border-rose-800/70 hover:bg-rose-100 dark:hover:bg-rose-950 text-xs font-bold transition-colors cursor-pointer"
-                    >
-                      <Trash2 className="w-3.5 h-3.5" />
-                      <span>Delete</span>
-                    </button>
+                    {canDelete && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setDeleteTarget(job);
+                          setDeleteConfirmText("");
+                        }}
+                        className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-rose-50 dark:bg-rose-950/40 text-rose-600 dark:text-rose-400 border border-rose-200 dark:border-rose-800/70 hover:bg-rose-100 dark:hover:bg-rose-950 text-xs font-bold transition-colors cursor-pointer"
+                      >
+                        <Trash2 className="w-3.5 h-3.5" />
+                        <span>Delete</span>
+                      </button>
+                    )}
                   </div>
                 </div>
               </div>

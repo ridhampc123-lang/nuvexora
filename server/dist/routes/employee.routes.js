@@ -1,18 +1,21 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
 const express_1 = require("express");
-const auth_middleware_1 = require("../middleware/auth.middleware");
+const auth_middleware_js_1 = require("../middleware/auth.middleware.js");
+const access_controller_js_1 = require("../controllers/access.controller.js");
 const router = (0, express_1.Router)();
 // Middleware ensuring all employee endpoints require JWT and Employee/Admin role
-router.use(auth_middleware_1.authenticateJWT);
-router.use((0, auth_middleware_1.authorizeRoles)("SUPER_ADMIN", "ADMIN", "MANAGER", "DEVELOPER", "DESIGNER", "QA_ENGINEER", "HR", "SALES", "MARKETING", "FINANCE", "EMPLOYEE"));
+router.use(auth_middleware_js_1.authenticateJWT);
+router.use((0, auth_middleware_js_1.authorizeRoles)("SUPER_ADMIN", "ADMIN", "MANAGER", "DEVELOPER", "DESIGNER", "QA_ENGINEER", "HR", "SALES", "MARKETING", "FINANCE", "EMPLOYEE"));
+// Dynamic Live Access & Sidebar Navigation Endpoint
+router.get("/access/me", access_controller_js_1.getMyPortalAccess);
 const employee_model_js_1 = require("../models/employee.model.js");
 const project_model_js_1 = require("../models/project.model.js");
 const task_model_js_1 = require("../models/task.model.js");
 const meeting_model_js_1 = require("../models/meeting.model.js");
 const notification_model_js_1 = require("../models/notification.model.js");
-// Scoped Employee Endpoints (Strictly filtered by authenticated user ID)
-router.get("/my/projects", async (req, res) => {
+// Scoped Employee Endpoints (Strictly filtered by authenticated user ID + explicit permission)
+router.get("/my/projects", (0, auth_middleware_js_1.requirePermission)("projects.view"), async (req, res) => {
     try {
         const employee = await employee_model_js_1.Employee.findOne({ userId: req.user.userId });
         if (!employee) {
@@ -25,7 +28,7 @@ router.get("/my/projects", async (req, res) => {
         return res.status(500).json({ success: false, message: error.message || "Failed to fetch projects" });
     }
 });
-router.get("/my/tasks", async (req, res) => {
+router.get("/my/tasks", (0, auth_middleware_js_1.requirePermission)("tasks.view"), async (req, res) => {
     try {
         const tasks = await task_model_js_1.Task.find({ assignedTo: req.user.userId }).populate("projectId", "title");
         return res.json({ success: true, tasks });
@@ -35,7 +38,7 @@ router.get("/my/tasks", async (req, res) => {
     }
 });
 // --- MEETINGS: Shows meetings where this employee is invited ---
-router.get("/my/meetings", async (req, res) => {
+router.get("/my/meetings", (0, auth_middleware_js_1.requirePermission)("meetings.view"), async (req, res) => {
     try {
         const employee = await employee_model_js_1.Employee.findOne({
             $or: [{ userId: req.user.userId }, { email: req.user.email }],
@@ -113,7 +116,7 @@ async function getOrCreateEmployee(user) {
     }
     return emp;
 }
-router.get("/my/timesheets", async (req, res) => {
+router.get("/my/timesheets", (0, auth_middleware_js_1.requirePermission)("attendance.view"), async (req, res) => {
     try {
         const employee = await getOrCreateEmployee(req.user);
         const now = new Date();
@@ -144,7 +147,7 @@ router.get("/my/timesheets", async (req, res) => {
     }
 });
 // GET /api/v1/employee/my/attendance - Fetch today status and history
-router.get("/my/attendance", async (req, res) => {
+router.get("/my/attendance", (0, auth_middleware_js_1.requirePermission)("attendance.view"), async (req, res) => {
     try {
         const employee = await getOrCreateEmployee(req.user);
         const startOfToday = new Date();
@@ -172,7 +175,7 @@ router.get("/my/attendance", async (req, res) => {
     }
 });
 // POST /api/v1/employee/my/check-in - Clock In
-router.post("/my/check-in", async (req, res) => {
+router.post("/my/check-in", (0, auth_middleware_js_1.requirePermission)("attendance.create", "attendance.view"), async (req, res) => {
     try {
         const employee = await getOrCreateEmployee(req.user);
         const startOfToday = new Date();
@@ -217,7 +220,7 @@ router.post("/my/check-in", async (req, res) => {
     }
 });
 // POST /api/v1/employee/my/check-out - Clock Out
-router.post("/my/check-out", async (req, res) => {
+router.post("/my/check-out", (0, auth_middleware_js_1.requirePermission)("attendance.create", "attendance.view"), async (req, res) => {
     try {
         const employee = await getOrCreateEmployee(req.user);
         const startOfToday = new Date();
@@ -265,7 +268,7 @@ router.post("/my/check-out", async (req, res) => {
 });
 const leave_request_model_js_1 = require("../models/leave-request.model.js");
 // GET /api/v1/employee/my/leave-requests
-router.get("/my/leave-requests", async (req, res) => {
+router.get("/my/leave-requests", (0, auth_middleware_js_1.requirePermission)("leave.view"), async (req, res) => {
     try {
         const employee = await getOrCreateEmployee(req.user);
         const requests = await leave_request_model_js_1.LeaveRequest.find({ employeeId: employee._id })
@@ -278,7 +281,7 @@ router.get("/my/leave-requests", async (req, res) => {
     }
 });
 // POST /api/v1/employee/my/leave-requests
-router.post("/my/leave-requests", async (req, res) => {
+router.post("/my/leave-requests", (0, auth_middleware_js_1.requirePermission)("leave.create"), async (req, res) => {
     try {
         const employee = await getOrCreateEmployee(req.user);
         const { type, startDate, endDate, reason } = req.body;
@@ -311,7 +314,7 @@ router.post("/my/leave-requests", async (req, res) => {
 const ticket_model_js_1 = require("../models/ticket.model.js");
 const media_model_js_1 = require("../models/media.model.js");
 // GET /api/v1/employee/my/files
-router.get("/my/files", async (req, res) => {
+router.get("/my/files", (0, auth_middleware_js_1.requirePermission)("files.view"), async (req, res) => {
     try {
         const files = await media_model_js_1.Media.find({
             $or: [
@@ -327,7 +330,7 @@ router.get("/my/files", async (req, res) => {
     }
 });
 // GET /api/v1/employee/my/tickets
-router.get("/my/tickets", async (req, res) => {
+router.get("/my/tickets", (0, auth_middleware_js_1.requirePermission)("support.view"), async (req, res) => {
     try {
         const tickets = await ticket_model_js_1.Ticket.find({
             $or: [
@@ -342,7 +345,7 @@ router.get("/my/tickets", async (req, res) => {
     }
 });
 // POST /api/v1/employee/my/tickets
-router.post("/my/tickets", async (req, res) => {
+router.post("/my/tickets", (0, auth_middleware_js_1.requirePermission)("support.edit", "support.view"), async (req, res) => {
     try {
         const { subject, category, priority, description } = req.body;
         if (!subject || !description) {

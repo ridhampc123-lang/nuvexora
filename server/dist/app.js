@@ -57,7 +57,14 @@ const limiter = (0, express_rate_limit_1.rateLimit)({
 app.use("/api/", limiter);
 // Logging & Body Parsers
 app.use((0, morgan_1.default)("dev"));
-app.use(express_1.default.json({ limit: "50mb" }));
+app.use(express_1.default.json({
+    limit: "50mb",
+    verify: (req, _res, buf) => {
+        if (req.originalUrl && req.originalUrl.includes("/webhook/razorpay")) {
+            req.rawBody = buf;
+        }
+    },
+}));
 app.use(express_1.default.urlencoded({ extended: true, limit: "50mb" }));
 app.use((0, cookie_parser_1.default)());
 // Base Health Check

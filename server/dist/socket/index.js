@@ -20,11 +20,20 @@ const initSocketIO = (httpServer) => {
             const token = socket.handshake.auth?.token;
             if (!token)
                 return next(new Error("Authentication error"));
-            const secret = process.env.JWT_SECRET || "nuvexora_super_secret_jwt_key_2026_enterprise_level_secure";
+            const secret = process.env.JWT_SECRET || "nuvexora_dev_jwt_secret_key_minimum_32_characters_secure";
             const decoded = jsonwebtoken_1.default.verify(token, secret);
-            const user = await user_model_js_1.User.findById(decoded.userId).select("role status");
+            const user = await user_model_js_1.User.findById(decoded.userId).select("role status email");
             if (!user || user.status !== "active")
                 return next(new Error("Authentication error"));
+            if (user.role !== "SUPER_ADMIN" && user.role !== "CLIENT" && user.role !== "USER") {
+                const { Employee } = await import("../models/employee.model.js");
+                const emp = await Employee.findOne({
+                    $or: [{ userId: user._id }, { email: user.email.toLowerCase() }],
+                }).select("status");
+                if (emp && ["suspended", "deactivated", "terminated"].includes(emp.status)) {
+                    return next(new Error("Account suspended or deactivated"));
+                }
+            }
             socket.user = { userId: decoded.userId, role: user.role };
             next();
         }
