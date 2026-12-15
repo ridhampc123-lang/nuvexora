@@ -1,6 +1,7 @@
 import { z } from "zod";
 import {
   CAREER_STATUS_OPTIONS,
+  LEAD_FOLLOW_UP_STATUSES,
   VERIFIED_GUIDANCE_WORKFLOW_STATUSES,
 } from "../constants/career-assistance.constants.js";
 
@@ -200,6 +201,15 @@ export const careerAssistanceDraftSchema = z.object({
     .default("")
     .transform((s) => sanitizePlainText(s, 2500)),
   dynamicAnswers: z.record(z.any()).optional().default({}),
+  lastCompletedStep: z.number().int().min(1).max(20).optional().default(1),
+  lastStepTitle: z
+    .string()
+    .trim()
+    .max(120)
+    .optional()
+    .default("")
+    .transform((s) => sanitizePlainText(s, 120)),
+  isPartialDraft: z.boolean().optional().default(true),
 
   // Section 6 – Links
   linkedinUrl: optionalHttpUrlSchema,
@@ -263,6 +273,17 @@ export const assignEmployeeSchema = z.object({
 
 export const updateWorkflowStatusSchema = z.object({
   status: z.enum(VERIFIED_GUIDANCE_WORKFLOW_STATUSES),
+  notes: z
+    .string()
+    .trim()
+    .max(1000)
+    .optional()
+    .default("")
+    .transform((s) => sanitizePlainText(s, 1000)),
+});
+
+export const updateLeadFollowUpStatusSchema = z.object({
+  leadFollowUpStatus: z.enum(LEAD_FOLLOW_UP_STATUSES),
   notes: z
     .string()
     .trim()

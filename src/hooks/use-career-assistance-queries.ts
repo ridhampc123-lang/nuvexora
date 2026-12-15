@@ -18,6 +18,7 @@ import {
   updateCareerAssistanceAdminFormConfig,
   updateCareerAssistanceGuidance,
   updateCareerAssistanceWorkflowStatus,
+  updateUnpaidLeadFollowUpStatus,
 } from "@/lib/api/career-assistance-api";
 
 export const useCareerAssistancePublicConfigQuery = () =>
@@ -89,6 +90,18 @@ export const useUpdateCareerAssistanceStatusMutation = (id: string) => {
       qc.invalidateQueries({ queryKey: ["careerAssistanceRegistrations"] });
       qc.invalidateQueries({ queryKey: ["careerAssistanceDashboard"] });
       qc.invalidateQueries({ queryKey: ["careerAssistanceReports"] });
+    },
+  });
+};
+
+export const useUpdateUnpaidLeadStatusMutation = () => {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: updateUnpaidLeadFollowUpStatus,
+    onSuccess: (_data, vars) => {
+      qc.invalidateQueries({ queryKey: ["careerAssistanceProfile", vars.id] });
+      qc.invalidateQueries({ queryKey: ["careerAssistanceRegistrations"] });
+      qc.invalidateQueries({ queryKey: ["careerAssistanceDashboard"] });
     },
   });
 };

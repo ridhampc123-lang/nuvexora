@@ -4,6 +4,7 @@ import type {
   CareerAssistanceFormStepConfig,
   CareerAssistanceFormValues,
   GuidanceWorkflowStatus,
+  LeadFollowUpStatus,
   PublicRegistrationSummary,
   RazorpayOrderCheckoutData,
   CareerAssistancePublicConfig,
@@ -34,6 +35,9 @@ export const saveCareerAssistanceDraft = async (params: {
   accessToken?: string;
   formStartedAt?: number;
   website?: string;
+  lastCompletedStep?: number;
+  lastStepTitle?: string;
+  isPartialDraft?: boolean;
 }): Promise<PublicRegistrationSummary> => {
   const payload = {
     ...params.values,
@@ -41,6 +45,9 @@ export const saveCareerAssistanceDraft = async (params: {
     accessToken: params.accessToken,
     formStartedAt: params.formStartedAt,
     website: params.website || "",
+    lastCompletedStep: params.lastCompletedStep ?? 1,
+    lastStepTitle: params.lastStepTitle ?? "",
+    isPartialDraft: params.isPartialDraft ?? true,
   };
 
   if (params.resumeFile) {
@@ -128,6 +135,7 @@ export const getCareerAssistanceRegistrations = async (
     search?: string;
     paymentStatus?: string;
     workflowStatus?: string;
+    leadFollowUpStatus?: string;
     careerStatus?: string;
     assignedEmployeeId?: string;
     dateFrom?: string;
@@ -201,6 +209,22 @@ export const updateCareerAssistanceWorkflowStatus = async ({
     status,
     notes,
   });
+  return data.data;
+};
+
+export const updateUnpaidLeadFollowUpStatus = async ({
+  id,
+  leadFollowUpStatus,
+  notes,
+}: {
+  id: string;
+  leadFollowUpStatus: LeadFollowUpStatus;
+  notes?: string;
+}) => {
+  const { data } = await apiClient.patch(
+    `/admin/career-assistance/registrations/${id}/lead-status`,
+    { leadFollowUpStatus, notes }
+  );
   return data.data;
 };
 

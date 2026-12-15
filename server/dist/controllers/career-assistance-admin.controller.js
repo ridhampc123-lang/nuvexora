@@ -3,7 +3,7 @@ var __importDefault = (this && this.__importDefault) || function (mod) {
     return (mod && mod.__esModule) ? mod : { "default": mod };
 };
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.resetCareerAssistanceAdminFormConfig = exports.updateCareerAssistanceAdminFormConfig = exports.getCareerAssistanceAdminFormConfig = exports.deleteCareerAssistanceRegistration = exports.getCareerAssistanceReports = exports.initiateCareerAssistanceRefund = exports.listCareerAssistancePayments = exports.addCareerAssistanceSession = exports.addCareerAssistanceResource = exports.updateCareerAssistanceGuidance = exports.contactCareerAssistanceCandidate = exports.addCareerAssistanceInternalNote = exports.updateCareerAssistanceWorkflowStatus = exports.assignCareerAssistanceEmployee = exports.downloadCareerAssistanceResume = exports.getCareerAssistanceCandidateProfile = exports.listCareerAssistanceRegistrations = exports.getCareerAssistanceDashboard = void 0;
+exports.resetCareerAssistanceAdminFormConfig = exports.updateCareerAssistanceAdminFormConfig = exports.getCareerAssistanceAdminFormConfig = exports.deleteCareerAssistanceRegistration = exports.getCareerAssistanceReports = exports.initiateCareerAssistanceRefund = exports.listCareerAssistancePayments = exports.addCareerAssistanceSession = exports.addCareerAssistanceResource = exports.updateCareerAssistanceGuidance = exports.contactCareerAssistanceCandidate = exports.addCareerAssistanceInternalNote = exports.updateUnpaidLeadFollowUpStatus = exports.updateCareerAssistanceWorkflowStatus = exports.assignCareerAssistanceEmployee = exports.downloadCareerAssistanceResume = exports.getCareerAssistanceCandidateProfile = exports.listCareerAssistanceRegistrations = exports.getCareerAssistanceDashboard = void 0;
 const mongoose_1 = __importDefault(require("mongoose"));
 const fs_1 = __importDefault(require("fs"));
 const career_assistance_constants_js_1 = require("../constants/career-assistance.constants.js");
@@ -191,6 +191,9 @@ exports.listCareerAssistanceRegistrations = (0, async_handler_js_1.asyncHandler)
         case "paid":
             filter.paymentStatus = "PAYMENT_VERIFIED";
             break;
+        case "unpaid_leads":
+            filter.paymentStatus = { $in: ["NOT_STARTED", "ORDER_CREATED", "PAYMENT_PENDING", "PAYMENT_FAILED"] };
+            break;
         case "pending_payments":
             filter.paymentStatus = { $in: ["NOT_STARTED", "ORDER_CREATED", "PAYMENT_PENDING", "PAYMENT_FAILED"] };
             break;
@@ -220,6 +223,10 @@ exports.listCareerAssistanceRegistrations = (0, async_handler_js_1.asyncHandler)
     }
     if (workflowStatus && workflowStatus !== "all") {
         filter.currentWorkflowStatus = workflowStatus;
+    }
+    const leadStatus = req.query.leadFollowUpStatus;
+    if (leadStatus && leadStatus !== "all") {
+        filter.leadFollowUpStatus = leadStatus;
     }
     if (careerStatus && careerStatus !== "all") {
         filter.careerStatus = careerStatus;
@@ -518,6 +525,41 @@ exports.updateCareerAssistanceWorkflowStatus = (0, async_handler_js_1.asyncHandl
         .json(new api_response_js_1.ApiResponse(200, { registration }, `Status updated to ${status}.`));
 });
 /**
+ * PATCH /api/v1/admin/career-assistance/registrations/:id/lead-status
+ * Updates follow-up status for unpaid / partial / drop-off leads so team can call, explain, and track outreach
+ * WITHOUT moving unpaid candidates into the verified paid guidance workflow.
+ */
+exports.updateUnpaidLeadFollowUpStatus = (0, async_handler_js_1.asyncHandler)(async (req, res) => {
+    const id = paramStr(req.params.id);
+    if (!mongoose_1.default.Types.ObjectId.isValid(id)) {
+        throw new api_error_js_1.ApiError(400, "Invalid registration ID.");
+    }
+    const parsed = career_assistance_validation_js_1.updateLeadFollowUpStatusSchema.safeParse(req.body);
+    if (!parsed.success) {
+        throw new api_error_js_1.ApiError(400, parsed.error.issues[0]?.message || "Invalid lead follow-up status.");
+    }
+    const registration = await career_assistance_registration_model_js_1.CareerAssistanceRegistration.findById(id);
+    if (!registration) {
+        throw new api_error_js_1.ApiError(404, "Registration not found.");
+    }
+    assertRegistrationScopeAccess(req, registration);
+    if (registration.paymentStatus === "PAYMENT_VERIFIED") {
+        throw new api_error_js_1.ApiError(400, "This candidate has already paid. Please use the verified guidance workflow status instead.");
+    }
+    const prevLeadStatus = registration.leadFollowUpStatus;
+    registration.leadFollowUpStatus = parsed.data.leadFollowUpStatus;
+    await registration.save();
+    await logActivity({
+        registrationId: registration._id,
+        action: "UNPAID_LEAD_STATUS_UPDATED",
+        req,
+        notes: `Lead follow-up status changed from ${prevLeadStatus} to ${parsed.data.leadFollowUpStatus}.${parsed.data.notes ? ` Note: ${parsed.data.notes}` : ""}`,
+        metadata: { from: prevLeadStatus, to: parsed.data.leadFollowUpStatus },
+    });
+    emitUpdate();
+    res.status(200).json(new api_response_js_1.ApiResponse(200, { registration }, `Unpaid lead follow-up status updated to ${parsed.data.leadFollowUpStatus}.`));
+});
+/**
  * POST /api/v1/admin/career-assistance/registrations/:id/notes
  * Adds private internal note (never exposed to candidates).
  */
@@ -598,6 +640,10 @@ exports.contactCareerAssistanceCandidate = (0, async_handler_js_1.asyncHandler)(
     if (registration.paymentStatus === "PAYMENT_VERIFIED" &&
         ["PAYMENT_VERIFIED", "NEW_REGISTRATION", "CONTACT_PENDING"].includes(registration.currentWorkflowStatus)) {
         registration.currentWorkflowStatus = "CONTACTED";
+    }
+    else if (registration.paymentStatus !== "PAYMENT_VERIFIED" &&
+        registration.leadFollowUpStatus === "NEW_LEAD") {
+        registration.leadFollowUpStatus = "CALLED_EXPLAINED";
     }
     await registration.save();
     await logActivity({

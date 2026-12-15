@@ -19,6 +19,7 @@ import {
   GraduationCap,
   IndianRupee,
   Loader2,
+  MessageCircle,
   PhoneCall,
   RefreshCw,
   RotateCcw,
@@ -37,15 +38,19 @@ import {
   useCareerAssistanceReportsQuery,
   useDeleteCareerAssistanceMutation,
   useInitiateRefundMutation,
+  useUpdateUnpaidLeadStatusMutation,
 } from "@/hooks/use-career-assistance-queries";
 import { getCareerAssistanceErrorMessage } from "@/lib/api/career-assistance-api";
 import {
+  LEAD_FOLLOW_UP_LABELS,
   PAYMENT_STATUS_LABELS,
+  UNPAID_LEAD_FOLLOW_UP_OPTIONS,
   WORKFLOW_STATUS_LABELS,
   type CareerAssistancePaymentRecord,
   type CareerAssistancePaymentStatus,
   type CareerAssistanceRegistrationItem,
   type GuidanceWorkflowStatus,
+  type LeadFollowUpStatus,
 } from "@/types/career-assistance";
 import { CareerAssistanceFormBuilder } from "./career-assistance-form-builder";
 
@@ -53,6 +58,7 @@ type TabId =
   | "dashboard"
   | "all"
   | "paid"
+  | "unpaid_leads"
   | "pending_payments"
   | "contact_pending"
   | "contacted"
@@ -67,6 +73,7 @@ const TABS: Array<{ id: TabId; label: string }> = [
   { id: "dashboard", label: "Dashboard" },
   { id: "all", label: "All Registrations" },
   { id: "paid", label: "Paid Candidates" },
+  { id: "unpaid_leads", label: "Unpaid & Partial Leads" },
   { id: "pending_payments", label: "Pending Payments" },
   { id: "contact_pending", label: "Contact Pending" },
   { id: "contacted", label: "Contacted Candidates" },
@@ -149,6 +156,7 @@ export function CareerAssistanceHub() {
   const [search, setSearch] = useState("");
   const [paymentFilter, setPaymentFilter] = useState("all");
   const [workflowFilter, setWorkflowFilter] = useState("all");
+  const [leadStatusFilter, setLeadStatusFilter] = useState("all");
   const [dateFrom, setDateFrom] = useState("");
   const [dateTo, setDateTo] = useState("");
   const [sortBy, setSortBy] = useState("createdAt");
@@ -172,6 +180,7 @@ export function CareerAssistanceHub() {
       search: search.trim() || undefined,
       paymentStatus: paymentFilter,
       workflowStatus: workflowFilter,
+      leadFollowUpStatus: leadStatusFilter,
       dateFrom: dateFrom || undefined,
       dateTo: dateTo || undefined,
       sortBy,
@@ -195,6 +204,8 @@ export function CareerAssistanceHub() {
   const reportsQuery = useCareerAssistanceReportsQuery(activeTab === "reports");
   const refundMutation = useInitiateRefundMutation();
   const deleteMutation = useDeleteCareerAssistanceMutation();
+  const leadStatusMutation = useUpdateUnpaidLeadStatusMutation();
+  const canUpdateLeadStatus = hasAnyPermission("career_assistance.contact", "career_assistance.edit");
 
   const stats = dashQuery.data?.stats;
   const razorpayStatus = dashQuery.data?.razorpayStatus;
@@ -216,6 +227,16 @@ export function CareerAssistanceHub() {
     setPage(1);
     setPaymentFilter("all");
     setWorkflowFilter("all");
+    setLeadStatusFilter("all");
+  };
+
+  const handleQuickLeadStatusChange = async (id: string, status: LeadFollowUpStatus) => {
+    try {
+      await leadStatusMutation.mutateAsync({ id, leadFollowUpStatus: status });
+      toast.success(`Lead follow-up status updated to ${LEAD_FOLLOW_UP_LABELS[status]}.`);
+    } catch (err) {
+      toast.error(getCareerAssistanceErrorMessage(err, "Failed to update lead status."));
+    }
   };
 
   const handleExportExcel = () => {
@@ -394,11 +415,11 @@ export function CareerAssistanceHub() {
                     onClick: () => handleTabChange("paid"),
                   },
                   {
-                    label: "Pending Payments",
-                    value: stats?.pendingPayments ?? 0,
+                    label: "Pending / Unpaid Leads",
+                    value: (stats?.pendingPayments ?? 0) + (stats?.failedPayments ?? 0),
                     icon: Clock,
                     tone: "text-amber-700 bg-amber-50 dark:bg-amber-950/60 dark:text-amber-300",
-                    onClick: () => handleTabChange("pending_payments"),
+                    onClick: () => handleTabChange("unpaid_leads"),
                   },
                   {
                     label: "Failed Payments",
@@ -492,6 +513,20 @@ export function CareerAssistanceHub() {
       {/* SECTIONS 2–9: CANDIDATE TABLES */}
       {isRegistrationTab && (
         <div className="space-y-4">
+          {activeTab === "unpaid_leads" && (
+            <div className="rounded-2xl border border-amber-200 dark:border-amber-800/80 bg-amber-50/70 dark:bg-amber-950/25 p-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 text-xs">
+              <div className="space-y-0.5">
+                <p className="font-extrabold text-amber-950 dark:text-amber-200">
+                  Unpaid &amp; Partial Drop-Off Leads (Separate from Paid Candidates)
+                </p>
+                <p className="text-amber-800 dark:text-amber-300">
+                  Candidates who filled partial or full steps without completing payment appear here.
+                  Contact them via WhatsApp/Call/Email to explain the program and track follow-up status.
+                </p>
+              </div>
+            </div>
+          )}
+
           {/* Filters Toolbar */}
           <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 flex flex-wrap items-center gap-3">
             <div className="relative flex-1 min-w-[220px]">
@@ -542,6 +577,24 @@ export function CareerAssistanceHub() {
                   </option>
                 ))}
               </select>
+
+              {activeTab === "unpaid_leads" && (
+                <select
+                  value={leadStatusFilter}
+                  onChange={(e) => {
+                    setLeadStatusFilter(e.target.value);
+                    setPage(1);
+                  }}
+                  className="px-2.5 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 text-xs"
+                >
+                  <option value="all">All Lead Follow-Up Statuses</option>
+                  {UNPAID_LEAD_FOLLOW_UP_OPTIONS.map((st) => (
+                    <option key={st} value={st}>
+                      {LEAD_FOLLOW_UP_LABELS[st]}
+                    </option>
+                  ))}
+                </select>
+              )}
 
               <input
                 type="date"
@@ -606,9 +659,11 @@ export function CareerAssistanceHub() {
                           Candidate <ArrowUpDown className="w-3 h-3" />
                         </button>
                       </th>
-                      <th className="py-3 px-4">Desired Role & Status</th>
+                      <th className="py-3 px-4">Desired Role & Progress</th>
                       <th className="py-3 px-4">Payment Status</th>
-                      <th className="py-3 px-4">Guidance Status</th>
+                      <th className="py-3 px-4">
+                        {activeTab === "unpaid_leads" ? "Lead Follow-Up Status" : "Guidance Status"}
+                      </th>
                       <th className="py-3 px-4">Assigned Mentor</th>
                       <th className="py-3 px-4">
                         <button
@@ -649,15 +704,47 @@ export function CareerAssistanceHub() {
                         </td>
                         <td className="py-3 px-4">
                           <div className="font-semibold text-slate-800 dark:text-slate-200">
-                            {reg.desiredRole}
+                            {reg.desiredRole || <span className="text-slate-400 italic">Not selected yet</span>}
                           </div>
-                          <div className="text-[11px] text-slate-500">{reg.careerStatus}</div>
+                          <div className="text-[11px] text-slate-500">
+                            {reg.careerStatus}
+                            {reg.paymentStatus !== "PAYMENT_VERIFIED" && (
+                              <span className="ml-1.5 inline-block px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-[10px] font-semibold">
+                                Step {reg.lastCompletedStep || 1}: {reg.lastStepTitle || "Basic Details"}
+                              </span>
+                            )}
+                          </div>
                         </td>
                         <td className="py-3 px-4">
                           <PaymentStatusBadge status={reg.paymentStatus} />
                         </td>
                         <td className="py-3 px-4">
-                          <WorkflowStatusBadge status={reg.currentWorkflowStatus} />
+                          {activeTab === "unpaid_leads" && reg.paymentStatus !== "PAYMENT_VERIFIED" ? (
+                            canUpdateLeadStatus ? (
+                              <select
+                                value={reg.leadFollowUpStatus || "NEW_LEAD"}
+                                onChange={(e) =>
+                                  handleQuickLeadStatusChange(
+                                    reg._id,
+                                    e.target.value as LeadFollowUpStatus
+                                  )
+                                }
+                                className="px-2 py-1 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 text-[11px] font-semibold"
+                              >
+                                {UNPAID_LEAD_FOLLOW_UP_OPTIONS.map((st) => (
+                                  <option key={st} value={st}>
+                                    {LEAD_FOLLOW_UP_LABELS[st]}
+                                  </option>
+                                ))}
+                              </select>
+                            ) : (
+                              <span className="inline-flex items-center px-2 py-0.5 rounded-full bg-amber-50 text-amber-800 text-[11px] font-bold">
+                                {LEAD_FOLLOW_UP_LABELS[reg.leadFollowUpStatus || "NEW_LEAD"]}
+                              </span>
+                            )
+                          ) : (
+                            <WorkflowStatusBadge status={reg.currentWorkflowStatus} />
+                          )}
                         </td>
                         <td className="py-3 px-4 text-slate-700 dark:text-slate-300">
                           {reg.assignedEmployeeId ? (
@@ -679,6 +766,23 @@ export function CareerAssistanceHub() {
                           })}
                         </td>
                         <td className="py-3 px-4 text-right whitespace-nowrap space-x-2">
+                          {reg.paymentStatus !== "PAYMENT_VERIFIED" && reg.phone && (
+                            <a
+                              href={`https://wa.me/${
+                                reg.phone.replace(/\D/g, "").length === 10
+                                  ? `91${reg.phone.replace(/\D/g, "")}`
+                                  : reg.phone.replace(/\D/g, "")
+                              }?text=${encodeURIComponent(
+                                `Hello ${reg.fullName}, this is Nuvexora Technologies regarding your Career Assistance registration (${reg.registrationReference}). Let us know if you need any help completing your registration.`
+                              )}`}
+                              target="_blank"
+                              rel="noreferrer"
+                              title="Message on WhatsApp"
+                              className="inline-flex items-center p-1.5 rounded-lg bg-emerald-600 text-white hover:bg-emerald-500"
+                            >
+                              <MessageCircle className="w-3.5 h-3.5" />
+                            </a>
+                          )}
                           {canViewCandidates && (
                             <Link
                               href={`${baseProfilePath}/${reg._id}`}

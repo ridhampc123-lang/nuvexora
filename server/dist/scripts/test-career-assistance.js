@@ -452,6 +452,44 @@ async function run() {
             }),
         });
         assert_1.default.strictEqual(invalidCfgRes.status, 400);
+        console.log("12. Testing partial Step-1-only draft save & Unpaid Lead Follow-Up status flow...");
+        const partialRes = await fetch(`${baseUrl}/public/career-assistance/draft`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+                fullName: "Partial Dropoff Lead",
+                email: `partial.lead.${ts}@nuvexora.test`,
+                phone: `97${String(ts % 100000000).padStart(8, "0")}`,
+                lastCompletedStep: 1,
+                lastStepTitle: "Basic Details",
+                isPartialDraft: true,
+            }),
+        });
+        const partialJson = await partialRes.json();
+        assert_1.default.strictEqual(partialRes.status, 201, `Partial draft failed: ${JSON.stringify(partialJson)}`);
+        const partialId = partialJson.data.registrationId;
+        createdRefs.push(partialJson.data.registrationReference);
+        createdRegIds.push(partialId);
+        const unpaidListRes = await fetch(`${baseUrl}/admin/career-assistance/registrations?view=unpaid_leads&search=${encodeURIComponent(partialJson.data.registrationReference)}`, { headers: { Authorization: `Bearer ${saToken}` } });
+        const unpaidListJson = await unpaidListRes.json();
+        assert_1.default.strictEqual(unpaidListRes.status, 200);
+        assert_1.default.strictEqual(unpaidListJson.data.registrations.length, 1);
+        assert_1.default.strictEqual(unpaidListJson.data.registrations[0].isPartialDraft, true);
+        const leadStatusRes = await fetch(`${baseUrl}/admin/career-assistance/registrations/${partialId}/lead-status`, {
+            method: "PATCH",
+            headers: {
+                "Content-Type": "application/json",
+                Authorization: `Bearer ${saToken}`,
+            },
+            body: JSON.stringify({
+                leadFollowUpStatus: "CALLED_EXPLAINED",
+                notes: "Spoke with candidate and explained program.",
+            }),
+        });
+        const leadStatusJson = await leadStatusRes.json();
+        assert_1.default.strictEqual(leadStatusRes.status, 200);
+        assert_1.default.strictEqual(leadStatusJson.data.registration.leadFollowUpStatus, "CALLED_EXPLAINED");
+        assert_1.default.strictEqual(leadStatusJson.data.registration.currentWorkflowStatus, "AWAITING_PAYMENT");
         console.log("✅ All Career Assistance automated integration & security tests PASSED!");
     }
     finally {

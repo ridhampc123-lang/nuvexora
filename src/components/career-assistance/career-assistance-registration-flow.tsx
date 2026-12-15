@@ -323,6 +323,9 @@ export function CareerAssistanceRegistrationFlow() {
     accessToken: string;
     resumeName: string | null;
   } | null>(null);
+  const draftMetaRef = useRef(draftMeta);
+  draftMetaRef.current = draftMeta;
+  const syncLockRef = useRef<Promise<void> | null>(null);
 
   const [stepError, setStepError] = useState<string | null>(null);
   const [isProcessingPayment, setIsProcessingPayment] = useState(false);
@@ -448,6 +451,64 @@ export function CareerAssistanceRegistrationFlow() {
     return null;
   };
 
+  const syncPartialDraftToBackend = useCallback(
+    async (completedStepNumber: number, stepTitle: string, overrideResumeFile?: File | null) => {
+      const payload = buildPayloadValues();
+      if (
+        payload.fullName.length < 2 ||
+        !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(payload.email) ||
+        !/^[6-9]\d{9}$/.test(normalizeIndianDigits(payload.phone))
+      ) {
+        return;
+      }
+
+      const runSync = async () => {
+        try {
+          const currentMeta = draftMetaRef.current;
+          const fileToUpload = overrideResumeFile !== undefined ? overrideResumeFile : resumeFile;
+          const saved = await saveCareerAssistanceDraft({
+            values: payload,
+            resumeFile: fileToUpload,
+            registrationId: currentMeta?.registrationId,
+            accessToken: currentMeta?.accessToken,
+            formStartedAt: formStartedAtRef.current,
+            website: honeypot,
+            lastCompletedStep: completedStepNumber,
+            lastStepTitle: stepTitle,
+            isPartialDraft: true,
+          });
+          const nextMeta = {
+            registrationId: saved.registrationId,
+            registrationReference: saved.registrationReference,
+            accessToken: saved.accessToken || currentMeta?.accessToken || "",
+            resumeName:
+              saved.resumeName || fileToUpload?.name || currentMeta?.resumeName || null,
+          };
+          draftMetaRef.current = nextMeta;
+          setDraftMeta(nextMeta);
+          if (fileToUpload && saved.hasResume) {
+            setResumeFile(null);
+          }
+        } catch (err: any) {
+          if (err?.response?.status === 409) {
+            const msg = getCareerAssistanceErrorMessage(
+              err,
+              "A verified registration already exists for this email or phone."
+            );
+            setStepError(msg);
+            toast.error(msg);
+          }
+        }
+      };
+
+      const chained = (syncLockRef.current || Promise.resolve()).then(runSync);
+      syncLockRef.current = chained;
+      await chained;
+    },
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [answers, otherInputs, consents, resumeFile, honeypot, activeSteps]
+  );
+
   const handleNext = () => {
     const err = validateStepAt(stepIdx);
     if (err) {
@@ -455,8 +516,13 @@ export function CareerAssistanceRegistrationFlow() {
       toast.error(err);
       return;
     }
+    const completedStep = activeSteps[stepIdx];
     setStepError(null);
     setStepIdx((s) => Math.min(reviewStepIndex, s + 1));
+
+    if (completedStep) {
+      void syncPartialDraftToBackend(stepIdx + 1, completedStep.title);
+    }
   };
 
   const handleResumeChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -475,6 +541,10 @@ export function CareerAssistanceRegistrationFlow() {
     }
     setStepError(null);
     setResumeFile(file);
+    const currentStep = activeSteps[stepIdx];
+    if (currentStep) {
+      void syncPartialDraftToBackend(stepIdx + 1, currentStep.title, file);
+    }
   };
 
   const buildPayloadValues = (): CareerAssistanceFormValues => {
@@ -589,14 +659,21 @@ export function CareerAssistanceRegistrationFlow() {
     setStepError(null);
 
     try {
+      if (syncLockRef.current) {
+        await syncLockRef.current;
+      }
+      const currentMeta = draftMetaRef.current;
       const values = buildPayloadValues();
       const savedDraft = await saveCareerAssistanceDraft({
         values,
         resumeFile,
-        registrationId: draftMeta?.registrationId,
-        accessToken: draftMeta?.accessToken,
+        registrationId: currentMeta?.registrationId,
+        accessToken: currentMeta?.accessToken,
         formStartedAt: formStartedAtRef.current,
         website: honeypot,
+        lastCompletedStep: activeSteps.length,
+        lastStepTitle: "Ready for Payment",
+        isPartialDraft: false,
       });
 
       const activeRegId = savedDraft.registrationId;
@@ -1334,12 +1411,12 @@ export function CareerAssistanceRegistrationFlow() {
                 ) : paymentFeedback ? (
                   <>
                     <RefreshCw className="w-4 h-4 mr-2" />
-                    Retry Payment – ₹299
+                    Retry Payment
                   </>
                 ) : (
                   <>
                     <CreditCard className="w-4 h-4 mr-2" />
-                    Get Career Assistance – ₹299
+                    Get Career Assistance
                   </>
                 )}
               </Button>

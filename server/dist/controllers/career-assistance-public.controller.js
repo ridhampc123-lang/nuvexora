@@ -248,6 +248,11 @@ exports.saveCareerAssistanceDraft = (0, async_handler_js_1.asyncHandler)(async (
         existingDraft.careerProblemDescription = data.careerProblemDescription;
         existingDraft.expectedGuidance = data.expectedGuidance || "";
         existingDraft.dynamicAnswers = data.dynamicAnswers || {};
+        existingDraft.lastCompletedStep = Math.max(existingDraft.lastCompletedStep || 1, data.lastCompletedStep || 1);
+        if (data.lastStepTitle) {
+            existingDraft.lastStepTitle = data.lastStepTitle;
+        }
+        existingDraft.isPartialDraft = Boolean(data.isPartialDraft);
         existingDraft.resumeFileReference = resumeRef;
         existingDraft.linkedinUrl = data.linkedinUrl || "";
         existingDraft.githubUrl = data.githubUrl || "";
@@ -310,6 +315,10 @@ exports.saveCareerAssistanceDraft = (0, async_handler_js_1.asyncHandler)(async (
         careerProblemDescription: data.careerProblemDescription,
         expectedGuidance: data.expectedGuidance || "",
         dynamicAnswers: data.dynamicAnswers || {},
+        lastCompletedStep: data.lastCompletedStep || 1,
+        lastStepTitle: data.lastStepTitle || "Basic Details",
+        isPartialDraft: Boolean(data.isPartialDraft),
+        leadFollowUpStatus: "NEW_LEAD",
         resumeFileReference: resumeRef,
         linkedinUrl: data.linkedinUrl || "",
         githubUrl: data.githubUrl || "",
@@ -627,6 +636,8 @@ exports.verifyCareerAssistancePayment = (0, async_handler_js_1.asyncHandler)(asy
         }, { upsert: true, new: true, ...opts });
         freshReg.submissionStatus = "SUBMITTED";
         freshReg.paymentStatus = "PAYMENT_VERIFIED";
+        freshReg.isPartialDraft = false;
+        freshReg.leadFollowUpStatus = "CONVERTED_TO_PAID";
         freshReg.razorpayOrderId = razorpay_order_id;
         freshReg.razorpayPaymentId = razorpay_payment_id;
         freshReg.verifiedAt = freshReg.verifiedAt || new Date();
@@ -879,6 +890,8 @@ exports.handleRazorpayWebhook = (0, async_handler_js_1.asyncHandler)(async (req,
             }, { upsert: true, ...opts });
             freshReg.submissionStatus = "SUBMITTED";
             freshReg.paymentStatus = "PAYMENT_VERIFIED";
+            freshReg.isPartialDraft = false;
+            freshReg.leadFollowUpStatus = "CONVERTED_TO_PAID";
             freshReg.razorpayOrderId = razorpayOrderId;
             if (razorpayPaymentId)
                 freshReg.razorpayPaymentId = razorpayPaymentId;

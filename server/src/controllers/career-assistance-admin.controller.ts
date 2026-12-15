@@ -33,6 +33,7 @@ import {
   initiateRefundSchema,
   updateFormConfigSchema,
   updateGuidanceSchema,
+  updateLeadFollowUpStatusSchema,
   updateWorkflowStatusSchema,
 } from "../validations/career-assistance.validation.js";
 import { RazorpayService } from "../services/razorpay.service.js";
@@ -263,6 +264,9 @@ export const listCareerAssistanceRegistrations = asyncHandler(async (req: Authen
     case "paid":
       filter.paymentStatus = "PAYMENT_VERIFIED";
       break;
+    case "unpaid_leads":
+      filter.paymentStatus = { $in: ["NOT_STARTED", "ORDER_CREATED", "PAYMENT_PENDING", "PAYMENT_FAILED"] };
+      break;
     case "pending_payments":
       filter.paymentStatus = { $in: ["NOT_STARTED", "ORDER_CREATED", "PAYMENT_PENDING", "PAYMENT_FAILED"] };
       break;
@@ -293,6 +297,10 @@ export const listCareerAssistanceRegistrations = asyncHandler(async (req: Authen
   }
   if (workflowStatus && workflowStatus !== "all") {
     filter.currentWorkflowStatus = workflowStatus;
+  }
+  const leadStatus = req.query.leadFollowUpStatus as string | undefined;
+  if (leadStatus && leadStatus !== "all") {
+    filter.leadFollowUpStatus = leadStatus;
   }
   if (careerStatus && careerStatus !== "all") {
     filter.careerStatus = careerStatus;
@@ -671,6 +679,63 @@ export const updateCareerAssistanceWorkflowStatus = asyncHandler(
 );
 
 /**
+ * PATCH /api/v1/admin/career-assistance/registrations/:id/lead-status
+ * Updates follow-up status for unpaid / partial / drop-off leads so team can call, explain, and track outreach
+ * WITHOUT moving unpaid candidates into the verified paid guidance workflow.
+ */
+export const updateUnpaidLeadFollowUpStatus = asyncHandler(
+  async (req: AuthenticatedRequest, res: Response) => {
+    const id = paramStr(req.params.id);
+    if (!mongoose.Types.ObjectId.isValid(id)) {
+      throw new ApiError(400, "Invalid registration ID.");
+    }
+
+    const parsed = updateLeadFollowUpStatusSchema.safeParse(req.body);
+    if (!parsed.success) {
+      throw new ApiError(400, parsed.error.issues[0]?.message || "Invalid lead follow-up status.");
+    }
+
+    const registration = await CareerAssistanceRegistration.findById(id);
+    if (!registration) {
+      throw new ApiError(404, "Registration not found.");
+    }
+
+    assertRegistrationScopeAccess(req, registration);
+
+    if (registration.paymentStatus === "PAYMENT_VERIFIED") {
+      throw new ApiError(
+        400,
+        "This candidate has already paid. Please use the verified guidance workflow status instead."
+      );
+    }
+
+    const prevLeadStatus = registration.leadFollowUpStatus;
+    registration.leadFollowUpStatus = parsed.data.leadFollowUpStatus;
+    await registration.save();
+
+    await logActivity({
+      registrationId: registration._id,
+      action: "UNPAID_LEAD_STATUS_UPDATED",
+      req,
+      notes: `Lead follow-up status changed from ${prevLeadStatus} to ${parsed.data.leadFollowUpStatus}.${
+        parsed.data.notes ? ` Note: ${parsed.data.notes}` : ""
+      }`,
+      metadata: { from: prevLeadStatus, to: parsed.data.leadFollowUpStatus },
+    });
+
+    emitUpdate();
+
+    res.status(200).json(
+      new ApiResponse(
+        200,
+        { registration },
+        `Unpaid lead follow-up status updated to ${parsed.data.leadFollowUpStatus}.`
+      )
+    );
+  }
+);
+
+/**
  * POST /api/v1/admin/career-assistance/registrations/:id/notes
  * Adds private internal note (never exposed to candidates).
  */
@@ -772,6 +837,11 @@ export const contactCareerAssistanceCandidate = asyncHandler(
       )
     ) {
       registration.currentWorkflowStatus = "CONTACTED";
+    } else if (
+      registration.paymentStatus !== "PAYMENT_VERIFIED" &&
+      registration.leadFollowUpStatus === "NEW_LEAD"
+    ) {
+      registration.leadFollowUpStatus = "CALLED_EXPLAINED";
     }
 
     await registration.save();

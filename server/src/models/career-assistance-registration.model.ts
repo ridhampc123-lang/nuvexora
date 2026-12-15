@@ -2,11 +2,13 @@ import mongoose, { Schema, Document } from "mongoose";
 import {
   CAREER_STATUS_OPTIONS,
   GUIDANCE_WORKFLOW_STATUSES,
+  LEAD_FOLLOW_UP_STATUSES,
   PAYMENT_STATUSES,
   SUBMISSION_STATUSES,
   type CareerAssistancePaymentStatus,
   type CareerStatusOption,
   type GuidanceWorkflowStatus,
+  type LeadFollowUpStatus,
   type SubmissionStatus,
 } from "../constants/career-assistance.constants.js";
 
@@ -111,6 +113,10 @@ export interface ICareerAssistanceRegistration extends Document {
   assignedUserId?: mongoose.Types.ObjectId | null;
   assignedAt?: Date;
   currentWorkflowStatus: GuidanceWorkflowStatus;
+  lastCompletedStep: number;
+  lastStepTitle: string;
+  isPartialDraft: boolean;
+  leadFollowUpStatus: LeadFollowUpStatus;
   contactHistory: IContactAttemptRecord[];
   internalNotes: IInternalNoteRecord[];
   refundRequest: IRefundRequestRecord;
@@ -225,6 +231,28 @@ const CareerAssistanceRegistrationSchema = new Schema<ICareerAssistanceRegistrat
       type: String,
       enum: GUIDANCE_WORKFLOW_STATUSES,
       default: "AWAITING_PAYMENT",
+      index: true,
+    },
+    lastCompletedStep: {
+      type: Number,
+      default: 1,
+      min: 1,
+    },
+    lastStepTitle: {
+      type: String,
+      trim: true,
+      maxlength: 120,
+      default: "Basic Details",
+    },
+    isPartialDraft: {
+      type: Boolean,
+      default: true,
+      index: true,
+    },
+    leadFollowUpStatus: {
+      type: String,
+      enum: LEAD_FOLLOW_UP_STATUSES,
+      default: "NEW_LEAD",
       index: true,
     },
     contactHistory: [

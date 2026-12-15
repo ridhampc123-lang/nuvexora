@@ -141,6 +141,28 @@ const CareerAssistanceRegistrationSchema = new mongoose_1.Schema({
         default: "AWAITING_PAYMENT",
         index: true,
     },
+    lastCompletedStep: {
+        type: Number,
+        default: 1,
+        min: 1,
+    },
+    lastStepTitle: {
+        type: String,
+        trim: true,
+        maxlength: 120,
+        default: "Basic Details",
+    },
+    isPartialDraft: {
+        type: Boolean,
+        default: true,
+        index: true,
+    },
+    leadFollowUpStatus: {
+        type: String,
+        enum: career_assistance_constants_js_1.LEAD_FOLLOW_UP_STATUSES,
+        default: "NEW_LEAD",
+        index: true,
+    },
     contactHistory: [
         {
             channel: {

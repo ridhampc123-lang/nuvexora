@@ -1,6 +1,6 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.updateFormConfigSchema = exports.formStepConfigSchema = exports.formFieldConfigSchema = exports.initiateRefundSchema = exports.addGuidanceSessionSchema = exports.addGuidanceResourceSchema = exports.updateGuidanceSchema = exports.contactCandidateSchema = exports.addInternalNoteSchema = exports.updateWorkflowStatusSchema = exports.assignEmployeeSchema = exports.dataDeletionRequestSchema = exports.recordPaymentFailureSchema = exports.verifyPaymentSchema = exports.createOrderSchema = exports.careerAssistanceDraftSchema = void 0;
+exports.updateFormConfigSchema = exports.formStepConfigSchema = exports.formFieldConfigSchema = exports.initiateRefundSchema = exports.addGuidanceSessionSchema = exports.addGuidanceResourceSchema = exports.updateGuidanceSchema = exports.contactCandidateSchema = exports.addInternalNoteSchema = exports.updateLeadFollowUpStatusSchema = exports.updateWorkflowStatusSchema = exports.assignEmployeeSchema = exports.dataDeletionRequestSchema = exports.recordPaymentFailureSchema = exports.verifyPaymentSchema = exports.createOrderSchema = exports.careerAssistanceDraftSchema = void 0;
 exports.sanitizePlainText = sanitizePlainText;
 exports.normalizeIndianPhone = normalizeIndianPhone;
 const zod_1 = require("zod");
@@ -193,6 +193,15 @@ exports.careerAssistanceDraftSchema = zod_1.z.object({
         .default("")
         .transform((s) => sanitizePlainText(s, 2500)),
     dynamicAnswers: zod_1.z.record(zod_1.z.any()).optional().default({}),
+    lastCompletedStep: zod_1.z.number().int().min(1).max(20).optional().default(1),
+    lastStepTitle: zod_1.z
+        .string()
+        .trim()
+        .max(120)
+        .optional()
+        .default("")
+        .transform((s) => sanitizePlainText(s, 120)),
+    isPartialDraft: zod_1.z.boolean().optional().default(true),
     // Section 6 – Links
     linkedinUrl: optionalHttpUrlSchema,
     githubUrl: optionalHttpUrlSchema,
@@ -248,6 +257,16 @@ exports.assignEmployeeSchema = zod_1.z.object({
 });
 exports.updateWorkflowStatusSchema = zod_1.z.object({
     status: zod_1.z.enum(career_assistance_constants_js_1.VERIFIED_GUIDANCE_WORKFLOW_STATUSES),
+    notes: zod_1.z
+        .string()
+        .trim()
+        .max(1000)
+        .optional()
+        .default("")
+        .transform((s) => sanitizePlainText(s, 1000)),
+});
+exports.updateLeadFollowUpStatusSchema = zod_1.z.object({
+    leadFollowUpStatus: zod_1.z.enum(career_assistance_constants_js_1.LEAD_FOLLOW_UP_STATUSES),
     notes: zod_1.z
         .string()
         .trim()

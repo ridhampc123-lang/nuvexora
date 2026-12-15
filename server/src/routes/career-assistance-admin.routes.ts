@@ -18,6 +18,7 @@ import {
   updateCareerAssistanceAdminFormConfig,
   updateCareerAssistanceGuidance,
   updateCareerAssistanceWorkflowStatus,
+  updateUnpaidLeadFollowUpStatus,
 } from "../controllers/career-assistance-admin.controller.js";
 import { requirePermission } from "../middleware/auth.middleware.js";
 
@@ -57,6 +58,12 @@ router.patch(
   "/registrations/:id/status",
   requirePermission("career_assistance.edit", "career_assistance.guidance.manage"),
   updateCareerAssistanceWorkflowStatus
+);
+
+router.patch(
+  "/registrations/:id/lead-status",
+  requirePermission("career_assistance.contact", "career_assistance.edit"),
+  updateUnpaidLeadFollowUpStatus
 );
 
 router.post(

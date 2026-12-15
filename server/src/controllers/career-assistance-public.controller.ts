@@ -306,6 +306,14 @@ export const saveCareerAssistanceDraft = asyncHandler(async (req: Request, res: 
     existingDraft.careerProblemDescription = data.careerProblemDescription;
     existingDraft.expectedGuidance = data.expectedGuidance || "";
     existingDraft.dynamicAnswers = data.dynamicAnswers || {};
+    existingDraft.lastCompletedStep = Math.max(
+      existingDraft.lastCompletedStep || 1,
+      data.lastCompletedStep || 1
+    );
+    if (data.lastStepTitle) {
+      existingDraft.lastStepTitle = data.lastStepTitle;
+    }
+    existingDraft.isPartialDraft = Boolean(data.isPartialDraft);
     existingDraft.resumeFileReference = resumeRef;
     existingDraft.linkedinUrl = data.linkedinUrl || "";
     existingDraft.githubUrl = data.githubUrl || "";
@@ -380,6 +388,10 @@ export const saveCareerAssistanceDraft = asyncHandler(async (req: Request, res: 
     careerProblemDescription: data.careerProblemDescription,
     expectedGuidance: data.expectedGuidance || "",
     dynamicAnswers: data.dynamicAnswers || {},
+    lastCompletedStep: data.lastCompletedStep || 1,
+    lastStepTitle: data.lastStepTitle || "Basic Details",
+    isPartialDraft: Boolean(data.isPartialDraft),
+    leadFollowUpStatus: "NEW_LEAD",
     resumeFileReference: resumeRef,
     linkedinUrl: data.linkedinUrl || "",
     githubUrl: data.githubUrl || "",
@@ -823,6 +835,8 @@ export const verifyCareerAssistancePayment = asyncHandler(async (req: Request, r
 
     freshReg.submissionStatus = "SUBMITTED";
     freshReg.paymentStatus = "PAYMENT_VERIFIED";
+    freshReg.isPartialDraft = false;
+    freshReg.leadFollowUpStatus = "CONVERTED_TO_PAID";
     freshReg.razorpayOrderId = razorpay_order_id;
     freshReg.razorpayPaymentId = razorpay_payment_id;
     freshReg.verifiedAt = freshReg.verifiedAt || new Date();
@@ -1172,6 +1186,8 @@ export const handleRazorpayWebhook = asyncHandler(async (req: Request, res: Resp
 
       freshReg.submissionStatus = "SUBMITTED";
       freshReg.paymentStatus = "PAYMENT_VERIFIED";
+      freshReg.isPartialDraft = false;
+      freshReg.leadFollowUpStatus = "CONVERTED_TO_PAID";
       freshReg.razorpayOrderId = razorpayOrderId;
       if (razorpayPaymentId) freshReg.razorpayPaymentId = razorpayPaymentId;
       freshReg.verifiedAt = freshReg.verifiedAt || new Date();

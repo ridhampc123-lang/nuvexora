@@ -37,6 +37,7 @@ import {
   useContactCareerAssistanceMutation,
   useUpdateCareerAssistanceGuidanceMutation,
   useUpdateCareerAssistanceStatusMutation,
+  useUpdateUnpaidLeadStatusMutation,
 } from "@/hooks/use-career-assistance-queries";
 import {
   downloadCareerAssistanceResume,
@@ -44,6 +45,8 @@ import {
   getCareerAssistanceErrorMessage,
 } from "@/lib/api/career-assistance-api";
 import {
+  LEAD_FOLLOW_UP_LABELS,
+  UNPAID_LEAD_FOLLOW_UP_OPTIONS,
   VERIFIED_WORKFLOW_STATUSES,
   WORKFLOW_STATUS_LABELS,
   type CareerAssistanceActivityRecord,
@@ -51,6 +54,7 @@ import {
   type CareerAssistancePaymentRecord,
   type CareerAssistanceRegistrationItem,
   type GuidanceWorkflowStatus,
+  type LeadFollowUpStatus,
 } from "@/types/career-assistance";
 import { PaymentStatusBadge, WorkflowStatusBadge } from "./career-assistance-hub";
 
@@ -77,6 +81,7 @@ export function CareerAssistanceProfileView() {
   const profileQuery = useCareerAssistanceProfileQuery(id);
   const assignMut = useAssignCareerAssistanceMutation(id);
   const statusMut = useUpdateCareerAssistanceStatusMutation(id);
+  const leadStatusMut = useUpdateUnpaidLeadStatusMutation();
   const noteMut = useAddCareerAssistanceNoteMutation(id);
   const contactMut = useContactCareerAssistanceMutation(id);
   const guidanceMut = useUpdateCareerAssistanceGuidanceMutation(id);
@@ -100,6 +105,8 @@ export function CareerAssistanceProfileView() {
   const [selectedWorkflowStatus, setSelectedWorkflowStatus] =
     useState<GuidanceWorkflowStatus>("CONTACT_PENDING");
   const [statusNote, setStatusNote] = useState("");
+  const [selectedLeadStatus, setSelectedLeadStatus] = useState<LeadFollowUpStatus>("NEW_LEAD");
+  const [leadStatusNote, setLeadStatusNote] = useState("");
   const [noteInput, setNoteInput] = useState("");
 
   // Email / Contact modal state
@@ -147,6 +154,9 @@ export function CareerAssistanceProfileView() {
       setSelectedEmployeeId(reg.assignedEmployeeId?._id || "");
       if (reg.currentWorkflowStatus !== "AWAITING_PAYMENT") {
         setSelectedWorkflowStatus(reg.currentWorkflowStatus);
+      }
+      if (reg.leadFollowUpStatus) {
+        setSelectedLeadStatus(reg.leadFollowUpStatus);
       }
       setEmailSubject(
         `Nuvexora Career Assistance Program (${reg.registrationReference}) – Next Steps`
@@ -198,6 +208,20 @@ export function CareerAssistanceProfileView() {
       toast.success(`Workflow status updated to ${WORKFLOW_STATUS_LABELS[targetStatus]}.`);
     } catch (err) {
       toast.error(getCareerAssistanceErrorMessage(err, "Failed to update workflow status."));
+    }
+  };
+
+  const handleLeadStatusUpdate = async () => {
+    try {
+      await leadStatusMut.mutateAsync({
+        id,
+        leadFollowUpStatus: selectedLeadStatus,
+        notes: leadStatusNote.trim(),
+      });
+      setLeadStatusNote("");
+      toast.success(`Lead follow-up status updated to ${LEAD_FOLLOW_UP_LABELS[selectedLeadStatus]}.`);
+    } catch (err) {
+      toast.error(getCareerAssistanceErrorMessage(err, "Failed to update lead follow-up status."));
     }
   };
 
@@ -478,9 +502,16 @@ export function CareerAssistanceProfileView() {
       </div>
 
       {!isPaid && (
-        <div className="rounded-xl border border-amber-300 bg-amber-50 dark:bg-amber-950/30 dark:border-amber-800 p-4 text-xs text-amber-900 dark:text-amber-200 font-medium">
-          This registration has not completed verified ₹299 payment ({reg.paymentStatus}). Guidance
-          workflow progression and mentor assignment are locked until payment is verified.
+        <div className="rounded-xl border border-amber-300 bg-amber-50 dark:bg-amber-950/30 dark:border-amber-800 p-4 text-xs text-amber-900 dark:text-amber-200 font-medium space-y-1">
+          <div className="font-bold">
+            Unpaid / Partial Lead — Reached Step {reg.lastCompletedStep || 1}: {reg.lastStepTitle || "Basic Details"}
+          </div>
+          <div>
+            This candidate has not completed the ₹299 payment ({reg.paymentStatus}). You can contact
+            them via WhatsApp, Call, or Email to explain the program and update their{" "}
+            <strong>Unpaid Lead Follow-Up Status</strong> on the right. Paid guidance workflow unlocks
+            automatically once payment is verified.
+          </div>
         </div>
       )}
 
@@ -988,6 +1019,48 @@ export function CareerAssistanceProfileView() {
                   ))}
                 </div>
               )}
+            </div>
+          )}
+
+          {/* UNPAID / PARTIAL LEAD FOLLOW-UP PANEL */}
+          {!isPaid && (canContact || canEdit) && (
+            <div className="rounded-2xl border border-amber-300 dark:border-amber-800 bg-amber-50/50 dark:bg-amber-950/20 p-5 space-y-3 text-xs">
+              <div className="flex items-center justify-between border-b border-amber-200/80 dark:border-amber-800/60 pb-2">
+                <h2 className="text-sm font-extrabold text-amber-950 dark:text-amber-200">
+                  Unpaid Lead Follow-Up Status
+                </h2>
+                <span className="px-2 py-0.5 rounded-full bg-amber-100 text-amber-900 font-bold text-[10px]">
+                  {LEAD_FOLLOW_UP_LABELS[reg.leadFollowUpStatus || "NEW_LEAD"]}
+                </span>
+              </div>
+              <p className="text-[11px] text-amber-900 dark:text-amber-300">
+                Contact the candidate, explain how the program works, and update their follow-up status:
+              </p>
+              <select
+                value={selectedLeadStatus}
+                onChange={(e) => setSelectedLeadStatus(e.target.value as LeadFollowUpStatus)}
+                className="w-full px-2.5 py-2 rounded-xl border border-amber-200 dark:border-amber-800 bg-white dark:bg-slate-950 font-semibold"
+              >
+                {UNPAID_LEAD_FOLLOW_UP_OPTIONS.map((st) => (
+                  <option key={st} value={st}>
+                    {LEAD_FOLLOW_UP_LABELS[st]}
+                  </option>
+                ))}
+              </select>
+              <input
+                value={leadStatusNote}
+                onChange={(e) => setLeadStatusNote(e.target.value)}
+                placeholder="Optional follow-up note (e.g. Call back tomorrow 5 PM)"
+                className="w-full px-3 py-1.5 rounded-lg border border-amber-200 dark:border-amber-800 bg-white dark:bg-slate-950"
+              />
+              <button
+                type="button"
+                onClick={handleLeadStatusUpdate}
+                disabled={leadStatusMut.isPending}
+                className="w-full py-2 rounded-xl bg-amber-600 hover:bg-amber-500 text-white font-bold cursor-pointer"
+              >
+                {leadStatusMut.isPending ? "Saving..." : "Update Lead Follow-Up Status"}
+              </button>
             </div>
           )}
 

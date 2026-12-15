@@ -13,8 +13,10 @@ import {
   HelpCircle,
   Lock,
   MessageSquare,
+  PhoneCall,
   Route,
   ShieldCheck,
+  Sparkles,
   UserCheck,
   Wrench,
 } from "lucide-react";
@@ -191,7 +193,7 @@ export function CareerAssistanceLanding() {
                   onClick={scrollToRegistration}
                   className="bg-blue-600 hover:bg-blue-500 text-white font-bold text-sm sm:text-base px-7 h-12 rounded-xl shadow-md shadow-blue-600/20 cursor-pointer"
                 >
-                  <span>Get Career Assistance – ₹299</span>
+                  <span>Get Career Assistance</span>
                   <ArrowRight className="w-4 h-4 ml-2" />
                 </Button>
                 <div className="text-xs text-slate-600 dark:text-slate-400">
@@ -202,7 +204,23 @@ export function CareerAssistanceLanding() {
                 </div>
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-2 text-xs font-semibold text-slate-700 dark:text-slate-300">
+              {/* HIGHLIGHTED PROFESSIONAL CONTACT & JOB-READINESS PROMISE */}
+              <div className="rounded-2xl border border-blue-200 dark:border-blue-800/80 bg-blue-50/80 dark:bg-blue-950/40 p-4 flex items-start gap-3">
+                <div className="w-9 h-9 rounded-xl bg-blue-600 text-white flex items-center justify-center shrink-0 mt-0.5">
+                  <PhoneCall className="w-4 h-4" />
+                </div>
+                <div className="space-y-0.5">
+                  <p className="text-xs sm:text-sm font-extrabold text-slate-950 dark:text-white">
+                    Our Professionals Personally Contact You &amp; Guide You Step-by-Step
+                  </p>
+                  <p className="text-xs text-slate-700 dark:text-slate-300 leading-relaxed">
+                    We do not just leave you with a PDF. A real Nuvexora professional calls you to
+                    discuss your situation, fix your weak areas, and help make you properly job-ready.
+                  </p>
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-1 text-xs font-semibold text-slate-700 dark:text-slate-300">
                 <div className="flex items-center gap-2 rounded-xl bg-slate-50 dark:bg-slate-900/70 border border-slate-200/80 dark:border-slate-800 px-3 py-2.5">
                   <FileCheck2 className="w-4 h-4 text-blue-600 shrink-0" />
                   <span>Human Resume Review</span>
@@ -251,6 +269,71 @@ export function CareerAssistanceLanding() {
                 </div>
               </div>
             </motion.div>
+          </div>
+        </Container>
+      </section>
+
+      {/* HIGHLIGHT BANNER: PERSONAL CONTACT, DISCUSSION & JOB READINESS */}
+      <section className="py-10 sm:py-14 bg-slate-950 text-white border-b border-slate-800">
+        <Container>
+          <div className="rounded-3xl border border-blue-500/30 bg-gradient-to-r from-blue-950/70 via-slate-900 to-slate-900 p-6 sm:p-10 space-y-6">
+            <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+              <div className="space-y-2 max-w-2xl">
+                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-blue-500/20 border border-blue-400/30 text-blue-300 text-xs font-bold uppercase tracking-wider">
+                  <Sparkles className="w-3.5 h-3.5" /> Personal Mentor Support
+                </span>
+                <h2 className="font-heading text-2xl sm:text-3xl font-extrabold tracking-tight text-white">
+                  Our professionals contact you directly to discuss, guide, and make you properly job-ready.
+                </h2>
+                <p className="text-sm text-slate-300 leading-relaxed">
+                  After you register, our team personally reviews your background, reaches out to
+                  you 1-on-1, discusses what is blocking your selection, and guides you on every
+                  practical step needed to become interview-ready and confident.
+                </p>
+              </div>
+              <Button
+                type="button"
+                size="lg"
+                onClick={scrollToRegistration}
+                className="bg-blue-600 hover:bg-blue-500 text-white font-bold px-7 h-12 rounded-xl shrink-0 cursor-pointer"
+              >
+                <span>Get Career Assistance</span>
+                <ArrowRight className="w-4 h-4 ml-2" />
+              </Button>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4 pt-2">
+              <div className="rounded-2xl border border-slate-800 bg-slate-950/60 p-4 space-y-1.5">
+                <p className="text-xs font-bold uppercase tracking-wider text-blue-400">
+                  1. Direct Contact
+                </p>
+                <p className="text-sm font-bold text-white">Our team reaches out to you</p>
+                <p className="text-xs text-slate-400 leading-relaxed">
+                  We connect with you via call, WhatsApp, or video session so you never feel left
+                  alone after registering.
+                </p>
+              </div>
+              <div className="rounded-2xl border border-slate-800 bg-slate-950/60 p-4 space-y-1.5">
+                <p className="text-xs font-bold uppercase tracking-wider text-blue-400">
+                  2. Deep 1-on-1 Discussion
+                </p>
+                <p className="text-sm font-bold text-white">We listen &amp; diagnose your gaps</p>
+                <p className="text-xs text-slate-400 leading-relaxed">
+                  Discuss your past rejections, resume layout, communication confidence, and
+                  technical interview challenges openly.
+                </p>
+              </div>
+              <div className="rounded-2xl border border-slate-800 bg-slate-950/60 p-4 space-y-1.5">
+                <p className="text-xs font-bold uppercase tracking-wider text-emerald-400">
+                  3. Job-Ready Direction
+                </p>
+                <p className="text-sm font-bold text-white">Actionable guidance to get ready</p>
+                <p className="text-xs text-slate-400 leading-relaxed">
+                  Walk away with clear corrections for your CV, project presentation, and
+                  interview preparation so you become properly job-ready.
+                </p>
+              </div>
+            </div>
           </div>
         </Container>
       </section>
@@ -427,7 +510,7 @@ export function CareerAssistanceLanding() {
                 onClick={scrollToRegistration}
                 className="w-full bg-blue-600 hover:bg-blue-500 text-white font-bold cursor-pointer mt-2"
               >
-                Get Career Assistance – ₹299
+                Get Career Assistance
                 <ArrowRight className="w-4 h-4 ml-1.5" />
               </Button>
             </div>
@@ -532,7 +615,7 @@ export function CareerAssistanceLanding() {
               onClick={scrollToRegistration}
               className="bg-blue-600 hover:bg-blue-500 text-white font-bold cursor-pointer"
             >
-              Get Career Assistance – ₹299
+              Get Career Assistance
               <ArrowRight className="w-4 h-4 ml-2" />
             </Button>
             <div className="flex flex-wrap items-center justify-center gap-5 text-xs text-slate-500">

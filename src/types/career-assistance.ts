@@ -63,6 +63,37 @@ export const PAYMENT_STATUS_LABELS: Record<CareerAssistancePaymentStatus, string
   REFUNDED: "Refunded",
 };
 
+export type LeadFollowUpStatus =
+  | "NEW_LEAD"
+  | "FOLLOW_UP_PENDING"
+  | "CALLED_EXPLAINED"
+  | "CALLBACK_SCHEDULED"
+  | "INTERESTED_WILL_PAY"
+  | "NOT_INTERESTED"
+  | "UNREACHABLE"
+  | "CONVERTED_TO_PAID";
+
+export const UNPAID_LEAD_FOLLOW_UP_OPTIONS: LeadFollowUpStatus[] = [
+  "NEW_LEAD",
+  "FOLLOW_UP_PENDING",
+  "CALLED_EXPLAINED",
+  "CALLBACK_SCHEDULED",
+  "INTERESTED_WILL_PAY",
+  "NOT_INTERESTED",
+  "UNREACHABLE",
+];
+
+export const LEAD_FOLLOW_UP_LABELS: Record<LeadFollowUpStatus, string> = {
+  NEW_LEAD: "New Unpaid Lead",
+  FOLLOW_UP_PENDING: "Follow-up Pending",
+  CALLED_EXPLAINED: "Called & Explained",
+  CALLBACK_SCHEDULED: "Callback Scheduled",
+  INTERESTED_WILL_PAY: "Interested – Will Pay",
+  NOT_INTERESTED: "Not Interested",
+  UNREACHABLE: "Unreachable / No Answer",
+  CONVERTED_TO_PAID: "Converted to Paid",
+};
+
 export type DynamicFieldType =
   | "text"
   | "email"
@@ -258,6 +289,10 @@ export interface CareerAssistanceRegistrationItem {
   } | null;
   assignedAt?: string;
   currentWorkflowStatus: GuidanceWorkflowStatus;
+  lastCompletedStep?: number;
+  lastStepTitle?: string;
+  isPartialDraft?: boolean;
+  leadFollowUpStatus?: LeadFollowUpStatus;
   contactHistory: Array<{
     _id: string;
     channel: "whatsapp" | "email" | "phone" | "meeting";

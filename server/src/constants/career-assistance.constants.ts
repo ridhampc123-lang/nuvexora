@@ -72,3 +72,16 @@ export const VERIFIED_GUIDANCE_WORKFLOW_STATUSES = [
   "GUIDANCE_COMPLETED",
   "CLOSED",
 ] as const;
+
+export const LEAD_FOLLOW_UP_STATUSES = [
+  "NEW_LEAD",
+  "FOLLOW_UP_PENDING",
+  "CALLED_EXPLAINED",
+  "CALLBACK_SCHEDULED",
+  "INTERESTED_WILL_PAY",
+  "NOT_INTERESTED",
+  "UNREACHABLE",
+  "CONVERTED_TO_PAID",
+] as const;
+
+export type LeadFollowUpStatus = (typeof LEAD_FOLLOW_UP_STATUSES)[number];
