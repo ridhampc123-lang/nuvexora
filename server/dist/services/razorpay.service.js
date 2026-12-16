@@ -10,7 +10,7 @@ const career_assistance_constants_js_1 = require("../constants/career-assistance
 const api_error_js_1 = require("../utils/api-error.js");
 class RazorpayService {
     static getCredentials() {
-        const keyId = (process.env.RAZORPAY_KEY_ID || "").trim();
+        const keyId = (process.env.RAZORPAY_KEY_ID || process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID || "").trim();
         const keySecret = (process.env.RAZORPAY_KEY_SECRET || "").trim();
         const webhookSecret = (process.env.RAZORPAY_WEBHOOK_SECRET || "").trim();
         return { keyId, keySecret, webhookSecret };
