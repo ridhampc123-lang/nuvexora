@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useRef, useState } from "react";
 import { motion, useMotionValue, useSpring, useTransform } from "framer-motion";
 import {
   Terminal,
@@ -31,10 +31,17 @@ export function HeroRightVisual() {
   const rotateX = useTransform(mouseY, [-0.5, 0.5], ["7deg", "-7deg"]);
   const rotateY = useTransform(mouseX, [-0.5, 0.5], ["-7deg", "7deg"]);
 
+  const containerRectRef = useRef<DOMRect | null>(null);
+
+  const handleMouseEnter = (e: React.MouseEvent<HTMLDivElement>) => {
+    containerRectRef.current = e.currentTarget.getBoundingClientRect();
+  };
+
   const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
-    const rect = e.currentTarget.getBoundingClientRect();
-    const width = rect.width;
-    const height = rect.height;
+    const rect = containerRectRef.current ?? e.currentTarget.getBoundingClientRect();
+    containerRectRef.current = rect;
+    const width = rect.width || 1;
+    const height = rect.height || 1;
     const mouseXPos = (e.clientX - rect.left) / width - 0.5;
     const mouseYPos = (e.clientY - rect.top) / height - 0.5;
     x.set(mouseXPos);
@@ -42,6 +49,7 @@ export function HeroRightVisual() {
   };
 
   const handleMouseLeave = () => {
+    containerRectRef.current = null;
     x.set(0);
     y.set(0);
   };
@@ -84,13 +92,14 @@ def process_stream(payload):
 
   return (
     <div
+      onMouseEnter={handleMouseEnter}
       onMouseMove={handleMouseMove}
       onMouseLeave={handleMouseLeave}
       className="relative w-full aspect-[4/3.8] sm:aspect-[4/3] lg:aspect-auto lg:h-[620px] flex items-center justify-center p-2 sm:p-4 perspective-1000 select-none"
     >
-      {/* Background Soft Glow & Grid */}
+      {/* Background Soft Glow (pure radial gradient, zero blur-3xl GPU choke) */}
       <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
-        <div className="w-[85%] h-[85%] rounded-full bg-gradient-to-tr from-blue-500/20 via-sky-400/15 to-indigo-500/20 blur-3xl animate-pulse transform-gpu will-change-transform" />
+        <div className="w-[90%] h-[90%] rounded-full bg-[radial-gradient(circle_at_center,rgba(59,130,246,0.16)_0%,rgba(56,189,248,0.09)_38%,transparent_68%)]" />
       </div>
 
       {/* SVG Network Connections Beam Overlay */}
@@ -127,7 +136,7 @@ def process_stream(payload):
       {/* Main 3D Parallax Container */}
       <motion.div
         style={{ rotateX, rotateY, transformStyle: "preserve-3d" }}
-        className="relative w-full max-w-lg lg:max-w-xl bg-white/70 dark:bg-slate-900/80 backdrop-blur-xl border border-slate-200/90 dark:border-slate-800 rounded-3xl shadow-[0_20px_50px_-15px_rgba(37,99,235,0.15)] p-4 sm:p-6 transform-gpu will-change-transform"
+        className="relative w-full max-w-lg lg:max-w-xl bg-white/95 dark:bg-slate-900/95 border border-slate-200/90 dark:border-slate-800 rounded-3xl shadow-[0_20px_50px_-15px_rgba(37,99,235,0.15)] p-4 sm:p-6 transform-gpu"
       >
         {/* IDE / Window Header Bar */}
         <div className="flex items-center justify-between pb-4 border-b border-slate-200/80">
@@ -208,7 +217,7 @@ def process_stream(payload):
         <motion.div
           animate={{ y: [0, -8, 0] }}
           transition={{ repeat: Infinity, duration: 5, ease: "easeInOut" }}
-          className="absolute -top-6 -right-4 sm:-right-8 bg-white/90 backdrop-blur-xl border border-slate-200/90 rounded-2xl p-3.5 sm:p-4 shadow-[0_12px_30px_-5px_rgba(0,0,0,0.08)] max-w-[210px] sm:max-w-[230px]"
+          className="absolute -top-6 -right-4 sm:-right-8 bg-white/95 dark:bg-slate-900/95 border border-slate-200/90 dark:border-slate-800 rounded-2xl p-3.5 sm:p-4 shadow-[0_12px_30px_-5px_rgba(0,0,0,0.08)] max-w-[210px] sm:max-w-[230px]"
         >
           <div className="flex items-center justify-between mb-2">
             <div className="flex items-center gap-2">
@@ -242,7 +251,7 @@ def process_stream(payload):
         <motion.div
           animate={{ y: [0, 8, 0] }}
           transition={{ repeat: Infinity, duration: 6, ease: "easeInOut", delay: 1 }}
-          className="absolute -bottom-8 -left-4 sm:-left-8 bg-white/90 backdrop-blur-xl border border-slate-200/90 rounded-2xl p-3.5 sm:p-4 shadow-[0_12px_30px_-5px_rgba(0,0,0,0.08)] max-w-[220px]"
+          className="absolute -bottom-8 -left-4 sm:-left-8 bg-white/95 dark:bg-slate-900/95 border border-slate-200/90 dark:border-slate-800 rounded-2xl p-3.5 sm:p-4 shadow-[0_12px_30px_-5px_rgba(0,0,0,0.08)] max-w-[220px]"
         >
           <div className="flex items-center gap-3">
             <div className="p-2.5 rounded-xl bg-gradient-to-tr from-blue-600 to-indigo-600 text-white shadow-md shadow-blue-500/20">
@@ -263,7 +272,7 @@ def process_stream(payload):
         <motion.div
           animate={{ x: [0, 6, 0] }}
           transition={{ repeat: Infinity, duration: 7, ease: "easeInOut", delay: 0.5 }}
-          className="absolute -bottom-6 right-6 bg-slate-900/90 backdrop-blur-md text-white border border-slate-800 rounded-xl px-3.5 py-2 shadow-lg flex items-center gap-2.5 text-xs font-medium"
+          className="absolute -bottom-6 right-6 bg-slate-900/95 text-white border border-slate-800 rounded-xl px-3.5 py-2 shadow-lg flex items-center gap-2.5 text-xs font-medium"
         >
           <Cloud className="w-4 h-4 text-sky-400" />
           <span>Global Cloud Infra</span>

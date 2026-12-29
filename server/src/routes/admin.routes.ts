@@ -118,6 +118,7 @@ import {
   restoreEmergencyBackup,
 } from "../controllers/pricing.controller.js";
 import { getAdminIncomeOverview } from "../controllers/admin-income.controller.js";
+import { Notification } from "../models/notification.model.js";
 import {
   verifyJWT,
   requirePermission,
@@ -350,5 +351,67 @@ router.post("/backup/restore", requireSuperAdmin, restoreEmergencyBackup);
 // Global Site Settings CMS (Super Admin Only)
 router.get("/settings", requireSuperAdmin, getAdminSiteSettings);
 router.put("/settings", requireSuperAdmin, updateAdminSiteSettings);
+
+// Admin Real-Time In-App Notifications (scoped strictly to the authenticated user)
+router.get("/notifications", async (req: any, res) => {
+  try {
+    const userId = req.user?.userId;
+    if (!userId) {
+      return res.status(401).json({ success: false, message: "Unauthorized" });
+    }
+    const notifications = await Notification.find({ recipientId: userId })
+      .sort({ createdAt: -1 })
+      .limit(25)
+      .lean();
+    const unreadCount = await Notification.countDocuments({
+      recipientId: userId,
+      isRead: false,
+    });
+    return res.json({
+      success: true,
+      data: { notifications, unreadCount },
+    });
+  } catch (error: any) {
+    return res
+      .status(500)
+      .json({ success: false, message: error.message || "Failed to fetch notifications" });
+  }
+});
+
+router.patch("/notifications/read-all", async (req: any, res) => {
+  try {
+    const userId = req.user?.userId;
+    if (!userId) {
+      return res.status(401).json({ success: false, message: "Unauthorized" });
+    }
+    await Notification.updateMany(
+      { recipientId: userId, isRead: false },
+      { $set: { isRead: true } }
+    );
+    return res.json({ success: true });
+  } catch (error: any) {
+    return res
+      .status(500)
+      .json({ success: false, message: error.message || "Failed to mark notifications as read" });
+  }
+});
+
+router.patch("/notifications/:id/read", async (req: any, res) => {
+  try {
+    const userId = req.user?.userId;
+    if (!userId) {
+      return res.status(401).json({ success: false, message: "Unauthorized" });
+    }
+    await Notification.findOneAndUpdate(
+      { _id: req.params.id, recipientId: userId },
+      { $set: { isRead: true } }
+    );
+    return res.json({ success: true });
+  } catch (error: any) {
+    return res
+      .status(500)
+      .json({ success: false, message: error.message || "Failed to update notification" });
+  }
+});
 
 export default router;

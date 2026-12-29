@@ -70,26 +70,40 @@ function MobileNavigation() {
             <h2 className="font-heading text-2xl font-semibold tracking-[-0.03em]">Explore Nuvexora</h2>
           </div>
 
-          <Accordion className="space-y-2">
+          <Accordion className="space-y-2.5">
             {navigationConfig.primary.map((item) => {
               if ("groups" in item) {
+                const totalItems = item.groups.reduce((acc, g) => acc + g.items.length, 0)
                 return (
-                  <AccordionItem key={item.label} value={item.label} className="rounded-2xl border border-border bg-surface px-4">
-                    <AccordionTrigger className="py-4 text-base font-semibold hover:no-underline">
-                      <span className="flex items-center gap-2">
-                        {item.label}
-                        <Badge variant="outline" className="border-primary/20 bg-primary/6 text-primary">Mega menu</Badge>
+                  <AccordionItem
+                    key={item.label}
+                    value={item.label}
+                    className="rounded-2xl border border-border bg-surface shadow-xs overflow-hidden"
+                  >
+                    <AccordionTrigger className="items-center gap-3 px-4 py-3.5 text-[15px] font-bold text-foreground hover:no-underline hover:bg-hover/60 transition-colors [&_[data-slot=accordion-trigger-icon]]:size-5 [&_[data-slot=accordion-trigger-icon]]:text-primary [&_[data-slot=accordion-trigger-icon]]:transition-transform [&_[data-slot=accordion-trigger-icon]]:duration-200 [&[aria-expanded=true]_[data-slot=accordion-trigger-icon]]:rotate-180 [&[aria-expanded=true]]:border-b [&[aria-expanded=true]]:border-border/70 [&[aria-expanded=true]]:bg-primary/[0.04]">
+                      <span className="flex min-w-0 items-center gap-2.5 text-left">
+                        <span className="whitespace-normal break-words leading-snug">{item.label}</span>
+                        <Badge
+                          variant="outline"
+                          className="shrink-0 rounded-full border-primary/20 bg-primary/8 px-2 py-0.5 text-[10px] font-semibold text-primary"
+                        >
+                          {totalItems}
+                        </Badge>
                       </span>
                     </AccordionTrigger>
-                    <AccordionContent className="pb-4 [&_a]:no-underline">
+                    <AccordionContent className="bg-background/70 px-3 pt-3 pb-4 [&_a]:no-underline">
                       <div className="space-y-4">
                         {item.groups.map((group) => (
-                          <div key={group.title} className="space-y-2">
-                            <p className="px-1 text-[11px] font-semibold uppercase tracking-[0.18em] text-muted-foreground">{group.title}</p>
-                            <div className="grid gap-2">
+                          <div key={group.title} className="space-y-1.5">
+                            <p className="px-2 text-[11px] font-bold uppercase tracking-[0.14em] text-muted-foreground">
+                              {group.title}
+                            </p>
+                            <div className="ml-2 border-l-2 border-border/80 pl-2.5 space-y-0.5">
                               {group.items.map((link) => {
                                 const Icon = link.icon
-                                const isActive = pathname === link.href || (link.href !== "/" && pathname.startsWith(`${link.href}/`))
+                                const isActive =
+                                  pathname === link.href ||
+                                  (link.href !== "/" && pathname.startsWith(`${link.href}/`))
 
                                 return (
                                   <Link
@@ -98,36 +112,32 @@ function MobileNavigation() {
                                     onClick={() => setOpen(false)}
                                     style={{ textDecoration: "none" }}
                                     className={cn(
-                                      "group flex items-center justify-between gap-3 rounded-xl border px-3 py-2.5 no-underline shadow-xs transition-all duration-200 active:scale-[0.98]",
+                                      "flex items-start gap-2.5 rounded-lg px-2.5 py-2 text-sm leading-snug no-underline transition-colors duration-150",
                                       isActive
-                                        ? "border-primary/40 bg-primary/10 text-primary"
-                                        : "border-border/80 bg-background text-foreground hover:border-primary/35 hover:bg-primary/[0.04] hover:shadow-sm dark:bg-slate-900/90 dark:hover:bg-slate-800/90"
+                                        ? "bg-primary/10 font-semibold text-primary"
+                                        : "font-medium text-foreground/85 hover:bg-hover hover:text-foreground"
                                     )}
                                   >
-                                    <span className="flex min-w-0 items-center gap-3">
+                                    {Icon ? (
+                                      <Icon
+                                        className={cn(
+                                          "mt-0.5 size-4 shrink-0",
+                                          isActive ? "text-primary" : "text-muted-foreground"
+                                        )}
+                                        aria-hidden="true"
+                                      />
+                                    ) : (
                                       <span
                                         className={cn(
-                                          "flex size-8 shrink-0 items-center justify-center rounded-lg border transition-colors duration-200",
-                                          isActive
-                                            ? "border-primary/30 bg-primary text-primary-foreground"
-                                            : "border-primary/15 bg-primary/8 text-primary group-hover:border-primary/25 group-hover:bg-primary group-hover:text-primary-foreground"
+                                          "mt-2 size-1.5 shrink-0 rounded-full",
+                                          isActive ? "bg-primary" : "bg-muted-foreground/50"
                                         )}
-                                      >
-                                        {Icon ? (
-                                          <Icon className="size-4" aria-hidden="true" />
-                                        ) : (
-                                          <ArrowRightIcon className="size-4" aria-hidden="true" />
-                                        )}
-                                      </span>
-                                      <span className="truncate text-sm font-semibold">{link.label}</span>
+                                        aria-hidden="true"
+                                      />
+                                    )}
+                                    <span className="min-w-0 flex-1 whitespace-normal break-words">
+                                      {link.label}
                                     </span>
-                                    <ArrowRightIcon
-                                      className={cn(
-                                        "size-4 shrink-0 transition-transform duration-200 group-hover:translate-x-0.5",
-                                        isActive ? "text-primary" : "text-muted-foreground group-hover:text-primary"
-                                      )}
-                                      aria-hidden="true"
-                                    />
                                   </Link>
                                 )
                               })}
@@ -146,14 +156,24 @@ function MobileNavigation() {
                   href={item.href}
                   onClick={() => setOpen(false)}
                   className={cn(
-                    "group flex items-center justify-between rounded-2xl border px-4 py-4 text-base font-semibold no-underline shadow-xs transition-all duration-200 active:scale-[0.98]",
+                    "group flex items-center justify-between gap-3 rounded-2xl border px-4 py-3.5 text-[15px] font-bold no-underline shadow-xs transition-colors duration-150 active:scale-[0.99]",
                     pathname === item.href
                       ? "border-primary/40 bg-primary/10 text-primary"
-                      : "border-border bg-surface text-foreground hover:border-primary/30 hover:bg-hover hover:shadow-sm"
+                      : "border-border bg-surface text-foreground hover:border-primary/30 hover:bg-hover"
                   )}
                 >
-                  {item.label}
-                  <ArrowRightIcon className="size-4 text-muted-foreground transition-transform duration-200 group-hover:translate-x-0.5 group-hover:text-primary" aria-hidden="true" />
+                  <span className="min-w-0 flex-1 whitespace-normal break-words leading-snug">
+                    {item.label}
+                  </span>
+                  <ArrowRightIcon
+                    className={cn(
+                      "size-4 shrink-0 transition-transform duration-200 group-hover:translate-x-0.5",
+                      pathname === item.href
+                        ? "text-primary"
+                        : "text-muted-foreground group-hover:text-primary"
+                    )}
+                    aria-hidden="true"
+                  />
                 </Link>
               )
             })}

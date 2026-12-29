@@ -7,7 +7,10 @@ dotenv.config();
 
 export const seedDatabase = async () => {
   try {
-    const mongoUri = process.env.MONGODB_URI || "mongodb://127.0.0.1:27017/nuvexora";
+    const mongoUri =
+      process.env.MONGO_URI ||
+      process.env.MONGODB_URI ||
+      "mongodb://127.0.0.1:27017/nuvexora";
 
     if (mongoose.connection.readyState === 0) {
       await mongoose.connect(mongoUri);
@@ -41,9 +44,10 @@ export const seedDatabase = async () => {
       console.log(`ℹ️ Super Admin account (${adminEmail}) already exists.`);
     }
 
-    // Demo client, demo employee, and demo attendance are only seeded in development or explicit seed CLI
-    if (isProduction && !isExplicitSeedRun) {
-      console.log("ℹ️ Production environment detected: Skipped demo accounts and mock fixtures.");
+    // Demo client, demo employee, and demo attendance are ONLY seeded on explicit CLI run (`npm run seed`)
+    // so the admin panel stays fresh and clean on normal server startups.
+    if (!isExplicitSeedRun) {
+      console.log("ℹ️ Automatic startup: Skipped demo accounts and mock fixtures (run `npm run seed` to load demo data).");
     } else {
 
     // 2. Seed Enterprise Demo Client

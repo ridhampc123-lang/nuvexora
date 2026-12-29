@@ -1,8 +1,12 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { apiClient } from "@/lib/api/api-client";
+import { useSocket } from "@/providers/socket-provider";
+import { Check } from "lucide-react";
 import { 
   Search, 
   Bell, 
@@ -47,9 +51,66 @@ const mobileNavItems = [
 
 export function AdminHeader() {
   const pathname = usePathname();
+  const queryClient = useQueryClient();
+  const { socket } = useSocket();
   const [showNotifications, setShowNotifications] = useState(false);
   const [showUserMenu, setShowUserMenu] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+
+  const { data: notificationData } = useQuery<{
+    notifications: Array<{
+      _id: string;
+      title: string;
+      message: string;
+      type: "info" | "success" | "warning" | "alert";
+      isRead: boolean;
+      link?: string;
+      createdAt: string;
+    }>;
+    unreadCount: number;
+  }>({
+    queryKey: ["admin-notifications"],
+    queryFn: async () => {
+      const res = await apiClient.get("/admin/notifications");
+      return res.data?.data ?? { notifications: [], unreadCount: 0 };
+    },
+    staleTime: 10000,
+    refetchOnWindowFocus: true,
+  });
+
+  const notifications = notificationData?.notifications ?? [];
+  const unreadCount = notificationData?.unreadCount ?? 0;
+
+  useEffect(() => {
+    if (!socket) return;
+    const onNewNotification = () => {
+      queryClient.invalidateQueries({ queryKey: ["admin-notifications"] });
+    };
+    socket.on("notification", onNewNotification);
+    socket.on("new_notification", onNewNotification);
+    return () => {
+      socket.off("notification", onNewNotification);
+      socket.off("new_notification", onNewNotification);
+    };
+  }, [socket, queryClient]);
+
+  const handleMarkRead = async (id: string) => {
+    try {
+      await apiClient.patch(`/admin/notifications/${id}/read`);
+      queryClient.invalidateQueries({ queryKey: ["admin-notifications"] });
+    } catch {
+      // ignore
+    }
+  };
+
+  const handleMarkAllRead = async () => {
+    try {
+      await apiClient.patch("/admin/notifications/read-all");
+      queryClient.invalidateQueries({ queryKey: ["admin-notifications"] });
+    } catch {
+      // ignore
+    }
+  };
 
   // Generate simple breadcrumb text
   const pathParts = pathname.split("/").filter(Boolean);
@@ -120,27 +181,79 @@ export function AdminHeader() {
             <button
               onClick={() => setShowNotifications(!showNotifications)}
               className="p-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 transition-colors relative"
-              aria-label="Notifications"
+              aria-label={unreadCount > 0 ? `${unreadCount} unread notifications` : "Notifications"}
             >
               <Bell className="w-4 h-4" />
-              <span className="absolute top-1 right-1 w-2 h-2 rounded-full bg-blue-600 animate-ping" />
+              {unreadCount > 0 && (
+                <span className="absolute -top-1 -right-1 min-w-4 h-4 px-1 rounded-full bg-blue-600 text-white text-[9px] font-extrabold flex items-center justify-center shadow-sm">
+                  {unreadCount > 99 ? "99+" : unreadCount}
+                </span>
+              )}
             </button>
 
             {showNotifications && (
-              <div className="absolute right-0 mt-2 w-72 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-xl p-4 z-50 space-y-3 text-slate-900 dark:text-slate-100">
+              <div className="absolute right-0 mt-2 w-80 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-xl p-4 z-50 space-y-3 text-slate-900 dark:text-slate-100">
                 <div className="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-2">
-                  <span className="text-xs font-bold text-slate-900 dark:text-slate-100">Notifications</span>
-                  <span className="text-[10px] font-bold text-blue-600 dark:text-blue-400 bg-blue-50 dark:bg-blue-950/60 px-2 py-0.5 rounded-full">3 New</span>
+                  <div className="flex items-center gap-2">
+                    <span className="text-xs font-bold text-slate-900 dark:text-slate-100">Notifications</span>
+                    {unreadCount > 0 && (
+                      <span className="text-[10px] font-bold text-blue-600 dark:text-blue-400 bg-blue-50 dark:bg-blue-950/60 px-2 py-0.5 rounded-full">
+                        {unreadCount} New
+                      </span>
+                    )}
+                  </div>
+                  {unreadCount > 0 && (
+                    <button
+                      type="button"
+                      onClick={handleMarkAllRead}
+                      className="text-[10px] font-bold text-slate-500 hover:text-blue-600 dark:hover:text-blue-400 flex items-center gap-1"
+                    >
+                      <Check className="w-3 h-3" />
+                      <span>Mark all read</span>
+                    </button>
+                  )}
                 </div>
-                <div className="space-y-2 text-xs">
-                  <div className="p-2 rounded-xl bg-blue-50/60 dark:bg-blue-950/40 text-slate-800 dark:text-slate-200 font-medium">
-                    <span className="font-bold text-blue-700 dark:text-blue-400 block">New Consultation Lead</span>
-                    Veloce Financial booked a technical call.
-                  </div>
-                  <div className="p-2 rounded-xl bg-slate-50 dark:bg-slate-800/60 text-slate-600 dark:text-slate-300">
-                    <span className="font-bold text-slate-800 dark:text-slate-200 block">System Backup Completed</span>
-                    MongoDB automated snapshot stored.
-                  </div>
+                <div className="space-y-2 text-xs max-h-72 overflow-y-auto">
+                  {notifications.length === 0 ? (
+                    <div className="py-6 text-center text-slate-500 dark:text-slate-400">
+                      <Bell className="w-5 h-5 mx-auto mb-1.5 opacity-40" />
+                      <p className="font-medium">No notifications yet</p>
+                      <p className="text-[11px] opacity-75 mt-0.5">Real-time alerts will appear here.</p>
+                    </div>
+                  ) : (
+                    notifications.map((n) => (
+                      <div
+                        key={n._id}
+                        onClick={() => {
+                          if (!n.isRead) handleMarkRead(n._id);
+                          setShowNotifications(false);
+                        }}
+                        className={`p-2.5 rounded-xl cursor-pointer transition-colors ${
+                          n.isRead
+                            ? "bg-slate-50/70 dark:bg-slate-800/40 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800/70"
+                            : "bg-blue-50/70 dark:bg-blue-950/40 text-slate-800 dark:text-slate-100 font-medium hover:bg-blue-100/60 dark:hover:bg-blue-950/60"
+                        }`}
+                      >
+                        <div className="flex items-start justify-between gap-2">
+                          <span className={`font-bold block ${n.isRead ? "text-slate-800 dark:text-slate-200" : "text-blue-700 dark:text-blue-400"}`}>
+                            {n.title}
+                          </span>
+                          {!n.isRead && (
+                            <span className="mt-1 w-1.5 h-1.5 rounded-full bg-blue-600 shrink-0" />
+                          )}
+                        </div>
+                        <p className="text-[11px] mt-0.5 leading-snug">{n.message}</p>
+                        <span className="text-[10px] text-slate-400 mt-1 block">
+                          {new Date(n.createdAt).toLocaleString("en-IN", {
+                            day: "2-digit",
+                            month: "short",
+                            hour: "2-digit",
+                            minute: "2-digit",
+                          })}
+                        </span>
+                      </div>
+                    ))
+                  )}
                 </div>
               </div>
             )}

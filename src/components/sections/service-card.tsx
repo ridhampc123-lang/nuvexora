@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useRef, useState } from "react";
+import React, { useRef } from "react";
 import Link from "next/link";
 import { motion } from "framer-motion";
 import { ArrowRight, CheckCircle2, LucideIcon } from "lucide-react";
@@ -25,40 +25,49 @@ export function ServiceCard({
   index = 0,
 }: ServiceCardProps) {
   const cardRef = useRef<HTMLDivElement>(null);
-  const [spot, setSpot] = useState({ x: 0, y: 0, visible: false });
+  const rectRef = useRef<DOMRect | null>(null);
+
+  const handleMouseEnter = () => {
+    if (cardRef.current) {
+      rectRef.current = cardRef.current.getBoundingClientRect();
+    }
+  };
 
   const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
-    const rect = cardRef.current?.getBoundingClientRect();
-    if (!rect) return;
-    setSpot({
-      x: e.clientX - rect.left,
-      y: e.clientY - rect.top,
-      visible: true,
-    });
+    const el = cardRef.current;
+    if (!el) return;
+    const rect = rectRef.current ?? el.getBoundingClientRect();
+    rectRef.current = rect;
+    el.style.setProperty("--spot-x", `${e.clientX - rect.left}px`);
+    el.style.setProperty("--spot-y", `${e.clientY - rect.top}px`);
+  };
+
+  const handleMouseLeave = () => {
+    rectRef.current = null;
   };
 
   return (
     <motion.div
       ref={cardRef}
+      onMouseEnter={handleMouseEnter}
       onMouseMove={handleMouseMove}
-      onMouseLeave={() => setSpot((s) => ({ ...s, visible: false }))}
-      initial={{ opacity: 0, y: 24 }}
+      onMouseLeave={handleMouseLeave}
+      initial={{ opacity: 0, y: 20 }}
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, amount: "some" }}
-      transition={{ duration: 0.5, delay: index * 0.07, ease: [0.22, 1, 0.36, 1] }}
-      whileHover={{ y: -7 }}
-      className="group relative overflow-hidden glass-card-surface border border-slate-200/85 dark:border-slate-800/90 hover:border-blue-400/70 dark:hover:border-blue-600/80 rounded-3xl p-6 sm:p-8 shadow-[0_8px_30px_-10px_rgba(15,23,42,0.08)] hover:shadow-[0_24px_50px_-18px_rgba(37,99,235,0.22)] transition-all duration-300 flex flex-col justify-between transform-gpu"
+      transition={{ duration: 0.45, delay: index * 0.05, ease: [0.22, 1, 0.36, 1] }}
+      className="group relative overflow-hidden glass-card-surface border border-slate-200/85 dark:border-slate-800/90 hover:border-blue-400/70 dark:hover:border-blue-600/80 hover:-translate-y-1.5 rounded-3xl p-6 sm:p-8 shadow-[0_8px_30px_-10px_rgba(15,23,42,0.08)] hover:shadow-[0_24px_50px_-18px_rgba(37,99,235,0.22)] transition-[transform,border-color,box-shadow] duration-300 flex flex-col justify-between"
     >
       {/* Top gradient accent hairline on hover */}
       <div className="absolute inset-x-0 top-0 h-[2px] bg-gradient-to-r from-transparent via-blue-500 to-indigo-500 opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
 
-      {/* Interactive cursor-tracking spotlight sheen */}
+      {/* Interactive cursor-tracking spotlight sheen (zero React re-renders via CSS vars) */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute -inset-px rounded-3xl transition-opacity duration-300"
+        className="pointer-events-none absolute -inset-px rounded-3xl opacity-0 group-hover:opacity-100 transition-opacity duration-300"
         style={{
-          opacity: spot.visible ? 1 : 0,
-          background: `radial-gradient(320px circle at ${spot.x}px ${spot.y}px, rgba(59,130,246,0.12), transparent 65%)`,
+          background:
+            "radial-gradient(320px circle at var(--spot-x, 50%) var(--spot-y, 50%), rgba(59,130,246,0.12), transparent 65%)",
         }}
       />
 

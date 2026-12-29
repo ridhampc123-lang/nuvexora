@@ -204,7 +204,6 @@ html.lenis body {
 /* GPU Hardware Acceleration Utilities */
 .transform-gpu {
   transform: translateZ(0);
-  will-change: transform;
 }
 
 .will-change-transform {
@@ -327,7 +326,7 @@ html.lenis body {
     #059669 90%,
     #0284c7 100%
   );
-  background-size: 300% 300%;
+  background-size: 260% 100%;
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
@@ -335,9 +334,7 @@ html.lenis body {
   display: inline-block;
   -webkit-box-decoration-break: clone;
   box-decoration-break: clone;
-  animation: text-gradient-flow 4s ease-in-out infinite;
-  animation-play-state: running !important;
-  will-change: background-position;
+  animation: text-gradient-flow 9s ease-in-out infinite;
 }
 
 /* Luminous Glowing Multicolor for Dark Mode & Dark Containers */
@@ -355,7 +352,7 @@ html.lenis body {
     #10b981 83%,
     #00f0ff 100%
   );
-  background-size: 300% 300%;
+  background-size: 260% 100%;
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
@@ -363,9 +360,7 @@ html.lenis body {
   display: inline-block;
   -webkit-box-decoration-break: clone;
   box-decoration-break: clone;
-  animation: text-gradient-flow 4s ease-in-out infinite;
-  animation-play-state: running !important;
-  will-change: background-position;
+  animation: text-gradient-flow 9s ease-in-out infinite;
 }
 
 /* Aurora Variant */
@@ -379,7 +374,7 @@ html.lenis body {
     #10b981 80%,
     #06b6d4 100%
   );
-  background-size: 300% 300%;
+  background-size: 260% 100%;
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
@@ -387,9 +382,7 @@ html.lenis body {
   display: inline-block;
   -webkit-box-decoration-break: clone;
   box-decoration-break: clone;
-  animation: text-gradient-flow 4s ease-in-out infinite;
-  animation-play-state: running !important;
-  will-change: background-position;
+  animation: text-gradient-flow 9s ease-in-out infinite;
 }
 
 /* Electric Cyan-Blue Variant */
@@ -402,7 +395,7 @@ html.lenis body {
     #00f0ff 75%,
     #3b82f6 100%
   );
-  background-size: 300% 300%;
+  background-size: 260% 100%;
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
@@ -410,9 +403,7 @@ html.lenis body {
   display: inline-block;
   -webkit-box-decoration-break: clone;
   box-decoration-break: clone;
-  animation: text-gradient-flow 3.5s ease-in-out infinite;
-  animation-play-state: running !important;
-  will-change: background-position;
+  animation: text-gradient-flow 8s ease-in-out infinite;
 }
 
 /* Stream Variant */
@@ -426,7 +417,7 @@ html.lenis body {
     #2dd4bf 80%,
     #38bdf8 100%
   );
-  background-size: 300% 300%;
+  background-size: 260% 100%;
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
@@ -434,20 +425,7 @@ html.lenis body {
   display: inline-block;
   -webkit-box-decoration-break: clone;
   box-decoration-break: clone;
-  animation: text-gradient-flow 4.5s ease-in-out infinite;
-  animation-play-state: running !important;
-  will-change: background-position;
-}
-
-/* Active continuous gradient flow enforcement */
-.text-gradient-animated,
-.text-gradient-multicolor,
-.text-gradient-animated-glow,
-.text-gradient-multicolor-glow,
-.text-gradient-aurora,
-.text-gradient-electric,
-.text-gradient-stream {
-  animation-play-state: running !important;
+  animation: text-gradient-flow 10s ease-in-out infinite;
 }
 
 /* ==========================================================================
@@ -498,22 +476,18 @@ html.lenis body {
 
 .animate-aurora-drift {
   animation: aurora-drift 20s ease-in-out infinite;
-  will-change: transform;
 }
 
 .animate-aurora-drift-slow {
   animation: aurora-drift 28s ease-in-out infinite reverse;
-  will-change: transform;
 }
 
 .animate-orbit-slow {
   animation: orbit-slow 48s linear infinite;
-  will-change: transform;
 }
 
 .animate-float-gentle {
   animation: float-gentle 6s ease-in-out infinite;
-  will-change: transform;
 }
 
 /* Sleek diagonal shimmer sweep on buttons */
@@ -541,15 +515,13 @@ html.lenis body {
   animation: shimmer-sweep 0.9s cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
 
-/* Refined glass surface that lets the animated ambient canvas show through */
+/* Crisp elevated card surface without expensive per-card backdrop-filter blur overdraw */
 .glass-card-surface {
-  background-color: rgba(255, 255, 255, 0.78);
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
+  background-color: rgba(255, 255, 255, 0.92);
 }
 
 .dark .glass-card-surface {
-  background-color: rgba(15, 23, 42, 0.78);
+  background-color: rgba(15, 23, 42, 0.92);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -557,6 +529,13 @@ html.lenis body {
   .animate-aurora-drift-slow,
   .animate-orbit-slow,
   .animate-float-gentle,
+  .text-gradient-animated,
+  .text-gradient-multicolor,
+  .text-gradient-animated-glow,
+  .text-gradient-multicolor-glow,
+  .text-gradient-aurora,
+  .text-gradient-electric,
+  .text-gradient-stream,
   .btn-shimmer:hover::after {
     animation: none !important;
   }

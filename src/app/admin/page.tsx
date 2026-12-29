@@ -329,15 +329,21 @@ export default function AdminDashboardPage() {
           </div>
           <div>
             <div className="text-slate-400 text-[11px] font-semibold">Sprint Delivery Velocity</div>
-            <div className="text-lg font-extrabold text-emerald-400 mt-0.5">88.4% on track</div>
+            <div className="text-lg font-extrabold text-emerald-400 mt-0.5">
+              {tasks.length > 0
+                ? `${Math.round((tasks.filter((t: any) => t.status === "completed").length / tasks.length) * 100)}% completed`
+                : "0% (No tasks)"}
+            </div>
           </div>
           <div>
             <div className="text-slate-400 text-[11px] font-semibold">Active Qualified Pipeline</div>
-            <div className="text-lg font-extrabold text-indigo-400 mt-0.5">{leads.length || 38} Inbound Leads</div>
+            <div className="text-lg font-extrabold text-indigo-400 mt-0.5">{leads.length} Inbound Leads</div>
           </div>
           <div>
-            <div className="text-slate-400 text-[11px] font-semibold">Cluster SLA Reliability</div>
-            <div className="text-lg font-extrabold text-cyan-400 mt-0.5">99.998% Optimal</div>
+            <div className="text-slate-400 text-[11px] font-semibold">Telemetry Status</div>
+            <div className="text-lg font-extrabold text-cyan-400 mt-0.5">
+              {isConnected ? "Realtime Live" : "Standby"}
+            </div>
           </div>
         </div>
       </div>

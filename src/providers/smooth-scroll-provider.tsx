@@ -18,30 +18,35 @@ export function useLenis() {
   return useContext(LenisContext);
 }
 
-const PORTAL_ROUTE_PREFIXES = ["/admin", "/employee", "/client", "/business", "/dashboard"];
+const PORTAL_ROUTE_PREFIXES = [
+  "/admin",
+  "/employee",
+  "/client",
+  "/business",
+  "/dashboard",
+  "/student",
+  "/mentor",
+];
 
 function shouldPreventLenis(node: HTMLElement): boolean {
   if (!node || typeof window === "undefined") return false;
-  if (node.hasAttribute("data-lenis-prevent") || node.closest("[data-lenis-prevent]")) {
-    return true;
-  }
-  if (node.closest('[role="dialog"], [aria-modal="true"]')) {
+  if (node.closest("[data-lenis-prevent], [role='dialog'], [aria-modal='true'], select, textarea")) {
     return true;
   }
 
   let current: HTMLElement | null = node;
-  while (current && current !== document.body && current !== document.documentElement) {
-    const style = window.getComputedStyle(current);
-    if (style.position === "fixed" && style.pointerEvents !== "none") {
-      return true;
-    }
-    const isScrollableY =
-      (style.overflowY === "auto" || style.overflowY === "scroll") &&
-      current.scrollHeight > current.clientHeight + 1;
-    if (isScrollableY) {
+  let depth = 0;
+  // Fast class/overflow check with bounded traversal — avoids synchronous getComputedStyle() thrashing on every wheel event.
+  while (current && current !== document.body && current !== document.documentElement && depth < 10) {
+    const className = typeof current.className === "string" ? current.className : "";
+    if (
+      (className.includes("overflow-y-auto") || className.includes("overflow-y-scroll") || className.includes("overflow-auto")) &&
+      current.scrollHeight > current.clientHeight + 1
+    ) {
       return true;
     }
     current = current.parentElement;
+    depth++;
   }
   return false;
 }
@@ -56,9 +61,12 @@ export function SmoothScrollProvider({ children }: { children: React.ReactNode }
   );
 
   useEffect(() => {
-    // Portals (/admin, /employee, /client, /business) use native app-shell & drawer scrolling.
-    // Disabling Lenis on portal routes guarantees modals, drawers, sidebars, and tables never get wheel-locked.
-    if (isPortalRoute) {
+    const prefersReducedMotion =
+      typeof window !== "undefined" &&
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+    // Portals and reduced-motion sessions use native scrolling for instant, zero-overhead responsiveness.
+    if (isPortalRoute || prefersReducedMotion) {
       if (lenisRef.current) {
         lenisRef.current.destroy();
         lenisRef.current = null;
@@ -68,14 +76,15 @@ export function SmoothScrollProvider({ children }: { children: React.ReactNode }
     }
 
     const lenis = new Lenis({
-      duration: 0.9,
+      duration: 0.75,
       easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
       orientation: "vertical",
       gestureOrientation: "vertical",
       smoothWheel: true,
       wheelMultiplier: 1.0,
-      touchMultiplier: 1.5,
+      touchMultiplier: 1.4,
       autoResize: true,
+      autoRaf: true,
       prevent: shouldPreventLenis,
     });
 
@@ -86,17 +95,7 @@ export function SmoothScrollProvider({ children }: { children: React.ReactNode }
       (window as unknown as { __lenis?: Lenis }).__lenis = lenis;
     }
 
-    let frameId = 0;
-
-    const raf = (time: number) => {
-      lenis.raf(time);
-      frameId = requestAnimationFrame(raf);
-    };
-
-    frameId = requestAnimationFrame(raf);
-
     return () => {
-      cancelAnimationFrame(frameId);
       lenis.destroy();
       lenisRef.current = null;
       setLenisInstance(null);
@@ -109,11 +108,10 @@ export function SmoothScrollProvider({ children }: { children: React.ReactNode }
   useEffect(() => {
     if (lenisRef.current) {
       lenisRef.current.scrollTo(0, { immediate: true });
-      requestAnimationFrame(() => {
-        requestAnimationFrame(() => {
-          lenisRef.current?.resize();
-        });
+      const id = requestAnimationFrame(() => {
+        lenisRef.current?.resize();
       });
+      return () => cancelAnimationFrame(id);
     }
   }, [pathname]);
 

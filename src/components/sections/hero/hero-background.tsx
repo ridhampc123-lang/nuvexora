@@ -260,10 +260,27 @@ export function HeroBackground() {
   useEffect(() => {
     if (!pointerEnabled || prefersReducedMotion) return;
 
+    const el = containerRef.current;
+    if (!el) return;
+
+    // Cache bounding rect to avoid synchronous layout reads on every pointermove
+    let cachedRect = el.getBoundingClientRect();
+    let rectDirty = false;
+
+    const markDirty = () => {
+      rectDirty = true;
+    };
+
+    const getRect = () => {
+      if (rectDirty) {
+        cachedRect = el.getBoundingClientRect();
+        rectDirty = false;
+      }
+      return cachedRect;
+    };
+
     const handlePointerMove = (e: PointerEvent) => {
-      const el = containerRef.current;
-      if (!el) return;
-      const rect = el.getBoundingClientRect();
+      const rect = getRect();
 
       const inside =
         e.clientX >= rect.left &&
@@ -295,9 +312,13 @@ export function HeroBackground() {
     };
 
     window.addEventListener("pointermove", handlePointerMove, { passive: true });
+    window.addEventListener("resize", markDirty, { passive: true });
+    window.addEventListener("scroll", markDirty, { passive: true });
     document.addEventListener("mouseleave", handlePointerLeave);
     return () => {
       window.removeEventListener("pointermove", handlePointerMove);
+      window.removeEventListener("resize", markDirty);
+      window.removeEventListener("scroll", markDirty);
       document.removeEventListener("mouseleave", handlePointerLeave);
     };
   }, [pointerEnabled, prefersReducedMotion, normX, normY, cursorX, cursorY, cursorOpacity]);
@@ -487,7 +508,7 @@ export function HeroBackground() {
               animateAmbient ? { y: [0, -10, 0], rotate: [-10, -8.5, -10] } : undefined
             }
             transition={{ duration: 11, repeat: Infinity, ease: "easeInOut" }}
-            className="hidden lg:block absolute bottom-[22%] -left-10 w-44 h-28 rounded-3xl bg-white/45 dark:bg-slate-900/35 border border-white/80 dark:border-sky-400/15 backdrop-blur-md shadow-[0_14px_40px_-14px_rgba(37,99,235,0.18)]"
+            className="hidden lg:block absolute bottom-[22%] -left-10 w-44 h-28 rounded-3xl bg-white/80 dark:bg-slate-900/75 border border-white/90 dark:border-sky-400/20 shadow-[0_14px_36px_-14px_rgba(37,99,235,0.16)]"
           >
             <div className="absolute inset-x-4 top-4 h-px bg-gradient-to-r from-blue-400/40 to-transparent" />
             <div className="absolute inset-x-4 top-8 h-1.5 w-14 rounded-full bg-blue-400/15 dark:bg-sky-400/15" />
@@ -499,7 +520,7 @@ export function HeroBackground() {
               animateAmbient ? { y: [0, 12, 0], rotate: [12, 10.5, 12] } : undefined
             }
             transition={{ duration: 13, repeat: Infinity, ease: "easeInOut", delay: 0.6 }}
-            className="hidden lg:block absolute top-[18%] -right-8 w-48 h-28 rounded-3xl bg-gradient-to-br from-white/55 via-sky-50/40 to-blue-100/30 dark:from-slate-800/40 dark:via-slate-900/30 dark:to-blue-950/30 border border-white/85 dark:border-blue-400/15 backdrop-blur-md shadow-[0_18px_42px_-16px_rgba(14,165,233,0.2)]"
+            className="hidden lg:block absolute top-[18%] -right-8 w-48 h-28 rounded-3xl bg-gradient-to-br from-white/85 via-sky-50/75 to-blue-100/60 dark:from-slate-800/75 dark:via-slate-900/70 dark:to-blue-950/65 border border-white/90 dark:border-blue-400/20 shadow-[0_18px_38px_-16px_rgba(14,165,233,0.18)]"
           >
             <div className="absolute inset-x-5 top-5 h-px bg-gradient-to-r from-cyan-400/45 via-blue-400/25 to-transparent" />
           </motion.div>
@@ -510,7 +531,7 @@ export function HeroBackground() {
               animateAmbient ? { y: [0, -7, 0] } : undefined
             }
             transition={{ duration: 10, repeat: Infinity, ease: "easeInOut", delay: 1.2 }}
-            className="hidden xl:block absolute top-[6%] left-[44%] w-28 h-14 rounded-2xl bg-white/35 dark:bg-slate-900/30 border border-white/75 dark:border-sky-400/15 backdrop-blur-sm shadow-[0_10px_28px_-10px_rgba(37,99,235,0.14)] -rotate-6"
+            className="hidden xl:block absolute top-[6%] left-[44%] w-28 h-14 rounded-2xl bg-white/75 dark:bg-slate-900/70 border border-white/85 dark:border-sky-400/20 shadow-[0_10px_24px_-10px_rgba(37,99,235,0.12)] -rotate-6"
           />
         </motion.div>
       </motion.div>
@@ -536,9 +557,9 @@ export function HeroBackground() {
                 ease: "easeInOut",
                 delay: item.floatDelay,
               }}
-              className={`absolute ${item.positionClass} ${item.visibilityClass} ${item.sizeClass} items-center justify-center rounded-2xl bg-white/70 dark:bg-slate-900/65 border border-white/90 dark:border-sky-400/20 backdrop-blur-md shadow-[0_12px_30px_-10px_rgba(37,99,235,0.18)] ring-1 ring-blue-100/60 dark:ring-blue-500/10`}
+              className={`absolute ${item.positionClass} ${item.visibilityClass} ${item.sizeClass} items-center justify-center rounded-2xl bg-white/90 dark:bg-slate-900/90 border border-white/95 dark:border-sky-400/25 shadow-[0_10px_26px_-10px_rgba(37,99,235,0.16)] ring-1 ring-blue-100/60 dark:ring-blue-500/15`}
             >
-              <Icon className={`w-5 h-5 ${item.iconColorClass} opacity-85`} strokeWidth={1.75} />
+              <Icon className={`w-5 h-5 ${item.iconColorClass} opacity-90`} strokeWidth={1.75} />
             </motion.div>
           );
         })}
