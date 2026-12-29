@@ -3,7 +3,7 @@
 import Link from "next/link"
 import { useEffect, useState } from "react"
 import { usePathname } from "next/navigation"
-import { MenuIcon, PhoneCallIcon, MailIcon, MessageCircleIcon, SearchIcon, ArrowRightIcon } from "lucide-react"
+import { MenuIcon, MailIcon, MessageCircleIcon, SearchIcon, ArrowRightIcon } from "lucide-react"
 
 import { navigationConfig } from "@/config/navigation"
 import { useLenis } from "@/providers/smooth-scroll-provider"
@@ -185,10 +185,6 @@ function MobileNavigation() {
               <a href={`mailto:${navigationConfig.contact.email}`} className="flex items-center gap-2 hover:text-foreground">
                 <MailIcon className="size-4" aria-hidden="true" />
                 {navigationConfig.contact.email}
-              </a>
-              <a href={`tel:${navigationConfig.contact.phone.replace(/[^\d+]/g, "")}`} className="flex items-center gap-2 hover:text-foreground">
-                <PhoneCallIcon className="size-4" aria-hidden="true" />
-                {navigationConfig.contact.phone}
               </a>
               <div className="flex items-center gap-2">
                 <MessageCircleIcon className="size-4" aria-hidden="true" />
