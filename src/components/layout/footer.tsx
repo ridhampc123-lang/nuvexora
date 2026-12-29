@@ -2,7 +2,7 @@
 
 import React, { useRef, useCallback, useState } from "react"
 import Link from "next/link"
-import { MailIcon, PhoneIcon } from "lucide-react"
+import { MailIcon } from "lucide-react"
 
 import { navigationConfig } from "@/config/navigation"
 import { siteConfig } from "@/config/site"
@@ -57,16 +57,11 @@ function Footer() {
             </p>
           </div>
 
-          <div className="grid gap-3 sm:grid-cols-3">
+          <div className="grid gap-3 sm:grid-cols-2">
             <a href={`mailto:${siteConfig.contactEmail}`} className="rounded-2xl border border-slate-800 bg-white/5 p-3.5 text-sm text-slate-200 transition-all hover:-translate-y-0.5 hover:bg-white/10 hover:border-blue-500/50">
               <MailIcon className="mb-1.5 size-4 text-blue-400" aria-hidden="true" />
               <span className="block font-medium text-white">Email</span>
               <span className="block text-slate-400 text-xs mt-0.5">{siteConfig.contactEmail}</span>
-            </a>
-            <a href={`tel:${siteConfig.contactPhone.replace(/[^\d+]/g, "")}`} className="rounded-2xl border border-slate-800 bg-white/5 p-3.5 text-sm text-slate-200 transition-all hover:-translate-y-0.5 hover:bg-white/10 hover:border-blue-500/50">
-              <PhoneIcon className="mb-1.5 size-4 text-blue-400" aria-hidden="true" />
-              <span className="block font-medium text-white">Call</span>
-              <span className="block text-slate-400 text-xs mt-0.5">{siteConfig.contactPhone}</span>
             </a>
             <div className="rounded-2xl border border-slate-800 bg-white/5 p-3.5 text-sm text-slate-200">
               <span className="mb-1.5 inline-flex items-center rounded-full border border-blue-500/30 bg-blue-500/10 px-2 py-0.5 text-[0.65rem] font-semibold uppercase tracking-[0.18em] text-blue-400">
