@@ -11,6 +11,7 @@ const case_study_controller_js_1 = require("../controllers/case-study.controller
 const recruitment_controller_js_1 = require("../controllers/recruitment.controller.js");
 const recruitment_storage_helper_js_1 = require("../helpers/recruitment-storage.helper.js");
 const career_assistance_public_routes_js_1 = __importDefault(require("./career-assistance-public.routes.js"));
+const certificate_public_routes_js_1 = __importDefault(require("./certificate-public.routes.js"));
 const router = (0, express_1.Router)();
 const publicApplyFetchLimiter = (0, express_rate_limit_1.rateLimit)({
     windowMs: 15 * 60 * 1000,
@@ -44,4 +45,6 @@ router.get("/apply/:token", publicApplyFetchLimiter, recruitment_controller_js_1
 router.post("/apply/:token", publicApplySubmitLimiter, recruitment_storage_helper_js_1.recruitmentUploadMiddleware.any(), recruitment_controller_js_1.submitPublicJobApplication);
 // Public Career Assistance Program & Razorpay Endpoints
 router.use("/career-assistance", career_assistance_public_routes_js_1.default);
+// Public Certificate Application, Razorpay & Verification Endpoints
+router.use("/certificates", certificate_public_routes_js_1.default);
 exports.default = router;

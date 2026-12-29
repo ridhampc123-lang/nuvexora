@@ -57,6 +57,8 @@ const UserSchema = new mongoose_1.Schema({
             "MARKETING",
             "FINANCE",
             "EMPLOYEE",
+            "MENTOR",
+            "STUDENT",
             "CLIENT",
             "USER",
         ],

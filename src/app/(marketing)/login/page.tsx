@@ -69,6 +69,10 @@ function LoginFormContent() {
     const r = role.toUpperCase();
     if (r === "SUPER_ADMIN" || r === "ADMIN") {
       router.push("/admin");
+    } else if (r === "STUDENT") {
+      router.push("/student");
+    } else if (r === "MENTOR") {
+      router.push("/mentor");
     } else if (r === "CLIENT") {
       router.push("/client");
     } else {

@@ -134,6 +134,8 @@ const companyMegaMenu: MegaMenuConfig = {
         { label: "About Us", href: "/about", icon: UsersIcon },
         { label: "Careers", href: "/careers", icon: GraduationCapIcon },
         { label: "Career Assistance", href: "/career-assistance", icon: SparklesIcon },
+        { label: "Certificate Portal", href: "/certificate-application", icon: ShieldCheckIcon },
+        { label: "Verify Certificate", href: "/verify", icon: SearchIcon },
         { label: "Contact", href: "/contact", icon: MailIcon },
       ],
     },

@@ -92,7 +92,28 @@ export class AuthService {
       throw new ApiError(403, "Account is deactivated or suspended. Please contact support.");
     }
 
-    if (user.role !== "SUPER_ADMIN" && user.role !== "CLIENT" && user.role !== "USER") {
+    if (user.role === "STUDENT") {
+      const { Student } = await import("../models/student.model.js");
+      const linkedStudent = await Student.findOne({
+        $or: [{ userId: user._id }, { email: user.email.toLowerCase() }],
+      }).select("status suspensionReason");
+      if (linkedStudent) {
+        if (linkedStudent.status === "suspended") {
+          throw new ApiError(
+            403,
+            linkedStudent.suspensionReason
+              ? `Student account is suspended: ${linkedStudent.suspensionReason}`
+              : "Student account is suspended. Please contact your administrator."
+          );
+        }
+        if (linkedStudent.status === "inactive") {
+          throw new ApiError(403, "Student account is deactivated. Please contact your administrator.");
+        }
+        if (linkedStudent.status === "pending_activation") {
+          throw new ApiError(403, "Please activate your student account using the invitation link sent to your email.");
+        }
+      }
+    } else if (user.role !== "SUPER_ADMIN" && user.role !== "CLIENT" && user.role !== "USER") {
       const linkedEmp = await Employee.findOne({
         $or: [{ userId: user._id }, { email: user.email.toLowerCase() }],
       }).select("status");
@@ -352,6 +373,19 @@ export class AuthService {
     user.activationExpires = undefined;
     user.isEmailVerified = true;
     await user.save();
+
+    if (user.role === "STUDENT") {
+      const { Student } = await import("../models/student.model.js");
+      const { StudentInvitation } = await import("../models/student-invitation.model.js");
+      await Student.findOneAndUpdate(
+        { $or: [{ userId: user._id }, { email: user.email.toLowerCase() }] },
+        { $set: { status: "active", userId: user._id } }
+      );
+      await StudentInvitation.updateMany(
+        { userId: user._id, status: "pending" },
+        { $set: { status: "accepted", usedAt: new Date() } }
+      );
+    }
 
     await AuditLog.create({
       userId: user._id,

@@ -7,6 +7,8 @@ exports.ROLES = {
     EDITOR: "EDITOR",
     HR: "HR",
     SALES: "SALES",
+    MENTOR: "MENTOR",
+    STUDENT: "STUDENT",
     CLIENT: "CLIENT",
     USER: "USER",
 };

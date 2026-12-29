@@ -58,15 +58,17 @@ export function HeroStatCard({
       initial={{ opacity: 0, y: 20 }}
       animate={isInView ? { opacity: 1, y: 0 } : { opacity: 0, y: 20 }}
       transition={{ duration: 0.6, delay: delay * 0.2 + 0.3, ease: [0.16, 1, 0.3, 1] }}
-      whileHover={{ y: -4, transition: { duration: 0.2 } }}
-      className="group relative bg-white/80 dark:bg-slate-900/80 backdrop-blur-md border border-slate-200/90 dark:border-slate-800 hover:border-blue-300 dark:hover:border-blue-700 rounded-2xl p-4 sm:p-5 shadow-[0_4px_20px_-4px_rgba(0,0,0,0.05)] hover:shadow-[0_12px_30px_-8px_rgba(37,99,235,0.12)] transition-all duration-300 flex flex-col justify-between"
+      whileHover={{ y: -5, scale: 1.02, transition: { duration: 0.2 } }}
+      whileTap={{ scale: 0.99 }}
+      className="group relative overflow-hidden glass-card-surface border border-slate-200/90 dark:border-slate-800 hover:border-blue-400/70 dark:hover:border-blue-600 rounded-2xl p-4 sm:p-5 shadow-[0_6px_24px_-8px_rgba(15,23,42,0.08)] hover:shadow-[0_18px_36px_-12px_rgba(37,99,235,0.2)] transition-all duration-300 flex flex-col justify-between"
     >
+      <div className="absolute inset-x-0 top-0 h-[2px] bg-gradient-to-r from-blue-500 via-sky-400 to-indigo-500 opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
       <div className="flex items-center justify-between mb-3">
         <span className="text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-900 dark:text-white font-sans">
           {count}
           <span className="text-blue-600 dark:text-blue-400 font-semibold">{suffix}</span>
         </span>
-        <div className="p-2 sm:p-2.5 rounded-xl bg-blue-50/80 dark:bg-blue-950/80 text-blue-600 dark:text-blue-400 group-hover:bg-blue-600 group-hover:text-white transition-colors duration-300">
+        <div className="p-2 sm:p-2.5 rounded-xl bg-blue-50/90 dark:bg-blue-950/80 text-blue-600 dark:text-blue-400 group-hover:bg-gradient-to-br group-hover:from-blue-600 group-hover:to-indigo-600 group-hover:text-white group-hover:scale-110 group-hover:-rotate-3 transition-all duration-300">
           <Icon className="w-4 h-4 sm:w-5 sm:h-5" />
         </div>
       </div>

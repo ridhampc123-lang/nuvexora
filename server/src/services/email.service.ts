@@ -363,4 +363,151 @@ export const sendCareerAssistanceCandidateEmail = async ({
   });
 };
 
+export const sendCertificateApplicationEmail = async ({
+  email,
+  name,
+  applicationReference,
+  serviceTitle,
+  amountInr,
+}: {
+  email: string;
+  name: string;
+  applicationReference: string;
+  serviceTitle: string;
+  amountInr: number;
+}): Promise<boolean> => {
+  const safeName = name.replace(/[<>]/g, "");
+  const html = `
+    <div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; max-width: 620px; margin: 0 auto; border: 1px solid #e2e8f0; border-radius: 14px; overflow: hidden; background: #ffffff;">
+      <div style="background: #0f172a; padding: 24px 32px;">
+        <p style="color: #60a5fa; font-size: 11px; font-weight: 700; letter-spacing: 1.4px; text-transform: uppercase; margin: 0 0 6px;">Nuvexora Certificate Portal</p>
+        <h2 style="color: #ffffff; font-size: 18px; margin: 0;">Application Submitted (${applicationReference})</h2>
+      </div>
+      <div style="padding: 28px 32px; color: #334155;">
+        <p style="font-size: 15px;">Hello <strong>${safeName}</strong>,</p>
+        <p style="font-size: 14px; line-height: 1.6;">Your certificate application for <strong>${serviceTitle.replace(/[<>]/g, "")}</strong> has been recorded with reference <strong>${applicationReference}</strong> (Fee: ₹${amountInr}).</p>
+        <p style="font-size: 14px; line-height: 1.6;">Once your Razorpay payment is verified, your official certificate PDF will be generated automatically.</p>
+      </div>
+    </div>
+  `;
+  return sendEmail({ to: email, subject: `Certificate Application Received (${applicationReference})`, html });
+};
+
+export const sendCertificateIssuedEmail = async ({
+  email,
+  name,
+  certificateNumber,
+  courseName,
+  categoryName,
+  verificationUrl,
+  applicationReference,
+}: {
+  email: string;
+  name: string;
+  certificateNumber: string;
+  courseName: string;
+  categoryName: string;
+  verificationUrl: string;
+  applicationReference: string;
+}): Promise<boolean> => {
+  const safeName = name.replace(/[<>]/g, "");
+  const html = `
+    <div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; max-width: 620px; margin: 0 auto; border: 1px solid #e2e8f0; border-radius: 14px; overflow: hidden; background: #ffffff;">
+      <div style="background: #0f172a; padding: 24px 32px;">
+        <p style="color: #34d399; font-size: 11px; font-weight: 700; letter-spacing: 1.4px; text-transform: uppercase; margin: 0 0 6px;">Certificate Issued</p>
+        <h2 style="color: #ffffff; font-size: 18px; margin: 0;">${certificateNumber}</h2>
+      </div>
+      <div style="padding: 28px 32px; color: #334155;">
+        <p style="font-size: 15px;">Congratulations <strong>${safeName}</strong>,</p>
+        <p style="font-size: 14px; line-height: 1.6;">Your <strong>${categoryName.replace(/[<>]/g, "")}</strong> for <strong>${courseName.replace(/[<>]/g, "")}</strong> has been officially issued (Application: ${applicationReference}).</p>
+        <p style="font-size: 14px;"><strong>Certificate ID:</strong> ${certificateNumber}</p>
+        <div style="margin: 22px 0;">
+          <a href="${verificationUrl}" style="display: inline-block; padding: 12px 24px; background: #1d4ed8; color: #ffffff; text-decoration: none; border-radius: 8px; font-weight: 600; font-size: 14px;">Verify Certificate Online</a>
+        </div>
+        <p style="font-size: 12px; color: #64748b;">You can download your PDF anytime from the Certificate Portal using your application reference or account.</p>
+      </div>
+    </div>
+  `;
+  return sendEmail({ to: email, subject: `Your Nuvexora Certificate is Ready (${certificateNumber})`, html });
+};
+
+export const sendCertificateRevokedEmail = async ({
+  email,
+  name,
+  certificateNumber,
+  reason,
+}: {
+  email: string;
+  name: string;
+  certificateNumber: string;
+  reason: string;
+}): Promise<boolean> => {
+  const html = `
+    <div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; max-width: 620px; margin: 0 auto; border: 1px solid #fecaca; border-radius: 14px; overflow: hidden; background: #ffffff;">
+      <div style="background: #991b1b; padding: 24px 32px;">
+        <h2 style="color: #ffffff; font-size: 18px; margin: 0;">Certificate Revocation Notice (${certificateNumber})</h2>
+      </div>
+      <div style="padding: 28px 32px; color: #334155;">
+        <p style="font-size: 15px;">Hello <strong>${name.replace(/[<>]/g, "")}</strong>,</p>
+        <p style="font-size: 14px; line-height: 1.6;">Certificate <strong>${certificateNumber}</strong> has been revoked by Nuvexora Technologies.</p>
+        <p style="font-size: 14px;"><strong>Reason:</strong> ${reason.replace(/[<>]/g, "")}</p>
+      </div>
+    </div>
+  `;
+  return sendEmail({ to: email, subject: `Certificate Revoked (${certificateNumber}) - Nuvexora Technologies`, html });
+};
+
+export const sendCertificatePaymentFailedEmail = async ({
+  email,
+  name,
+  applicationReference,
+  reason,
+}: {
+  email: string;
+  name: string;
+  applicationReference: string;
+  reason?: string;
+}): Promise<boolean> => {
+  const html = `
+    <div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; max-width: 620px; margin: 0 auto; border: 1px solid #e2e8f0; border-radius: 14px; overflow: hidden; background: #ffffff;">
+      <div style="background: #0f172a; padding: 24px 32px;">
+        <h2 style="color: #ffffff; font-size: 18px; margin: 0;">Payment Not Completed (${applicationReference})</h2>
+      </div>
+      <div style="padding: 28px 32px; color: #334155;">
+        <p style="font-size: 15px;">Hello <strong>${name.replace(/[<>]/g, "")}</strong>,</p>
+        <p style="font-size: 14px; line-height: 1.6;">Your payment for application <strong>${applicationReference}</strong> could not be completed${reason ? ` (${reason.replace(/[<>]/g, "")})` : ""}. You can retry payment anytime using your application reference.</p>
+      </div>
+    </div>
+  `;
+  return sendEmail({ to: email, subject: `Payment Incomplete for ${applicationReference}`, html });
+};
+
+export const sendCertificateCorrectionUpdateEmail = async ({
+  email,
+  name,
+  certificateNumber,
+  status,
+  reviewNotes,
+}: {
+  email: string;
+  name: string;
+  certificateNumber: string;
+  status: string;
+  reviewNotes?: string;
+}): Promise<boolean> => {
+  const html = `
+    <div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; max-width: 620px; margin: 0 auto; border: 1px solid #e2e8f0; border-radius: 14px; overflow: hidden; background: #ffffff;">
+      <div style="background: #0f172a; padding: 24px 32px;">
+        <h2 style="color: #ffffff; font-size: 18px; margin: 0;">Correction Request ${status.toUpperCase()} (${certificateNumber})</h2>
+      </div>
+      <div style="padding: 28px 32px; color: #334155;">
+        <p style="font-size: 15px;">Hello <strong>${name.replace(/[<>]/g, "")}</strong>,</p>
+        <p style="font-size: 14px; line-height: 1.6;">Your correction request for certificate <strong>${certificateNumber}</strong> has been marked as <strong>${status}</strong>.</p>
+        ${reviewNotes ? `<p style="font-size: 14px;"><strong>Notes:</strong> ${reviewNotes.replace(/[<>]/g, "")}</p>` : ""}
+      </div>
+    </div>
+  `;
+  return sendEmail({ to: email, subject: `Certificate Correction Request ${status} (${certificateNumber})`, html });
+};
+
 

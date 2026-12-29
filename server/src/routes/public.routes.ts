@@ -10,6 +10,7 @@ import {
 } from "../controllers/recruitment.controller.js";
 import { recruitmentUploadMiddleware } from "../helpers/recruitment-storage.helper.js";
 import careerAssistancePublicRoutes from "./career-assistance-public.routes.js";
+import certificatePublicRoutes from "./certificate-public.routes.js";
 
 const router = Router();
 
@@ -54,5 +55,8 @@ router.post(
 
 // Public Career Assistance Program & Razorpay Endpoints
 router.use("/career-assistance", careerAssistancePublicRoutes);
+
+// Public Certificate Application, Razorpay & Verification Endpoints
+router.use("/certificates", certificatePublicRoutes);
 
 export default router;

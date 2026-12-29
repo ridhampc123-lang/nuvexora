@@ -86,16 +86,17 @@ export function IndustriesSection() {
                 key={ind.title}
                 initial={{ opacity: 0, y: 20 }}
                 whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true }}
-                transition={{ duration: 0.5, delay: idx * 0.08 }}
-                whileHover={{ y: -6 }}
-                className="group relative bg-white dark:bg-slate-900/90 border border-slate-200/90 dark:border-slate-800 hover:border-blue-300 dark:hover:border-blue-700 rounded-3xl p-6 sm:p-8 shadow-sm hover:shadow-xl hover:shadow-blue-900/5 transition-all duration-300 flex flex-col justify-between overflow-hidden"
+                viewport={{ once: true, amount: "some" }}
+                transition={{ duration: 0.5, delay: idx * 0.07, ease: [0.22, 1, 0.36, 1] }}
+                whileHover={{ y: -7 }}
+                className="group relative glass-card-surface border border-slate-200/90 dark:border-slate-800 hover:border-blue-400/70 dark:hover:border-blue-600 rounded-3xl p-6 sm:p-8 shadow-[0_8px_28px_-10px_rgba(15,23,42,0.07)] hover:shadow-[0_22px_46px_-16px_rgba(37,99,235,0.2)] transition-all duration-300 flex flex-col justify-between overflow-hidden"
               >
+                <div className="absolute inset-x-0 top-0 h-[2px] bg-gradient-to-r from-transparent via-blue-500 to-indigo-500 opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
                 <div className={`absolute inset-0 bg-gradient-to-br ${ind.color} opacity-0 group-hover:opacity-100 transition-opacity duration-500 pointer-events-none`} />
 
-                <div>
+                <div className="relative z-10">
                   <div className="flex items-center justify-between mb-6">
-                    <div className="p-3 rounded-2xl bg-blue-50 dark:bg-blue-950/80 text-blue-600 dark:text-blue-400 group-hover:bg-blue-600 group-hover:text-white transition-colors duration-300">
+                    <div className="p-3 rounded-2xl bg-blue-50/90 dark:bg-blue-950/80 text-blue-600 dark:text-blue-400 group-hover:bg-gradient-to-br group-hover:from-blue-600 group-hover:to-indigo-600 group-hover:text-white group-hover:scale-110 group-hover:-rotate-3 transition-all duration-300 shadow-xs">
                       <Icon className="w-6 h-6" />
                     </div>
                     <span className="text-xs font-bold text-blue-700 dark:text-blue-300 px-3 py-1 rounded-full bg-blue-50/80 dark:bg-blue-950/80 border border-blue-200/50 dark:border-blue-800/50">

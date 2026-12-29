@@ -77,18 +77,18 @@ export function HeroLeft() {
         <Link
           href="/book-consultation"
           aria-label="Start Your Project with Nuvexora"
-          className="group relative inline-flex items-center justify-center gap-2.5 px-7 py-4 rounded-xl bg-gradient-to-r from-blue-600 via-blue-700 to-indigo-700 hover:from-blue-500 hover:to-indigo-600 text-white font-semibold text-sm sm:text-base shadow-[0_10px_25px_-5px_rgba(37,99,235,0.35)] hover:shadow-[0_15px_30px_-5px_rgba(37,99,235,0.45)] transition-all duration-300 transform hover:-translate-y-0.5"
+          className="btn-shimmer group relative inline-flex items-center justify-center gap-2.5 px-7 py-4 rounded-xl bg-gradient-to-r from-blue-600 via-blue-700 to-indigo-700 hover:from-blue-500 hover:to-indigo-600 text-white font-semibold text-sm sm:text-base shadow-[0_12px_28px_-6px_rgba(37,99,235,0.42)] hover:shadow-[0_18px_36px_-6px_rgba(37,99,235,0.52)] transition-all duration-300 transform hover:-translate-y-0.5 active:scale-[0.98]"
         >
-          <span>Start Your Project</span>
-          <ArrowRight className="w-4 h-4 sm:w-5 sm:h-5 group-hover:translate-x-1 transition-transform duration-300" />
+          <span className="relative z-10">Start Your Project</span>
+          <ArrowRight className="relative z-10 w-4 h-4 sm:w-5 sm:h-5 group-hover:translate-x-1 transition-transform duration-300" />
         </Link>
 
         <Link
           href="/services"
           aria-label="Explore Nuvexora Services"
-          className="inline-flex items-center justify-center gap-2.5 px-7 py-4 rounded-xl bg-white/80 dark:bg-slate-900/80 hover:bg-slate-50 dark:hover:bg-slate-800 border border-slate-200/90 dark:border-slate-800 text-slate-800 dark:text-slate-100 font-semibold text-sm sm:text-base shadow-sm hover:shadow transition-all duration-300 backdrop-blur-md transform hover:-translate-y-0.5"
+          className="group inline-flex items-center justify-center gap-2.5 px-7 py-4 rounded-xl glass-card-surface hover:bg-white dark:hover:bg-slate-800/90 border border-slate-200/90 dark:border-slate-700/90 hover:border-blue-300 dark:hover:border-blue-700 text-slate-800 dark:text-slate-100 font-semibold text-sm sm:text-base shadow-sm hover:shadow-[0_10px_25px_-8px_rgba(37,99,235,0.18)] transition-all duration-300 transform hover:-translate-y-0.5 active:scale-[0.98]"
         >
-          <Sparkles className="w-4 h-4 sm:w-5 sm:h-5 text-blue-600 dark:text-blue-400" />
+          <Sparkles className="w-4 h-4 sm:w-5 sm:h-5 text-blue-600 dark:text-blue-400 group-hover:rotate-12 group-hover:scale-110 transition-transform duration-300" />
           <span>Explore Our Services</span>
         </Link>
       </motion.div>

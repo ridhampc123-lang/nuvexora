@@ -11,6 +11,9 @@ import businessRoutes from "./business.routes.js";
 import employeeRoutes from "./employee.routes.js";
 import serviceRoutes from "./service.routes.js";
 import chatRoutes from "./chat.routes.js";
+import studentRoutes from "./student.routes.js";
+import studentAdminRoutes from "./student-admin.routes.js";
+import certificateApplicantRoutes from "./certificate-applicant.routes.js";
 
 const router = Router();
 
@@ -26,5 +29,9 @@ router.use("/projects", projectRoutes);
 router.use("/blogs", blogRoutes);
 router.use("/services", serviceRoutes);
 router.use("/chat", chatRoutes);
+router.use("/student", studentRoutes);
+router.use("/admin/students", studentAdminRoutes);
+router.use("/mentor", studentAdminRoutes);
+router.use("/certificates", certificateApplicantRoutes);
 
 export default router;

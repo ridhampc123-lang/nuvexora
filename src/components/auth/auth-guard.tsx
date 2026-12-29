@@ -34,7 +34,15 @@ export function AuthGuard({ children, allowedRoles, portalName = "Portal" }: Aut
 
     if (!currentUser) {
       setAuthorized(false);
-      const portalQuery = pathname.startsWith("/admin") ? "admin" : pathname.startsWith("/client") ? "client" : "employee";
+      const portalQuery = pathname.startsWith("/admin")
+        ? "admin"
+        : pathname.startsWith("/student")
+        ? "student"
+        : pathname.startsWith("/mentor")
+        ? "mentor"
+        : pathname.startsWith("/client")
+        ? "client"
+        : "employee";
       router.push(`/login?portal=${portalQuery}&redirect=${encodeURIComponent(pathname)}`);
       return;
     }

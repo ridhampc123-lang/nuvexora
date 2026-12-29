@@ -81,24 +81,53 @@ function MobileNavigation() {
                         <Badge variant="outline" className="border-primary/20 bg-primary/6 text-primary">Mega menu</Badge>
                       </span>
                     </AccordionTrigger>
-                    <AccordionContent className="pb-4">
+                    <AccordionContent className="pb-4 [&_a]:no-underline">
                       <div className="space-y-4">
                         {item.groups.map((group) => (
                           <div key={group.title} className="space-y-2">
-                            <p className="text-xs font-semibold uppercase tracking-[0.18em] text-muted-foreground">{group.title}</p>
+                            <p className="px-1 text-[11px] font-semibold uppercase tracking-[0.18em] text-muted-foreground">{group.title}</p>
                             <div className="grid gap-2">
                               {group.items.map((link) => {
                                 const Icon = link.icon
+                                const isActive = pathname === link.href || (link.href !== "/" && pathname.startsWith(`${link.href}/`))
 
                                 return (
                                   <Link
                                     key={`${group.title}-${link.label}`}
                                     href={link.href}
                                     onClick={() => setOpen(false)}
-                                    className="flex items-center gap-3 rounded-xl border border-transparent px-3 py-2 transition-all hover:border-border hover:bg-hover"
+                                    style={{ textDecoration: "none" }}
+                                    className={cn(
+                                      "group flex items-center justify-between gap-3 rounded-xl border px-3 py-2.5 no-underline shadow-xs transition-all duration-200 active:scale-[0.98]",
+                                      isActive
+                                        ? "border-primary/40 bg-primary/10 text-primary"
+                                        : "border-border/80 bg-background text-foreground hover:border-primary/35 hover:bg-primary/[0.04] hover:shadow-sm dark:bg-slate-900/90 dark:hover:bg-slate-800/90"
+                                    )}
                                   >
-                                    {Icon ? <Icon className="size-4 text-primary" aria-hidden="true" /> : <ArrowRightIcon className="size-4 text-primary" aria-hidden="true" />}
-                                    <span className="text-sm font-medium">{link.label}</span>
+                                    <span className="flex min-w-0 items-center gap-3">
+                                      <span
+                                        className={cn(
+                                          "flex size-8 shrink-0 items-center justify-center rounded-lg border transition-colors duration-200",
+                                          isActive
+                                            ? "border-primary/30 bg-primary text-primary-foreground"
+                                            : "border-primary/15 bg-primary/8 text-primary group-hover:border-primary/25 group-hover:bg-primary group-hover:text-primary-foreground"
+                                        )}
+                                      >
+                                        {Icon ? (
+                                          <Icon className="size-4" aria-hidden="true" />
+                                        ) : (
+                                          <ArrowRightIcon className="size-4" aria-hidden="true" />
+                                        )}
+                                      </span>
+                                      <span className="truncate text-sm font-semibold">{link.label}</span>
+                                    </span>
+                                    <ArrowRightIcon
+                                      className={cn(
+                                        "size-4 shrink-0 transition-transform duration-200 group-hover:translate-x-0.5",
+                                        isActive ? "text-primary" : "text-muted-foreground group-hover:text-primary"
+                                      )}
+                                      aria-hidden="true"
+                                    />
                                   </Link>
                                 )
                               })}
@@ -116,10 +145,15 @@ function MobileNavigation() {
                   key={`${item.label}-${item.href}`}
                   href={item.href}
                   onClick={() => setOpen(false)}
-                  className="flex items-center justify-between rounded-2xl border border-border bg-surface px-4 py-4 text-base font-semibold transition-all hover:border-primary/20 hover:bg-hover"
+                  className={cn(
+                    "group flex items-center justify-between rounded-2xl border px-4 py-4 text-base font-semibold no-underline shadow-xs transition-all duration-200 active:scale-[0.98]",
+                    pathname === item.href
+                      ? "border-primary/40 bg-primary/10 text-primary"
+                      : "border-border bg-surface text-foreground hover:border-primary/30 hover:bg-hover hover:shadow-sm"
+                  )}
                 >
                   {item.label}
-                  <ArrowRightIcon className="size-4 text-muted-foreground" aria-hidden="true" />
+                  <ArrowRightIcon className="size-4 text-muted-foreground transition-transform duration-200 group-hover:translate-x-0.5 group-hover:text-primary" aria-hidden="true" />
                 </Link>
               )
             })}

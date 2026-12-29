@@ -18,7 +18,8 @@ import {
   ChevronRight, 
   Sparkles,
   CheckCircle2,
-  LifeBuoy
+  LifeBuoy,
+  Award
 } from "lucide-react";
 
 const clientNavItems = [
@@ -30,6 +31,7 @@ const clientNavItems = [
   { label: "Billing & Invoices", href: "/client/invoices", icon: CreditCard },
   { label: "Strategy Calls", href: "/client/meetings", icon: Calendar },
   { label: "Assets & Files", href: "/client/files", icon: FileText },
+  { label: "My Certificates", href: "/client/certificates", icon: Award },
   { label: "Support Desk", href: "/client/tickets", icon: LifeBuoy },
   { label: "Portal Settings", href: "/client/settings", icon: Settings },
 ];

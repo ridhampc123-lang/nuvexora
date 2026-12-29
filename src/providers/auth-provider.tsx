@@ -14,6 +14,8 @@ export type PortalUserRole =
   | "MARKETING"
   | "FINANCE"
   | "EMPLOYEE"
+  | "MENTOR"
+  | "STUDENT"
   | "CLIENT"
   | "USER";
 

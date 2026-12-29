@@ -16,6 +16,7 @@ const validate_middleware_js_1 = require("../middleware/validate.middleware.js")
 const access_validation_js_1 = require("../validations/access.validation.js");
 const recruitment_admin_routes_js_1 = __importDefault(require("./recruitment-admin.routes.js"));
 const career_assistance_admin_routes_js_1 = __importDefault(require("./career-assistance-admin.routes.js"));
+const certificate_admin_routes_js_1 = __importDefault(require("./certificate-admin.routes.js"));
 const router = (0, express_1.Router)();
 // All admin API routes require verified JWT + live DB status/permission resolution
 router.use(auth_middleware_js_1.verifyJWT);
@@ -156,6 +157,8 @@ router.delete("/careers/:id", (0, auth_middleware_js_1.requirePermission)("recru
 router.use("/recruitment", recruitment_admin_routes_js_1.default);
 // Career Assistance Management System (per-route permissions enforced inside router)
 router.use("/career-assistance", career_assistance_admin_routes_js_1.default);
+// Certificate Generation & Management System (per-route permissions enforced inside router)
+router.use("/certificates", certificate_admin_routes_js_1.default);
 // Analytics & Reports
 router.get("/analytics", (0, auth_middleware_js_1.requirePermission)("analytics.view"), admin_controller_js_1.getAdminAnalyticsData);
 router.get("/reports", (0, auth_middleware_js_1.requirePermission)("reports.view"), admin_controller_js_1.getAdminReportsData);

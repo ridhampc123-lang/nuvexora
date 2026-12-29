@@ -1,0 +1,11 @@
+"use strict";
+Object.defineProperty(exports, "__esModule", { value: true });
+const express_1 = require("express");
+const auth_middleware_js_1 = require("../middleware/auth.middleware.js");
+const certificate_applicant_controller_js_1 = require("../controllers/certificate-applicant.controller.js");
+const router = (0, express_1.Router)();
+router.use(auth_middleware_js_1.verifyJWT);
+router.get("/my", certificate_applicant_controller_js_1.getMyCertificatesDashboard);
+router.get("/my/:certificateId/download", certificate_applicant_controller_js_1.downloadMyCertificatePdf);
+router.post("/my/correction-request", certificate_applicant_controller_js_1.submitMyCorrectionRequest);
+exports.default = router;

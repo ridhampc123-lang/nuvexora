@@ -246,4 +246,117 @@ export class RazorpayService {
       notes: params.notes,
     });
   }
+
+  /**
+   * Creates an authoritative dynamic Razorpay Order for certificate applications.
+   * Never accepts amount or currency from the client.
+   */
+  static async createDynamicOrder(params: {
+    amountPaise: number;
+    currency?: string;
+    receipt: string;
+    notes?: Record<string, string>;
+  }) {
+    const client = this.getClient();
+    const currency = (params.currency || "INR").toUpperCase();
+    const amountPaise = Math.round(Number(params.amountPaise));
+    if (!Number.isFinite(amountPaise) || amountPaise < 100) {
+      throw new ApiError(400, "Invalid order amount. Minimum payable amount is ₹1.");
+    }
+
+    const order = await client.orders.create({
+      amount: amountPaise,
+      currency,
+      receipt: params.receipt.slice(0, 40),
+      notes: params.notes || {},
+    });
+
+    if (
+      !order ||
+      !order.id ||
+      Number(order.amount) !== amountPaise ||
+      String(order.currency).toUpperCase() !== currency
+    ) {
+      throw new ApiError(502, "Razorpay returned an invalid order configuration.");
+    }
+
+    return order;
+  }
+
+  /**
+   * Fetches authoritative payment details from Razorpay API for dynamic amounts
+   * to verify amount, currency, order association, and captured status.
+   */
+  static async fetchAndValidateDynamicPayment(params: {
+    paymentId: string;
+    expectedOrderId: string;
+    expectedAmountPaise: number;
+    expectedCurrency?: string;
+  }): Promise<{
+    verified: boolean;
+    status: string;
+    amount: number;
+    currency: string;
+    method?: string;
+    capturedAt?: Date;
+  }> {
+    const client = this.getClient();
+    const payment = await client.payments.fetch(params.paymentId);
+    const expectedCurrency = (params.expectedCurrency || "INR").toUpperCase();
+
+    if (!payment) {
+      throw new ApiError(400, "Unable to retrieve payment record from Razorpay.");
+    }
+
+    const amount = Number(payment.amount);
+    const currency = String(payment.currency || "").toUpperCase();
+    const orderId = String(payment.order_id || "");
+    const status = String(payment.status || "").toLowerCase();
+
+    if (orderId !== params.expectedOrderId) {
+      throw new ApiError(400, "Razorpay payment order mismatch detected.");
+    }
+
+    if (amount !== params.expectedAmountPaise || currency !== expectedCurrency) {
+      throw new ApiError(
+        400,
+        `Payment amount or currency mismatch (expected ${params.expectedAmountPaise} ${expectedCurrency}, received ${amount} ${currency}).`
+      );
+    }
+
+    if (status === "authorized") {
+      try {
+        const captured = await client.payments.capture(
+          params.paymentId,
+          params.expectedAmountPaise,
+          expectedCurrency
+        );
+        return {
+          verified: String(captured.status).toLowerCase() === "captured",
+          status: String(captured.status).toLowerCase(),
+          amount,
+          currency,
+          method: captured.method || payment.method,
+          capturedAt: new Date(),
+        };
+      } catch {
+        return {
+          verified: false,
+          status: "authorized",
+          amount,
+          currency,
+          method: payment.method,
+        };
+      }
+    }
+
+    return {
+      verified: status === "captured",
+      status,
+      amount,
+      currency,
+      method: payment.method,
+      capturedAt: payment.created_at ? new Date(Number(payment.created_at) * 1000) : new Date(),
+    };
+  }
 }

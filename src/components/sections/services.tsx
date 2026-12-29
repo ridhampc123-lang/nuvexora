@@ -99,7 +99,7 @@ export function ServicesSection() {
     : activeServices.filter((s: any) => s.category === activeCategory);
 
   return (
-    <section className="py-8 sm:py-10 lg:py-12 bg-background text-foreground relative overflow-hidden">
+    <section className="py-8 sm:py-10 lg:py-12 bg-background/60 text-foreground relative overflow-hidden">
       <Container size="2xl">
         {/* Section Header */}
         <div className="max-w-3xl mx-auto text-center space-y-4 mb-10 sm:mb-12">

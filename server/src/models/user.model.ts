@@ -13,6 +13,8 @@ export type UserRole =
   | "MARKETING"
   | "FINANCE"
   | "EMPLOYEE"
+  | "MENTOR"
+  | "STUDENT"
   | "CLIENT"
   | "USER";
 
@@ -61,6 +63,8 @@ const UserSchema = new Schema<IUser>(
         "MARKETING",
         "FINANCE",
         "EMPLOYEE",
+        "MENTOR",
+        "STUDENT",
         "CLIENT",
         "USER",
       ],

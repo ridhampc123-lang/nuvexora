@@ -31,6 +31,7 @@ const mobileNavItems = [
   { label: "Tasks", href: "/admin/tasks", icon: CheckSquare },
   { label: "Recruitment", href: "/admin/careers", icon: UserPlus },
   { label: "Career Assistance", href: "/admin/career-assistance", icon: GraduationCap },
+  { label: "Student Portal", href: "/admin/students", icon: GraduationCap },
   { label: "Employees", href: "/admin/employees", icon: Briefcase },
   { label: "Attendance", href: "/admin/attendance", icon: Clock },
   { label: "Meetings", href: "/admin/meetings", icon: Video },

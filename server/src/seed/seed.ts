@@ -1,4 +1,5 @@
 import mongoose from "mongoose";
+import { seedCertificateSystem } from "./certificate-seed.js";
 import dotenv from "dotenv";
 import { User } from "../models/user.model.js";
 
@@ -334,6 +335,8 @@ export const seedDatabase = async () => {
       ]);
       console.log("✅ Seeded 3 dynamic pricing plans");
     }
+
+    await seedCertificateSystem();
 
     console.log("✨ Database seeding completed successfully!");
   } catch (error) {

@@ -73,6 +73,10 @@ function ActivateFormContent() {
       const role = data.data.user.role.toUpperCase();
       if (role === "SUPER_ADMIN" || role === "ADMIN") {
         router.push("/admin");
+      } else if (role === "STUDENT") {
+        router.push("/student");
+      } else if (role === "MENTOR") {
+        router.push("/mentor");
       } else if (role === "CLIENT") {
         router.push("/client");
       } else {

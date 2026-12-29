@@ -32,12 +32,12 @@ export function PortfolioCard({
 }: PortfolioCardProps) {
   return (
     <motion.div
-      initial={{ opacity: 0, y: 20 }}
+      initial={{ opacity: 0, y: 22 }}
       whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true }}
-      transition={{ duration: 0.5, delay: index * 0.1 }}
-      whileHover={{ y: -6 }}
-      className="group relative bg-white dark:bg-slate-900/90 border border-slate-200/90 dark:border-slate-800 hover:border-blue-300 dark:hover:border-blue-700 rounded-3xl overflow-hidden shadow-sm hover:shadow-xl hover:shadow-blue-900/5 transition-all duration-300 flex flex-col justify-between transform-gpu"
+      viewport={{ once: true, amount: "some" }}
+      transition={{ duration: 0.5, delay: index * 0.08, ease: [0.22, 1, 0.36, 1] }}
+      whileHover={{ y: -7 }}
+      className="group relative glass-card-surface border border-slate-200/90 dark:border-slate-800 hover:border-blue-400/70 dark:hover:border-blue-600 rounded-3xl overflow-hidden shadow-[0_8px_28px_-10px_rgba(15,23,42,0.07)] hover:shadow-[0_24px_48px_-16px_rgba(37,99,235,0.22)] transition-all duration-300 flex flex-col justify-between transform-gpu"
     >
       {/* Top Banner Visual Representation */}
       <div className={`h-48 sm:h-56 bg-gradient-to-tr ${imageColor} p-6 flex flex-col justify-between relative overflow-hidden`}>

@@ -5,6 +5,7 @@ var __importDefault = (this && this.__importDefault) || function (mod) {
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.seedDatabase = void 0;
 const mongoose_1 = __importDefault(require("mongoose"));
+const certificate_seed_js_1 = require("./certificate-seed.js");
 const dotenv_1 = __importDefault(require("dotenv"));
 const user_model_js_1 = require("../models/user.model.js");
 dotenv_1.default.config();
@@ -323,6 +324,7 @@ const seedDatabase = async () => {
             ]);
             console.log("✅ Seeded 3 dynamic pricing plans");
         }
+        await (0, certificate_seed_js_1.seedCertificateSystem)();
         console.log("✨ Database seeding completed successfully!");
     }
     catch (error) {

@@ -63,6 +63,25 @@ class PermissionService {
                 resourceScopes: {},
             };
         }
+        if (user.role === "STUDENT") {
+            const { Student } = await import("../models/student.model.js");
+            const student = await Student.findOne({
+                $or: [{ userId: user._id }, { email: user.email.toLowerCase() }],
+            })
+                .select("_id status")
+                .lean();
+            if (student && ["suspended", "inactive", "pending_activation"].includes(student.status)) {
+                throw new api_error_js_1.ApiError(403, `Student account is ${student.status}. Access is blocked.`);
+            }
+            return {
+                permissions: ["student.portal"],
+                employeeId: undefined,
+                employeeStatus: "active",
+                revision: 1,
+                resourceScopes: {},
+                userId,
+            };
+        }
         // Look up linked Employee profile
         const employee = await employee_model_js_1.Employee.findOne({
             $or: [{ userId: user._id }, { email: user.email.toLowerCase() }],

@@ -1,6 +1,6 @@
 "use client";
 
-import React from "react";
+import React, { useRef, useState } from "react";
 import Link from "next/link";
 import { motion } from "framer-motion";
 import { ArrowRight, CheckCircle2, LucideIcon } from "lucide-react";
@@ -24,23 +24,52 @@ export function ServiceCard({
   badge,
   index = 0,
 }: ServiceCardProps) {
+  const cardRef = useRef<HTMLDivElement>(null);
+  const [spot, setSpot] = useState({ x: 0, y: 0, visible: false });
+
+  const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
+    const rect = cardRef.current?.getBoundingClientRect();
+    if (!rect) return;
+    setSpot({
+      x: e.clientX - rect.left,
+      y: e.clientY - rect.top,
+      visible: true,
+    });
+  };
+
   return (
     <motion.div
-      initial={{ opacity: 0, y: 20 }}
+      ref={cardRef}
+      onMouseMove={handleMouseMove}
+      onMouseLeave={() => setSpot((s) => ({ ...s, visible: false }))}
+      initial={{ opacity: 0, y: 24 }}
       whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true }}
-      transition={{ duration: 0.5, delay: index * 0.1 }}
-      whileHover={{ y: -6 }}
-      className="group relative bg-white dark:bg-slate-900/90 border border-slate-200/80 dark:border-slate-800 hover:border-blue-300 dark:hover:border-blue-700 rounded-3xl p-6 sm:p-8 shadow-[0_4px_20px_-4px_rgba(0,0,0,0.05)] hover:shadow-[0_20px_40px_-15px_rgba(37,99,235,0.12)] transition-all duration-300 flex flex-col justify-between transform-gpu"
+      viewport={{ once: true, amount: "some" }}
+      transition={{ duration: 0.5, delay: index * 0.07, ease: [0.22, 1, 0.36, 1] }}
+      whileHover={{ y: -7 }}
+      className="group relative overflow-hidden glass-card-surface border border-slate-200/85 dark:border-slate-800/90 hover:border-blue-400/70 dark:hover:border-blue-600/80 rounded-3xl p-6 sm:p-8 shadow-[0_8px_30px_-10px_rgba(15,23,42,0.08)] hover:shadow-[0_24px_50px_-18px_rgba(37,99,235,0.22)] transition-all duration-300 flex flex-col justify-between transform-gpu"
     >
-      <div>
+      {/* Top gradient accent hairline on hover */}
+      <div className="absolute inset-x-0 top-0 h-[2px] bg-gradient-to-r from-transparent via-blue-500 to-indigo-500 opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
+
+      {/* Interactive cursor-tracking spotlight sheen */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute -inset-px rounded-3xl transition-opacity duration-300"
+        style={{
+          opacity: spot.visible ? 1 : 0,
+          background: `radial-gradient(320px circle at ${spot.x}px ${spot.y}px, rgba(59,130,246,0.12), transparent 65%)`,
+        }}
+      />
+
+      <div className="relative z-10">
         {/* Top Header & Badge */}
         <div className="flex items-center justify-between mb-6">
-          <div className="p-3.5 rounded-2xl bg-blue-50 dark:bg-blue-950/80 text-blue-600 dark:text-blue-400 group-hover:bg-gradient-to-r group-hover:from-blue-600 group-hover:to-indigo-600 group-hover:text-white transition-all duration-300 shadow-sm">
+          <div className="p-3.5 rounded-2xl bg-blue-50/90 dark:bg-blue-950/80 text-blue-600 dark:text-blue-400 border border-blue-100 dark:border-blue-900/60 group-hover:bg-gradient-to-br group-hover:from-blue-600 group-hover:to-indigo-600 group-hover:text-white group-hover:border-transparent group-hover:scale-110 group-hover:-rotate-3 transition-all duration-300 shadow-sm">
             <Icon className="w-6 h-6" />
           </div>
           {badge && (
-            <span className="px-3 py-1 rounded-full bg-blue-50 dark:bg-blue-950/80 text-blue-700 dark:text-blue-300 text-xs font-semibold uppercase tracking-wider border border-blue-200/60 dark:border-blue-800/80">
+            <span className="px-3 py-1 rounded-full bg-blue-50/90 dark:bg-blue-950/80 text-blue-700 dark:text-blue-300 text-xs font-semibold uppercase tracking-wider border border-blue-200/70 dark:border-blue-800/80 group-hover:bg-blue-600 group-hover:text-white group-hover:border-blue-600 transition-colors duration-300">
               {badge}
             </span>
           )}
@@ -58,7 +87,7 @@ export function ServiceCard({
         <ul className="space-y-2.5 mb-8">
           {features.map((feat) => (
             <li key={feat} className="flex items-center gap-2.5 text-xs sm:text-sm text-slate-600 dark:text-slate-300 font-medium">
-              <CheckCircle2 className="w-4 h-4 text-blue-600 dark:text-blue-400 shrink-0" />
+              <CheckCircle2 className="w-4 h-4 text-blue-600 dark:text-blue-400 shrink-0 group-hover:scale-110 transition-transform" />
               <span>{feat}</span>
             </li>
           ))}
@@ -66,14 +95,14 @@ export function ServiceCard({
       </div>
 
       {/* Card Action Link */}
-      <div className="pt-4 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between">
+      <div className="relative z-10 pt-4 border-t border-slate-200/70 dark:border-slate-800 flex items-center justify-between">
         <Link
           href={href}
           aria-label={`Learn more about ${title}`}
           className="inline-flex items-center gap-2 text-xs sm:text-sm font-bold text-slate-900 dark:text-slate-100 group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors"
         >
           <span>Explore Service</span>
-          <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
+          <ArrowRight className="w-4 h-4 group-hover:translate-x-1.5 transition-transform duration-300" />
         </Link>
       </div>
     </motion.div>

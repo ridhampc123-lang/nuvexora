@@ -129,6 +129,7 @@ import {
 } from "../validations/access.validation.js";
 import recruitmentAdminRoutes from "./recruitment-admin.routes.js";
 import careerAssistanceAdminRoutes from "./career-assistance-admin.routes.js";
+import certificateAdminRoutes from "./certificate-admin.routes.js";
 
 const router = Router();
 
@@ -312,6 +313,9 @@ router.use("/recruitment", recruitmentAdminRoutes);
 
 // Career Assistance Management System (per-route permissions enforced inside router)
 router.use("/career-assistance", careerAssistanceAdminRoutes);
+
+// Certificate Generation & Management System (per-route permissions enforced inside router)
+router.use("/certificates", certificateAdminRoutes);
 
 // Analytics & Reports
 router.get("/analytics", requirePermission("analytics.view"), getAdminAnalyticsData);

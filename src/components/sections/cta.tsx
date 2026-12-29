@@ -9,7 +9,7 @@ import { AnimatedGradientText } from "@/components/ui/animated-gradient-text";
 
 export function CTA() {
   return (
-    <section className="pt-10 pb-8 sm:pt-14 sm:pb-10 lg:pt-16 lg:pb-12 bg-background text-foreground relative overflow-hidden">
+    <section className="pt-10 pb-8 sm:pt-14 sm:pb-10 lg:pt-16 lg:pb-12 bg-transparent text-foreground relative overflow-hidden">
       <Container size="2xl">
         <div className="relative rounded-[2.5rem] bg-gradient-to-tr from-slate-950 via-slate-900 to-blue-950 p-8 sm:p-12 lg:p-16 text-white overflow-hidden shadow-2xl shadow-blue-950/20 border border-slate-800">
           {/* Ambient Glowing Background */}
@@ -40,15 +40,15 @@ export function CTA() {
             <div className="flex flex-wrap items-center justify-center gap-4 pt-4">
               <Link
                 href="/book-consultation"
-                className="group inline-flex items-center justify-center gap-2.5 px-8 py-4 rounded-xl bg-gradient-to-r from-blue-600 via-blue-700 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 text-white font-bold text-base shadow-lg shadow-blue-600/30 hover:shadow-blue-600/45 transition-all duration-300 transform hover:-translate-y-0.5"
+                className="btn-shimmer group inline-flex items-center justify-center gap-2.5 px-8 py-4 rounded-xl bg-gradient-to-r from-blue-600 via-blue-700 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 text-white font-bold text-base shadow-lg shadow-blue-600/30 hover:shadow-blue-600/50 transition-all duration-300 transform hover:-translate-y-0.5 active:scale-[0.98]"
               >
-                <span>Book Technical Consultation</span>
-                <ArrowRight className="w-5 h-5 group-hover:translate-x-1 transition-transform" />
+                <span className="relative z-10">Book Technical Consultation</span>
+                <ArrowRight className="relative z-10 w-5 h-5 group-hover:translate-x-1 transition-transform" />
               </Link>
 
               <Link
                 href="/contact"
-                className="inline-flex items-center justify-center gap-2.5 px-8 py-4 rounded-xl bg-slate-800/80 hover:bg-slate-800 border border-slate-700 text-slate-200 font-bold text-base shadow-sm transition-all duration-300 backdrop-blur-md transform hover:-translate-y-0.5"
+                className="inline-flex items-center justify-center gap-2.5 px-8 py-4 rounded-xl bg-slate-800/80 hover:bg-slate-800 border border-slate-700 hover:border-blue-500/50 text-slate-200 font-bold text-base shadow-sm transition-all duration-300 backdrop-blur-md transform hover:-translate-y-0.5 active:scale-[0.98]"
               >
                 <span>Contact Enterprise Sales</span>
               </Link>
