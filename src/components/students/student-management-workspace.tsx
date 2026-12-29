@@ -70,10 +70,17 @@ export function StudentManagementWorkspace({ mode }: { mode: "admin" | "mentor" 
     name: "",
     email: "",
     phone: "",
+    collegeName: "",
+    fieldOfStudy: "",
+    semester: "6th Semester",
+    mode: "online" as "online" | "offline",
+    timeSlot: "",
+    skillsText: "",
     courseId: "",
     batchId: "",
     mentorId: "",
     joiningDate: new Date().toISOString().slice(0, 10),
+    completionDate: "",
     feeNotes: "",
     feePhases: [] as Array<{ title: string; amountInr: string; dueDate: string }>,
   });
@@ -275,10 +282,17 @@ export function StudentManagementWorkspace({ mode }: { mode: "admin" | "mentor" 
         name: "",
         email: "",
         phone: "",
+        collegeName: "",
+        fieldOfStudy: "",
+        semester: "6th Semester",
+        mode: "online",
+        timeSlot: "",
+        skillsText: "",
         courseId: "",
         batchId: "",
         mentorId: "",
         joiningDate: new Date().toISOString().slice(0, 10),
+        completionDate: "",
         feeNotes: "",
         feePhases: [],
       });
@@ -632,28 +646,151 @@ export function StudentManagementWorkspace({ mode }: { mode: "admin" | "mentor" 
           {dashLoading ? (
             <Loader2 className="w-7 h-7 animate-spin text-blue-600 mx-auto my-12" />
           ) : (
-            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4">
-              {[
-                { label: "Total Students", value: dashboard?.totalStudents ?? 0 },
-                { label: "Active Students", value: dashboard?.activeStudents ?? 0 },
-                { label: "Inactive / Suspended", value: (dashboard?.inactiveStudents ?? 0) + (dashboard?.suspendedStudents ?? 0) },
-                { label: "Pending Activation", value: dashboard?.pendingActivationStudents ?? 0 },
-                { label: "Active Batches", value: dashboard?.totalBatches ?? 0 },
-                { label: "Pending Tasks", value: dashboard?.pendingTasks ?? 0 },
-                { label: "Submitted Tasks", value: dashboard?.submittedTasks ?? 0 },
-                { label: "Overdue Tasks", value: dashboard?.overdueTasks ?? 0 },
-                { label: "Avg Attendance", value: `${dashboard?.averageAttendance ?? 0}%` },
-                { label: "Open Tickets", value: dashboard?.openTickets ?? 0 },
-              ].map((stat) => (
-                <div
-                  key={stat.label}
-                  className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4"
-                >
-                  <div className="text-xs text-slate-500">{stat.label}</div>
-                  <div className="text-2xl font-extrabold mt-1">{stat.value}</div>
+            <>
+              <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4">
+                {[
+                  { label: "Total Students", value: dashboard?.totalStudents ?? 0 },
+                  { label: "Active Students", value: dashboard?.activeStudents ?? 0 },
+                  { label: "Inactive / Suspended", value: (dashboard?.inactiveStudents ?? 0) + (dashboard?.suspendedStudents ?? 0) },
+                  { label: "Pending Activation", value: dashboard?.pendingActivationStudents ?? 0 },
+                  { label: "Active Batches", value: dashboard?.totalBatches ?? 0 },
+                  { label: "Pending Tasks", value: dashboard?.pendingTasks ?? 0 },
+                  { label: "Submitted Tasks", value: dashboard?.submittedTasks ?? 0 },
+                  { label: "Overdue Tasks", value: dashboard?.overdueTasks ?? 0 },
+                  { label: "Avg Attendance", value: `${dashboard?.averageAttendance ?? 0}%` },
+                  { label: "Open Tickets", value: dashboard?.openTickets ?? 0 },
+                ].map((stat) => (
+                  <div
+                    key={stat.label}
+                    className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4"
+                  >
+                    <div className="text-xs text-slate-500">{stat.label}</div>
+                    <div className="text-2xl font-extrabold mt-1">{stat.value}</div>
+                  </div>
+                ))}
+              </div>
+
+              {/* Student Fee Earnings, Pending Dues, Success & Failed Breakdown */}
+              <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 space-y-4">
+                <div className="flex items-center justify-between">
+                  <div>
+                    <h2 className="text-sm font-extrabold text-slate-900 dark:text-white flex items-center gap-2">
+                      <IndianRupee className="w-4 h-4 text-emerald-600" />
+                      Student Portal Fee Earnings &amp; Payment Health
+                    </h2>
+                    <p className="text-xs text-slate-500">
+                      Live revenue collected from students, pending dues, and successful vs failed payment counts.
+                    </p>
+                  </div>
                 </div>
-              ))}
-            </div>
+
+                <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+                  <div className="rounded-xl border border-emerald-200 dark:border-emerald-900/60 bg-emerald-50/50 dark:bg-emerald-950/30 p-4">
+                    <div className="text-[11px] font-bold uppercase text-emerald-700 dark:text-emerald-300">
+                      Total Earnings (Collected)
+                    </div>
+                    <div className="text-2xl font-extrabold text-emerald-700 dark:text-emerald-400 mt-1">
+                      ₹{(dashboard?.totalEarningsInr ?? 0).toLocaleString("en-IN")}
+                    </div>
+                    <div className="text-[11px] text-slate-500 mt-1">
+                      {dashboard?.successfulPaymentsCount ?? 0} successful payments
+                    </div>
+                  </div>
+
+                  <div className="rounded-xl border border-amber-200 dark:border-amber-900/60 bg-amber-50/50 dark:bg-amber-950/30 p-4">
+                    <div className="text-[11px] font-bold uppercase text-amber-700 dark:text-amber-300">
+                      Pending Student Dues
+                    </div>
+                    <div className="text-2xl font-extrabold text-amber-700 dark:text-amber-400 mt-1">
+                      ₹{(dashboard?.pendingDuesInr ?? 0).toLocaleString("en-IN")}
+                    </div>
+                    <div className="text-[11px] text-slate-500 mt-1">
+                      {dashboard?.pendingPaymentsCount ?? 0} in-progress attempts
+                    </div>
+                  </div>
+
+                  <div className="rounded-xl border border-rose-200 dark:border-rose-900/60 bg-rose-50/50 dark:bg-rose-950/30 p-4">
+                    <div className="text-[11px] font-bold uppercase text-rose-700 dark:text-rose-300">
+                      Failed Payments
+                    </div>
+                    <div className="text-2xl font-extrabold text-rose-700 dark:text-rose-400 mt-1">
+                      {dashboard?.failedPaymentsCount ?? 0}
+                    </div>
+                    <div className="text-[11px] text-slate-500 mt-1">
+                      ₹{(dashboard?.failedPaymentsInr ?? 0).toLocaleString("en-IN")} failed volume
+                    </div>
+                  </div>
+
+                  <div className="rounded-xl border border-blue-200 dark:border-blue-900/60 bg-blue-50/50 dark:bg-blue-950/30 p-4">
+                    <div className="text-[11px] font-bold uppercase text-blue-700 dark:text-blue-300">
+                      Total Assigned Fees
+                    </div>
+                    <div className="text-2xl font-extrabold text-blue-700 dark:text-blue-400 mt-1">
+                      ₹{(dashboard?.totalAssignedFeeInr ?? 0).toLocaleString("en-IN")}
+                    </div>
+                    <div className="text-[11px] text-slate-500 mt-1">
+                      Across all enrolled fee plans
+                    </div>
+                  </div>
+                </div>
+
+                {/* Recent Fee Transactions */}
+                <div className="pt-2">
+                  <div className="text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">
+                    Recent Student Fee Transactions
+                  </div>
+                  {!dashboard?.recentFeePayments || dashboard.recentFeePayments.length === 0 ? (
+                    <div className="text-xs text-slate-500 py-4 text-center border border-dashed border-slate-200 dark:border-slate-800 rounded-xl">
+                      No student fee transactions recorded yet.
+                    </div>
+                  ) : (
+                    <div className="overflow-x-auto">
+                      <table className="w-full text-xs text-left">
+                        <thead className="border-b border-slate-200 dark:border-slate-800 text-slate-500 uppercase text-[10px]">
+                          <tr>
+                            <th className="py-2 pr-3">Student</th>
+                            <th className="py-2 pr-3">Phase</th>
+                            <th className="py-2 pr-3">Source</th>
+                            <th className="py-2 pr-3">Amount</th>
+                            <th className="py-2 pr-3">Status</th>
+                            <th className="py-2">Date</th>
+                          </tr>
+                        </thead>
+                        <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
+                          {dashboard.recentFeePayments.map((p: any) => (
+                            <tr key={p._id}>
+                              <td className="py-2 pr-3 font-semibold">
+                                {p.studentName}{" "}
+                                <span className="text-[10px] font-mono text-slate-400">({p.studentCode})</span>
+                              </td>
+                              <td className="py-2 pr-3">{p.phaseTitle}</td>
+                              <td className="py-2 pr-3 capitalize">{p.paymentSource}</td>
+                              <td className="py-2 pr-3 font-bold">₹{(p.amountInr || 0).toLocaleString("en-IN")}</td>
+                              <td className="py-2 pr-3">
+                                <span
+                                  className={`px-2 py-0.5 rounded-full text-[10px] font-bold uppercase ${
+                                    p.status === "captured"
+                                      ? "bg-emerald-100 text-emerald-700"
+                                      : p.status === "failed"
+                                      ? "bg-rose-100 text-rose-700"
+                                      : "bg-amber-100 text-amber-700"
+                                  }`}
+                                >
+                                  {p.status}
+                                </span>
+                              </td>
+                              <td className="py-2 text-slate-500">
+                                {new Date(p.createdAt).toLocaleDateString("en-IN")}
+                              </td>
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
+                    </div>
+                  )}
+                </div>
+              </div>
+            </>
           )}
         </div>
       )}
@@ -667,6 +804,10 @@ export function StudentManagementWorkspace({ mode }: { mode: "admin" | "mentor" 
                 e.preventDefault();
                 createStudentMutation.mutate({
                   ...newStudent,
+                  skills: newStudent.skillsText
+                    .split(",")
+                    .map((s) => s.trim())
+                    .filter(Boolean),
                   feePhases: newStudent.feePhases
                     .filter((p) => p.title.trim() && Number(p.amountInr) >= 0 && p.amountInr !== "")
                     .map((p) => ({
@@ -679,7 +820,7 @@ export function StudentManagementWorkspace({ mode }: { mode: "admin" | "mentor" 
               className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 space-y-4"
             >
               <div className="flex items-center justify-between">
-                <h2 className="text-sm font-bold">Onboard New Student</h2>
+                <h2 className="text-sm font-bold">Onboard New Student (Full Academic &amp; Portal Customization)</h2>
                 <button
                   type="button"
                   onClick={() => setShowCreateStudent(false)}
@@ -692,7 +833,7 @@ export function StudentManagementWorkspace({ mode }: { mode: "admin" | "mentor" 
                 <input
                   type="text"
                   required
-                  placeholder="Full Name"
+                  placeholder="Full Name *"
                   value={newStudent.name}
                   onChange={(e) => setNewStudent({ ...newStudent, name: e.target.value })}
                   className="px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs"
@@ -700,18 +841,51 @@ export function StudentManagementWorkspace({ mode }: { mode: "admin" | "mentor" 
                 <input
                   type="email"
                   required
-                  placeholder="Email Address"
+                  placeholder="Email Address *"
                   value={newStudent.email}
                   onChange={(e) => setNewStudent({ ...newStudent, email: e.target.value })}
                   className="px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs"
                 />
                 <input
                   type="text"
-                  placeholder="Phone"
+                  placeholder="Phone Number"
                   value={newStudent.phone}
                   onChange={(e) => setNewStudent({ ...newStudent, phone: e.target.value })}
                   className="px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs"
                 />
+                <input
+                  type="text"
+                  placeholder="College / University Name"
+                  value={newStudent.collegeName}
+                  onChange={(e) => setNewStudent({ ...newStudent, collegeName: e.target.value })}
+                  className="px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs"
+                />
+                <input
+                  type="text"
+                  placeholder="Field / Branch (e.g. B.Tech CSE, BCA)"
+                  value={newStudent.fieldOfStudy}
+                  onChange={(e) => setNewStudent({ ...newStudent, fieldOfStudy: e.target.value })}
+                  className="px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs"
+                />
+                <select
+                  value={newStudent.semester}
+                  onChange={(e) => setNewStudent({ ...newStudent, semester: e.target.value })}
+                  className="px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs"
+                >
+                  {[
+                    "1st Semester",
+                    "2nd Semester",
+                    "3rd Semester",
+                    "4th Semester",
+                    "5th Semester",
+                    "6th Semester",
+                    "7th Semester",
+                    "8th Semester",
+                    "Graduated",
+                  ].map((s) => (
+                    <option key={s} value={s}>{s}</option>
+                  ))}
+                </select>
                 <select
                   value={newStudent.courseId}
                   onChange={(e) => setNewStudent({ ...newStudent, courseId: e.target.value })}
@@ -748,6 +922,50 @@ export function StudentManagementWorkspace({ mode }: { mode: "admin" | "mentor" 
                     </option>
                   ))}
                 </select>
+                <select
+                  value={newStudent.mode}
+                  onChange={(e) => setNewStudent({ ...newStudent, mode: e.target.value as "online" | "offline" })}
+                  className="px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs"
+                >
+                  <option value="online">Mode: Online</option>
+                  <option value="offline">Mode: Offline</option>
+                </select>
+                <input
+                  type="text"
+                  placeholder="Time Slot (e.g. 10:00 AM - 01:00 PM)"
+                  value={newStudent.timeSlot}
+                  onChange={(e) => setNewStudent({ ...newStudent, timeSlot: e.target.value })}
+                  className="px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs"
+                />
+                <input
+                  type="text"
+                  placeholder="Skills (comma-separated, e.g. React, Node.js)"
+                  value={newStudent.skillsText}
+                  onChange={(e) => setNewStudent({ ...newStudent, skillsText: e.target.value })}
+                  className="px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs"
+                />
+                <div>
+                  <label className="text-[10px] font-bold uppercase text-slate-400 block mb-0.5">
+                    Joining Date
+                  </label>
+                  <input
+                    type="date"
+                    value={newStudent.joiningDate}
+                    onChange={(e) => setNewStudent({ ...newStudent, joiningDate: e.target.value })}
+                    className="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs"
+                  />
+                </div>
+                <div>
+                  <label className="text-[10px] font-bold uppercase text-slate-400 block mb-0.5">
+                    Expected Completion Date
+                  </label>
+                  <input
+                    type="date"
+                    value={newStudent.completionDate}
+                    onChange={(e) => setNewStudent({ ...newStudent, completionDate: e.target.value })}
+                    className="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs"
+                  />
+                </div>
               </div>
 
               {/* Optional Fee Structure & Phase Builder */}

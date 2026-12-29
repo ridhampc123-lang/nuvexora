@@ -11,7 +11,7 @@ import {
   MessageSquare, LifeBuoy, FileSpreadsheet, CreditCard, ScrollText, PenTool,
   FolderOpen, LineChart, PieChart, LayoutTemplate, PenBox, FolderHeart, ShieldCheck,
   Image as ImageIcon, Key, History, Settings, ChevronLeft, ChevronRight, Sparkles,
-  Coins, Database, GraduationCap, Award
+  Coins, Database, GraduationCap, Award, FileText
 } from "lucide-react";
 
 const navGroups = [
@@ -43,6 +43,7 @@ const navGroups = [
       { label: "Recruitment & Jobs", href: "/admin/careers", icon: UserPlus },
       { label: "Career Assistance", href: "/admin/career-assistance", icon: GraduationCap },
       { label: "Student Portal", href: "/admin/students", icon: GraduationCap },
+      { label: "Offer Letters", href: "/admin/offer-letters", icon: FileText },
       { label: "Certificates", href: "/admin/certificates", icon: Award },
       { label: "Employees", href: "/admin/employees", icon: Briefcase },
       { label: "Departments", href: "/admin/departments", icon: Landmark },

@@ -8,16 +8,16 @@ import { ShieldCheck, Cpu, Zap, Lock, RefreshCw, Eye, Award, CheckCircle2 } from
 export function WhyChooseNuvexora() {
   const pillars = [
     {
-      title: "SOC2 & ISO 27001 Security",
-      description: "Bank-grade data encryption, zero-trust network boundaries, and automated vulnerability patch management built into every project.",
+      title: "Encrypted & Role-Based Security",
+      description: "Data encryption in transit and at rest, strict role-based access control (RBAC), and automated audit logging built into every project.",
       icon: Lock,
-      metric: "100% Compliant"
+      metric: "RBAC + TLS"
     },
     {
-      title: "99.99% Guaranteed SLA Uptime",
-      description: "Multi-region cloud infrastructure, redundant database clusters, and 24/7/365 PagerDuty incident response coverage.",
+      title: "High-Availability Cloud Architecture",
+      description: "Multi-region cloud infrastructure, redundant database clusters, and continuous health monitoring coverage.",
       icon: ShieldCheck,
-      metric: "99.99% Uptime"
+      metric: "Cloud Ready"
     },
     {
       title: "Sub-Second Performance SLA",

@@ -256,4 +256,221 @@ export class CertificateIssuanceService {
       throw error;
     }
   }
+
+  /**
+   * Allows an Admin to directly create & issue a verified certificate (e.g. after internship completion),
+   * optionally linking an InternshipOffer record.
+   */
+  static async issueDirectByAdmin(params: {
+    recipientName: string;
+    recipientEmail: string;
+    phone?: string;
+    courseName: string;
+    durationLabel: string;
+    relevantStartDate?: string | Date | null;
+    relevantEndDate?: string | Date | null;
+    issueDate?: string | Date | null;
+    achievementDetails?: string;
+    signatoryName?: string;
+    signatoryTitle?: string;
+    categoryId?: string;
+    serviceId?: string;
+    templateId?: string;
+    internshipOfferId?: string;
+    actorId?: string;
+    actorRole?: string;
+    actorEmail?: string;
+    ipAddress?: string;
+  }) {
+    if (params.internshipOfferId) {
+      const { InternshipOffer } = await import("../models/internship-offer.model.js");
+      const linkedOffer = await InternshipOffer.findById(params.internshipOfferId).lean();
+      if (!linkedOffer) {
+        throw new ApiError(404, "Linked internship enrollment record not found.");
+      }
+      if (linkedOffer.amountInr > 0 && linkedOffer.paymentStatus !== "paid") {
+        throw new ApiError(
+          400,
+          "Cannot issue certificate: the student's program fee payment is not completed yet."
+        );
+      }
+    }
+
+    let category = params.categoryId
+      ? await CertificateCategory.findById(params.categoryId)
+      : await CertificateCategory.findOne({ isDeleted: { $ne: true }, isActive: true });
+
+    if (!category) {
+      category = await CertificateCategory.create({
+        name: "Internship Completion",
+        code: "INTERNSHIP",
+        slug: "internship-completion",
+        description: "Verified Internship Completion Certificate",
+        issuanceBasis: "Internship completion and project evaluation",
+        allowsInstantIssuance: false,
+        requiresEligibilityVerification: true,
+        isActive: true,
+      });
+    }
+
+    let service = params.serviceId
+      ? await CertificateService.findById(params.serviceId)
+      : (await CertificateService.findOne({ categoryId: category._id, isDeleted: { $ne: true }, isActive: true })) ||
+        (await CertificateService.findOne({ isDeleted: { $ne: true }, isActive: true }));
+
+    if (!service) {
+      service = await CertificateService.create({
+        categoryId: category._id,
+        title: "Internship Completion Certificate",
+        code: "INTERN-CERT",
+        slug: "internship-completion-certificate",
+        courseName: params.courseName,
+        description: "Official Nuvexora Internship Completion Certificate",
+        durations: [{ label: params.durationLabel, days: 28, priceInr: 0, isActive: true }],
+        numberingPrefix: "NUV-INT",
+        isActive: true,
+      });
+    }
+
+    const template = params.templateId
+      ? await CertificateTemplate.findById(params.templateId)
+      : await CertificateTemplate.findOne({ isDefault: true, isActive: true });
+
+    const applicationReference = `APP-DIR-${Date.now()}-${Math.random().toString(36).substring(2, 6).toUpperCase()}`;
+    const crypto = await import("crypto");
+    const guestAccessTokenHash = crypto.createHash("sha256").update(applicationReference).digest("hex");
+
+    const app = await CertificateApplication.create({
+      applicationReference,
+      guestAccessTokenHash,
+      categoryId: category._id,
+      serviceId: service._id,
+      templateId: template?._id,
+      fullName: params.recipientName.trim(),
+      email: params.recipientEmail.trim().toLowerCase(),
+      mobile: (params.phone || "9999999999").trim(),
+      courseName: params.courseName.trim(),
+      durationLabel: params.durationLabel.trim(),
+      durationDays: 28,
+      certificateFormat: "digital",
+      relevantStartDate: params.relevantStartDate ? new Date(params.relevantStartDate) : undefined,
+      relevantEndDate: params.relevantEndDate ? new Date(params.relevantEndDate) : undefined,
+      achievementDetails: params.achievementDetails || "",
+      priceSnapshot: {
+        basePricePaise: 0,
+        durationPricePaise: 0,
+        formatPricePaise: 0,
+        totalPaise: 0,
+        currency: "INR",
+        capturedAt: new Date(),
+        serviceTitle: service.title,
+        categoryName: category.name,
+        durationLabel: params.durationLabel.trim(),
+      },
+      termsAcceptance: {
+        version: "1.0",
+        acceptedAt: new Date(),
+        ipAddress: params.ipAddress || "127.0.0.1",
+        applicantIdentity: params.recipientEmail.trim().toLowerCase(),
+      },
+      eligibilityVerified: true,
+      paymentStatus: "captured",
+      status: "generation_pending",
+    });
+
+    const certificateNumber = await CertificateNumberService.allocateNextNumber(
+      service.numberingPrefix || "NUV-CERT"
+    );
+    const verificationUrl = `${getPublicAppOrigin()}/verify/${certificateNumber}`;
+    const issueDate = params.issueDate ? new Date(params.issueDate) : new Date();
+    const signatoryName =
+      params.signatoryName?.trim() || template?.signatoryName || "Director of Engineering";
+    const signatoryTitle =
+      params.signatoryTitle?.trim() ||
+      template?.signatoryTitle ||
+      "Nuvexora Technologies";
+    const organizationName = template?.organizationName || "Nuvexora Technologies";
+
+    const { pdfBuffer, qrCodeDataUrl } = await CertificatePdfService.renderCertificatePdf({
+      certificateNumber,
+      recipientName: app.fullName,
+      courseName: app.courseName,
+      categoryName: category.name,
+      durationLabel: app.durationLabel,
+      relevantStartDate: app.relevantStartDate || null,
+      relevantEndDate: app.relevantEndDate || null,
+      achievementDetails: app.achievementDetails || "",
+      issueDate,
+      expiryDate: null,
+      signatoryName,
+      signatoryTitle,
+      organizationName,
+      headerTitle: template?.headerTitle || "CERTIFICATE",
+      subtitle: template?.subtitle || `OF ${category.name.toUpperCase()}`,
+      footerText:
+        template?.footerText ||
+        "Verify authenticity using the certificate ID or QR code.",
+      primaryColor: template?.primaryColor || "#0F172A",
+      accentColor: template?.accentColor || "#1D4ED8",
+      layoutType: template?.layoutType || "classic_corporate",
+      showDuration: template?.showDuration ?? true,
+      showQrCode: template?.showQrCode ?? true,
+      verificationUrl,
+    });
+
+    const storedPdf = saveIssuedCertificatePdf(certificateNumber, pdfBuffer);
+
+    const certificate = await Certificate.create({
+      certificateNumber,
+      applicationId: app._id,
+      categoryId: category._id,
+      serviceId: service._id,
+      templateId: template?._id,
+      recipientName: app.fullName,
+      recipientEmail: app.email,
+      courseName: app.courseName,
+      categoryName: category.name,
+      durationLabel: app.durationLabel,
+      achievementDetails: app.achievementDetails || "",
+      issueDate,
+      expiryDate: null,
+      signatoryName,
+      signatoryTitle,
+      issuingOrganization: organizationName,
+      verificationUrl,
+      qrCodeDataUrl,
+      pdfStoragePath: storedPdf.relativePath,
+      pdfFileName: storedPdf.fileName,
+      pdfFileSizeBytes: storedPdf.sizeBytes,
+      pdfSha256: storedPdf.sha256,
+      status: "valid",
+      issuedAt: new Date(),
+      isImmutable: true,
+    });
+
+    app.status = "issued";
+    app.certificateId = certificate._id as mongoose.Types.ObjectId;
+    await app.save();
+
+    if (params.internshipOfferId) {
+      const { InternshipOffer } = await import("../models/internship-offer.model.js");
+      await InternshipOffer.findByIdAndUpdate(params.internshipOfferId, {
+        $set: { certificateId: certificate._id, status: "completed" },
+      });
+    }
+
+    await CertificateAuditLog.create({
+      actorId: params.actorId ? new mongoose.Types.ObjectId(params.actorId) : undefined,
+      actorRole: params.actorRole || "ADMIN",
+      actorEmail: params.actorEmail,
+      action: "CERTIFICATE_ISSUED_DIRECT",
+      entityType: "Certificate",
+      entityId: String(certificate._id),
+      description: `Admin directly issued certificate ${certificateNumber} to ${app.fullName} (${app.courseName})`,
+      ipAddress: params.ipAddress || "127.0.0.1",
+      userAgent: "Admin Portal",
+    });
+
+    return certificate;
+  }
 }

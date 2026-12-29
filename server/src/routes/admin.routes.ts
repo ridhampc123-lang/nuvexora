@@ -119,6 +119,7 @@ import {
 } from "../controllers/pricing.controller.js";
 import { getAdminIncomeOverview } from "../controllers/admin-income.controller.js";
 import { Notification } from "../models/notification.model.js";
+import { internshipOfferAdminRouter } from "./internship-offer.routes.js";
 import {
   verifyJWT,
   requirePermission,
@@ -318,6 +319,9 @@ router.use("/career-assistance", careerAssistanceAdminRoutes);
 
 // Certificate Generation & Management System (per-route permissions enforced inside router)
 router.use("/certificates", certificateAdminRoutes);
+
+// Internship Offer Letters & Configuration
+router.use("/internship-offers", internshipOfferAdminRouter);
 
 // Unified Admin Income Overview (Client Payments + Certificates + Career Guidance + Student Fees)
 router.get(

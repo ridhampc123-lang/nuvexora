@@ -133,9 +133,6 @@ const companyMegaMenu: MegaMenuConfig = {
       items: [
         { label: "About Us", href: "/about", icon: UsersIcon },
         { label: "Careers", href: "/careers", icon: GraduationCapIcon },
-        { label: "Career Assistance", href: "/career-assistance", icon: SparklesIcon },
-        { label: "Certificate Portal", href: "/certificate-application", icon: ShieldCheckIcon },
-        { label: "Verify Certificate", href: "/verify", icon: SearchIcon },
         { label: "Contact", href: "/contact", icon: MailIcon },
       ],
     },
@@ -216,7 +213,6 @@ export const navigationConfig = {
       items: [
         { label: "About", href: "/about" },
         { label: "Careers", href: "/careers" },
-        { label: "Career Assistance", href: "/career-assistance" },
         { label: "Contact", href: "/contact" },
         { label: "Privacy Policy", href: "/privacy-policy" },
         { label: "Terms of Service", href: "/terms" },

@@ -25,11 +25,42 @@ import {
 import { toast } from "sonner";
 import { certificateApi } from "@/lib/api/certificate-api";
 import { Button } from "@/components/ui/button";
+import {
+  AdminDirectCertificatePanel,
+  ShareableLinksPanel,
+} from "@/components/certificates/admin-internship-and-direct-cert";
+import { internshipOfferApi, type InternshipOfferRecord } from "@/lib/api/internship-offer-api";
 
-type TabId = "overview" | "applications" | "payments" | "config" | "corrections" | "audit";
+type TabId =
+  | "create-certificate"
+  | "overview"
+  | "applications"
+  | "payments"
+  | "config"
+  | "corrections"
+  | "audit";
 
 export default function AdminCertificatesPage() {
-  const [tab, setTab] = useState<TabId>("overview");
+  const [tab, setTab] = useState<TabId>("create-certificate");
+  const [prefillOffer, setPrefillOffer] = useState<InternshipOfferRecord | null>(null);
+
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const params = new URLSearchParams(window.location.search);
+    const offerId = params.get("offerId");
+    if (offerId) {
+      internshipOfferApi
+        .listAdminOffers()
+        .then((offers) => {
+          const found = offers.find((o) => o._id === offerId);
+          if (found) {
+            setPrefillOffer(found);
+            setTab("create-certificate");
+          }
+        })
+        .catch(() => {});
+    }
+  }, []);
   const [loading, setLoading] = useState(true);
 
   const [stats, setStats] = useState<any>(null);
@@ -312,9 +343,13 @@ export default function AdminCertificatesPage() {
         </div>
       </div>
 
+      {/* Shareable Direct Portal Links */}
+      <ShareableLinksPanel />
+
       {/* Tabs */}
       <div className="flex flex-wrap gap-2 border-b border-slate-200 dark:border-slate-800 pb-3">
         {[
+          { id: "create-certificate", label: "Create Certificate (Direct)" },
           { id: "overview", label: "Overview & Revenue" },
           { id: "applications", label: `Applications (${applications.length})` },
           { id: "payments", label: `Payments (${payments.length})` },
@@ -342,6 +377,13 @@ export default function AdminCertificatesPage() {
         </div>
       ) : (
         <>
+          {tab === "create-certificate" && (
+            <AdminDirectCertificatePanel
+              prefillOffer={prefillOffer}
+              onClearPrefill={() => setPrefillOffer(null)}
+            />
+          )}
+
           {tab === "overview" && stats && (
             <div className="space-y-6">
               <div className="grid grid-cols-2 md:grid-cols-4 gap-4">

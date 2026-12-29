@@ -17,10 +17,10 @@ import { AnimatedGradientText } from "@/components/ui/animated-gradient-text";
 
 export function HeroLeft() {
   const stats = [
-    { numberTarget: 100, suffix: "%", label: "Zero-Trust Security", icon: Briefcase },
-    { numberTarget: 24, suffix: "/7", label: "System SLA Support", icon: Building2 },
+    { numberTarget: 100, suffix: "%", label: "Role-Based Security", icon: Briefcase },
+    { numberTarget: 24, suffix: "/7", label: "Dedicated Support", icon: Building2 },
     { numberTarget: 100, suffix: "%", label: "Automated Auditing", icon: Globe2 },
-    { numberTarget: 99, suffix: ".9%", label: "Platform Availability", icon: Award },
+    { numberTarget: 100, suffix: "%", label: "Production Focus", icon: Award },
   ];
 
   return (
@@ -102,11 +102,11 @@ export function HeroLeft() {
       >
         <span className="inline-flex items-center gap-1.5">
           <CheckCircle2 className="w-4 h-4 text-blue-600" />
-          SOC2 & ISO Compliant
+          Encrypted &amp; Role-Based Access
         </span>
         <span className="inline-flex items-center gap-1.5">
           <CheckCircle2 className="w-4 h-4 text-blue-600" />
-          99.99% Guaranteed SLA
+          High-Availability Architecture
         </span>
         <span className="inline-flex items-center gap-1.5">
           <CheckCircle2 className="w-4 h-4 text-blue-600" />

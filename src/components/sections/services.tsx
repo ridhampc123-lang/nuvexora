@@ -30,7 +30,7 @@ const servicesData = [
     description: "Custom Large Language Models, Predictive Analytics Engines, RAG Systems, and Neural Networks tailored for enterprise workflows.",
     icon: BrainCircuit,
     badge: "High Demand",
-    features: ["Custom LLM & Agentic AI", "Vector Database & RAG Pipelines", "Computer Vision & Predictive Models", "SOC2 Enterprise Security"],
+    features: ["Custom LLM & Agentic AI", "Vector Database & RAG Pipelines", "Computer Vision & Predictive Models", "Encrypted Data Pipelines"],
     href: "/services/ai-solutions"
   },
   {
@@ -55,7 +55,7 @@ const servicesData = [
     title: "Cloud & DevOps Infrastructure",
     description: "AWS, GCP, and Azure cloud architecture with automated Terraform IaC, Kubernetes clusters, and zero-downtime CI/CD pipelines.",
     icon: Cloud,
-    badge: "99.999% SLA",
+    badge: "Cloud Native",
     features: ["Multi-Region Cloud Infra", "Kubernetes & Docker Containerization", "Automated CI/CD Pipelines", "24/7 Monitoring & Incident Defense"],
     href: "/services/cloud-devops"
   },

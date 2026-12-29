@@ -21,7 +21,7 @@ import {
   Milestone, Building2, Landmark, Clock, CalendarDays, Video, Calendar,
   MessageSquare, LifeBuoy, FileSpreadsheet, CreditCard, ScrollText, PenTool,
   FolderOpen, LineChart, PieChart, LayoutTemplate, PenBox, FolderHeart,
-  Image as ImageIcon, Key, History, Settings, GraduationCap
+  Image as ImageIcon, Key, History, Settings, GraduationCap, Award, FileText
 } from "lucide-react";
 import { ThemeToggle } from "@/components/layout/theme-toggle";
 import { motion, AnimatePresence } from "framer-motion";
@@ -36,6 +36,8 @@ const mobileNavItems = [
   { label: "Recruitment", href: "/admin/careers", icon: UserPlus },
   { label: "Career Assistance", href: "/admin/career-assistance", icon: GraduationCap },
   { label: "Student Portal", href: "/admin/students", icon: GraduationCap },
+  { label: "Offer Letters", href: "/admin/offer-letters", icon: FileText },
+  { label: "Certificates", href: "/admin/certificates", icon: Award },
   { label: "Employees", href: "/admin/employees", icon: Briefcase },
   { label: "Attendance", href: "/admin/attendance", icon: Clock },
   { label: "Meetings", href: "/admin/meetings", icon: Video },

@@ -62,8 +62,8 @@ export const infrastructure = new CloudCluster({
   name: "enterprise-core-v4",
   regions: ["us-east-1", "eu-west-1", "ap-south-1"],
   autoScale: ScalePolicy.PREDICTIVE_AI,
-  compliance: ["SOC2_TYPE_II", "HIPAA", "GDPR"],
-  sla: "99.999%",
+  security: ["TLS_1_3", "RBAC", "AUDIT_LOGS"],
+  monitoring: "24x7_OBSERVABILITY",
 });
 
 await infrastructure.deployLive();`,

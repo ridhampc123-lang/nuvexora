@@ -9,6 +9,7 @@
     "start": "node dist/server.js",
     "lint": "tsc --noEmit",
     "seed": "tsx src/seed/seed.ts",
+    "seed:student-demo": "tsx src/scripts/seed-student-demo.ts",
     "reset:admin": "tsx src/scripts/reset-admin-data.ts",
     "verify:rbac": "tsx src/scripts/verify-rbac-integrity.ts",
     "test:rbac": "tsx src/scripts/test-rbac-security.ts",

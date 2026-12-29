@@ -13,6 +13,11 @@ export interface IStudent extends Document {
   name: string;
   email: string;
   phone?: string;
+  collegeName?: string;
+  semester?: string;
+  fieldOfStudy?: string;
+  mode?: "online" | "offline";
+  timeSlot?: string;
   avatar?: string;
   courseId?: mongoose.Types.ObjectId;
   batchId?: mongoose.Types.ObjectId;
@@ -39,6 +44,11 @@ const StudentSchema = new Schema<IStudent>(
     name: { type: String, required: true, trim: true },
     email: { type: String, required: true, unique: true, lowercase: true, trim: true, index: true },
     phone: { type: String, default: "", trim: true },
+    collegeName: { type: String, default: "", trim: true },
+    semester: { type: String, default: "", trim: true },
+    fieldOfStudy: { type: String, default: "", trim: true },
+    mode: { type: String, enum: ["online", "offline"], default: "online" },
+    timeSlot: { type: String, default: "", trim: true },
     avatar: { type: String, default: "" },
     courseId: { type: Schema.Types.ObjectId, ref: "StudentCourse", index: true },
     batchId: { type: Schema.Types.ObjectId, ref: "StudentBatch", index: true },

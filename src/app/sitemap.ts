@@ -10,7 +10,6 @@ const routes = [
   "/portfolio",
   "/case-studies",
   "/careers",
-  "/career-assistance",
   "/blog",
   "/contact",
   "/book-consultation",

@@ -104,6 +104,8 @@ export const getAdminStudentDashboard = asyncHandler(
       attendanceRecords,
       upcomingMeetings,
       openTickets,
+      feePlans,
+      feePayments,
     ] = await Promise.all([
       Student.countDocuments(studentFilter),
       Student.countDocuments({ ...studentFilter, status: "active" }),
@@ -132,6 +134,12 @@ export const getAdminStudentDashboard = asyncHandler(
         ...taskFilter,
         status: { $in: ["Open", "In Progress", "Waiting for Student"] },
       }),
+      StudentFeePlan.find().select("totalAmountInr paidAmountInr pendingAmountInr").lean(),
+      StudentFeePayment.find()
+        .select("studentName studentCode phaseTitle amountInr status paymentSource createdAt")
+        .sort({ createdAt: -1 })
+        .limit(15)
+        .lean(),
     ]);
 
     const presentOrLate = attendanceRecords.filter(
@@ -141,6 +149,22 @@ export const getAdminStudentDashboard = asyncHandler(
       attendanceRecords.length > 0
         ? Math.round((presentOrLate / attendanceRecords.length) * 100)
         : 0;
+
+    const totalAssignedFeeInr = feePlans.reduce((s, p: any) => s + (p.totalAmountInr || 0), 0);
+    const totalEarningsInr = feePlans.reduce((s, p: any) => s + (p.paidAmountInr || 0), 0);
+    const pendingDuesInr = feePlans.reduce((s, p: any) => s + (p.pendingAmountInr || 0), 0);
+
+    const [successfulPaymentsCount, failedPaymentsCount, pendingPaymentsCount, failedPaymentsAgg] =
+      await Promise.all([
+        StudentFeePayment.countDocuments({ status: "captured" }),
+        StudentFeePayment.countDocuments({ status: "failed" }),
+        StudentFeePayment.countDocuments({ status: { $in: ["created", "pending", "authorized"] } }),
+        StudentFeePayment.aggregate([
+          { $match: { status: "failed" } },
+          { $group: { _id: null, total: { $sum: "$amountInr" } } },
+        ]),
+      ]);
+    const failedPaymentsInr = failedPaymentsAgg?.[0]?.total || 0;
 
     return res.status(200).json(
       new ApiResponse(
@@ -158,6 +182,14 @@ export const getAdminStudentDashboard = asyncHandler(
           averageAttendance,
           upcomingMeetings,
           openTickets,
+          totalAssignedFeeInr,
+          totalEarningsInr,
+          pendingDuesInr,
+          successfulPaymentsCount,
+          failedPaymentsCount,
+          failedPaymentsInr,
+          pendingPaymentsCount,
+          recentFeePayments: feePayments,
         },
         "Student dashboard metrics retrieved"
       )
@@ -315,6 +347,13 @@ async function provisionStudentAccount(params: {
     name: params.name.trim(),
     email: cleanEmail,
     phone: params.phone || "",
+    collegeName: (params as any).collegeName || "",
+    semester: (params as any).semester || "",
+    fieldOfStudy: (params as any).fieldOfStudy || "",
+    mode: (params as any).mode === "offline" ? "offline" : "online",
+    timeSlot: (params as any).timeSlot || "",
+    skills: Array.isArray((params as any).skills) ? (params as any).skills : [],
+    bio: (params as any).bio || "",
     courseId: params.courseId || undefined,
     batchId: params.batchId || undefined,
     mentorId: params.mentorId || undefined,
