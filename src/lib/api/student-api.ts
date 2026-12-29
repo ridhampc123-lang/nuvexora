@@ -83,6 +83,21 @@ export const studentApi = {
 
   // Certificates
   getCertificates: async () => (await apiClient.get("/student/certificates")).data.data,
+
+  // Fees & Payments (Phase-based Razorpay Checkout)
+  getFees: async () => (await apiClient.get("/student/fees")).data.data,
+  createFeeOrder: async (phaseId: string) =>
+    (await apiClient.post("/student/fees/create-order", { phaseId })).data.data,
+  verifyFeePayment: async (payload: {
+    razorpayOrderId: string;
+    razorpayPaymentId: string;
+    razorpaySignature: string;
+  }) => (await apiClient.post("/student/fees/verify-payment", payload)).data.data,
+  recordFeePaymentFailure: async (payload: {
+    razorpayOrderId: string;
+    reason?: string;
+    status: "failed" | "cancelled";
+  }) => (await apiClient.post("/student/fees/payment-failed", payload)).data,
 };
 
 export const studentAdminApi = {
@@ -169,4 +184,41 @@ export const studentAdminApi = {
   getSettings: async () => (await apiClient.get("/admin/students/settings")).data.data,
   updateSettings: async (payload: any) => (await apiClient.put("/admin/students/settings", payload)).data.data,
   getAuditLogs: async () => (await apiClient.get("/admin/students/audit-logs")).data.data,
+
+  // Student Fee Management & Audit Logs (Admin)
+  listFeePayments: async (prefix = "/admin/students") =>
+    (await apiClient.get(`${prefix}/fee-payments`)).data.data,
+  reconcileFeePayment: async (paymentId: string, prefix = "/admin/students") =>
+    (await apiClient.post(`${prefix}/fee-payments/${paymentId}/reconcile`)).data,
+  getStudentFees: async (id: string, prefix = "/admin/students") =>
+    (await apiClient.get(`${prefix}/${id}/fees`)).data.data,
+  updateStudentFees: async (
+    id: string,
+    payload: {
+      phases: Array<{
+        _id?: string;
+        title: string;
+        description?: string;
+        amountInr: number;
+        dueDate?: string | null;
+        status?: "pending" | "waived";
+      }>;
+      notes?: string;
+      reason?: string;
+    },
+    prefix = "/admin/students"
+  ) => (await apiClient.put(`${prefix}/${id}/fees`, payload)).data.data,
+  recordManualFeePayment: async (
+    id: string,
+    payload: {
+      phaseId: string;
+      amountInr: number;
+      method: string;
+      referenceNumber?: string;
+      notes?: string;
+    },
+    prefix = "/admin/students"
+  ) => (await apiClient.post(`${prefix}/${id}/fees/manual-payment`, payload)).data.data,
+  getStudentFeeAuditLogs: async (id: string, prefix = "/admin/students") =>
+    (await apiClient.get(`${prefix}/${id}/fees/audit-logs`)).data.data,
 };

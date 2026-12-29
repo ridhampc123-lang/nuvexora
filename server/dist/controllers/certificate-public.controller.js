@@ -238,7 +238,7 @@ exports.submitCertificateApplication = (0, async_handler_js_1.asyncHandler)(asyn
             ipAddress: req.ip || "127.0.0.1",
             applicantIdentity: `${data.email} | ${data.mobile}`,
         },
-        eligibilityVerified: !category.requiresEligibilityVerification,
+        eligibilityVerified: true,
         status: "submitted",
         paymentStatus: "unpaid",
     });
@@ -469,23 +469,24 @@ exports.verifyCertificatePayment = (0, async_handler_js_1.asyncHandler)(async (r
         userAgent: req.headers["user-agent"] || "Unknown",
     });
     notifyAdmins("Certificate Payment Received", `${application.fullName} paid ₹${Math.round(paymentRecord.amountPaise / 100)} (${application.applicationReference}).`, "/admin/certificates", "success").catch(() => { });
-    // Instant Certificate Generation check
-    const service = await certificate_service_model_js_1.CertificateService.findById(application.serviceId);
-    const category = await certificate_category_model_js_1.CertificateCategory.findById(application.categoryId);
+    // Automatic certificate generation once payment is verified & captured
     let certificate = null;
-    if (service?.instantIssuance && category?.allowsInstantIssuance && application.eligibilityVerified) {
-        try {
-            certificate = await certificate_issuance_service_js_1.CertificateIssuanceService.issueForApplication({
-                applicationId: application._id.toString(),
-                actorRole: "SYSTEM",
-                actorEmail: application.email,
-                ipAddress: req.ip || "127.0.0.1",
-                userAgent: req.headers["user-agent"] || "Unknown",
-            });
-        }
-        catch {
-            // Payment stays captured; status is marked generation_failed for safe retry
-        }
+    if (!application.eligibilityVerified) {
+        application.eligibilityVerified = true;
+        await application.save();
+    }
+    try {
+        certificate = await certificate_issuance_service_js_1.CertificateIssuanceService.issueForApplication({
+            applicationId: application._id.toString(),
+            actorRole: "SYSTEM",
+            actorEmail: application.email,
+            ipAddress: req.ip || "127.0.0.1",
+            userAgent: req.headers["user-agent"] || "Unknown",
+        });
+    }
+    catch (genErr) {
+        // Payment stays captured; status is marked generation_failed for safe retry
+        console.error("Automatic certificate generation failed:", genErr);
     }
     const refreshedApp = await certificate_application_model_js_1.CertificateApplication.findById(application._id).lean();
     res.status(200).json(new api_response_js_1.ApiResponse(200, {
@@ -580,18 +581,15 @@ exports.handleCertificateRazorpayWebhook = (0, async_handler_js_1.asyncHandler)(
                         !["captured", "refunded", "partially_refunded"].includes(application.paymentStatus)) {
                         application.paymentStatus = "captured";
                         application.status = "paid";
+                        application.eligibilityVerified = true;
                         await application.save();
-                        const service = await certificate_service_model_js_1.CertificateService.findById(application.serviceId);
-                        const category = await certificate_category_model_js_1.CertificateCategory.findById(application.categoryId);
-                        if (service?.instantIssuance &&
-                            category?.allowsInstantIssuance &&
-                            application.eligibilityVerified) {
-                            await certificate_issuance_service_js_1.CertificateIssuanceService.issueForApplication({
-                                applicationId: application._id.toString(),
-                                actorRole: "WEBHOOK",
-                                actorEmail: application.email,
-                            }).catch(() => { });
-                        }
+                        await certificate_issuance_service_js_1.CertificateIssuanceService.issueForApplication({
+                            applicationId: application._id.toString(),
+                            actorRole: "WEBHOOK",
+                            actorEmail: application.email,
+                        }).catch((genErr) => {
+                            console.error("Webhook automatic certificate generation failed:", genErr);
+                        });
                     }
                 }
             }

@@ -7,6 +7,8 @@ export interface CertificateRenderInput {
   courseName: string;
   categoryName: string;
   durationLabel: string;
+  relevantStartDate?: Date | null;
+  relevantEndDate?: Date | null;
   achievementDetails?: string;
   issueDate: Date;
   expiryDate?: Date | null;
@@ -29,7 +31,7 @@ export class CertificatePdfService {
     return QRCode.toDataURL(verificationUrl, {
       errorCorrectionLevel: "M",
       margin: 1,
-      width: 220,
+      width: 240,
       color: {
         dark: "#0F172A",
         light: "#FFFFFF",
@@ -41,7 +43,7 @@ export class CertificatePdfService {
     return QRCode.toBuffer(verificationUrl, {
       errorCorrectionLevel: "M",
       margin: 1,
-      width: 220,
+      width: 240,
       color: {
         dark: "#0F172A",
         light: "#FFFFFF",
@@ -49,8 +51,67 @@ export class CertificatePdfService {
     });
   }
 
+  private static formatDate(d: Date): string {
+    return new Date(d).toLocaleDateString("en-US", {
+      year: "numeric",
+      month: "long",
+      day: "numeric",
+    });
+  }
+
+  private static formatShortDate(d: Date): string {
+    return new Date(d).toLocaleDateString("en-US", {
+      year: "numeric",
+      month: "short",
+      day: "numeric",
+    });
+  }
+
   /**
-   * Generates a print-ready A4 Landscape corporate certificate PDF buffer.
+   * Draws truly centered text in PDFKit even when characterSpacing > 0
+   * (PDFKit's built-in align:"center" leaves trailing spacing on the right).
+   */
+  private static drawCenteredText(
+    doc: PDFKit.PDFDocument,
+    text: string,
+    centerX: number,
+    y: number,
+    options: {
+      font: string;
+      fontSize: number;
+      color: string;
+      characterSpacing?: number;
+      maxWidth?: number;
+    }
+  ) {
+    doc.font(options.font).fontSize(options.fontSize).fillColor(options.color);
+    const cs = options.characterSpacing || 0;
+    const rawW = doc.widthOfString(text, { characterSpacing: cs });
+    const visualW = Math.max(0, rawW - cs);
+
+    if (options.maxWidth && visualW > options.maxWidth) {
+      doc.text(text, centerX - options.maxWidth / 2, y, {
+        width: options.maxWidth,
+        align: "center",
+        characterSpacing: 0,
+        lineGap: 2,
+      });
+      return doc.heightOfString(text, {
+        width: options.maxWidth,
+        align: "center",
+        lineGap: 2,
+      });
+    }
+
+    doc.text(text, centerX - visualW / 2, y, {
+      characterSpacing: cs,
+      lineBreak: false,
+    });
+    return doc.currentLineHeight();
+  }
+
+  /**
+   * Generates a print-ready, perfectly aligned A4 Landscape corporate certificate PDF buffer.
    */
   static async renderCertificatePdf(input: CertificateRenderInput): Promise<{
     pdfBuffer: Buffer;
@@ -64,6 +125,7 @@ export class CertificatePdfService {
         size: "A4",
         layout: "landscape",
         margin: 0,
+        autoFirstPage: true,
         info: {
           Title: `${input.certificateNumber} - ${input.recipientName}`,
           Author: input.organizationName,
@@ -79,245 +141,432 @@ export class CertificatePdfService {
 
       const pageW = doc.page.width; // 841.89
       const pageH = doc.page.height; // 595.28
+      const centerX = pageW / 2;
       const primary = input.primaryColor || "#0F172A";
       const accent = input.accentColor || "#1D4ED8";
+      const orgName = (input.organizationName || "Nuvexora Technologies").trim();
+      const displayCourseName =
+        input.courseName && input.courseName.trim().length > 0
+          ? input.courseName.trim()
+          : input.categoryName;
 
-      // Clean light paper background
+      // 1. Clean white canvas
       doc.rect(0, 0, pageW, pageH).fill("#FFFFFF");
 
-      // Subtle corner geometric accents
-      doc.save();
+      // Subtle inner ivory tint for corporate premium feel
+      doc.rect(36, 36, pageW - 72, pageH - 72).fill("#FCFDFF");
+
+      // 2. Outer Frame Accent Bars
       doc.rect(0, 0, pageW, 12).fill(primary);
       doc.rect(0, pageH - 12, pageW, 12).fill(primary);
       doc.rect(0, 12, 10, pageH - 24).fill(accent);
       doc.rect(pageW - 10, 12, 10, pageH - 24).fill(accent);
+
+      // 3. Double Corporate Borders
+      doc.lineWidth(1.5).strokeColor("#CBD5E1").rect(26, 26, pageW - 52, pageH - 52).stroke();
+      doc.lineWidth(0.9).strokeColor(accent).rect(34, 34, pageW - 68, pageH - 68).stroke();
+
+      // Decorative corner brackets inside the border
+      const cLen = 18;
+      const cPad = 42;
+      doc.save().lineWidth(2).strokeColor(primary);
+      // Top-left
+      doc.moveTo(cPad, cPad + cLen).lineTo(cPad, cPad).lineTo(cPad + cLen, cPad).stroke();
+      // Top-right
+      doc.moveTo(pageW - cPad - cLen, cPad).lineTo(pageW - cPad, cPad).lineTo(pageW - cPad, cPad + cLen).stroke();
+      // Bottom-left
+      doc.moveTo(cPad, pageH - cPad - cLen).lineTo(cPad, pageH - cPad).lineTo(cPad + cLen, pageH - cPad).stroke();
+      // Bottom-right
+      doc
+        .moveTo(pageW - cPad - cLen, pageH - cPad)
+        .lineTo(pageW - cPad, pageH - cPad)
+        .lineTo(pageW - cPad, pageH - cPad - cLen)
+        .stroke();
       doc.restore();
 
-      // Outer & inner corporate borders
-      doc.lineWidth(1.5).strokeColor("#CBD5E1").rect(28, 28, pageW - 56, pageH - 56).stroke();
-      doc.lineWidth(0.75).strokeColor(accent).rect(36, 36, pageW - 72, pageH - 72).stroke();
-
-      // Brand header: Vector Nuvexora Emblem + Wordmark
-      const emblemX = 64;
-      const emblemY = 58;
+      // Subtle background watermark crest (very light)
       doc.save();
-      doc.roundedRect(emblemX, emblemY, 36, 36, 8).fill(primary);
+      doc.circle(centerX, 290, 120).fillOpacity(0.025).fill(accent);
+      doc
+        .fillOpacity(0.03)
+        .fillColor(primary)
+        .font("Helvetica-Bold")
+        .fontSize(120)
+        .text("N", centerX - 60, 232, { width: 120, align: "center", lineBreak: false });
+      doc.restore();
+
+      // 4. Top Header Row (Brand Left | Certificate ID Pill Right)
+      const headerY = 58;
+      const leftX = 62;
+
+      // Brand Emblem
+      doc.roundedRect(leftX, headerY, 38, 38, 8).fill(primary);
       doc
         .fillColor("#FFFFFF")
         .font("Helvetica-Bold")
-        .fontSize(20)
-        .text("N", emblemX, emblemY + 8, { width: 36, align: "center" });
-      doc.restore();
+        .fontSize(21)
+        .text("N", leftX, headerY + 9, { width: 38, align: "center", lineBreak: false });
 
       doc
         .fillColor(primary)
         .font("Helvetica-Bold")
-        .fontSize(15)
-        .text(input.organizationName.toUpperCase(), emblemX + 46, emblemY + 4, {
-          characterSpacing: 1.5,
+        .fontSize(14.5)
+        .text(orgName.toUpperCase(), leftX + 48, headerY + 5, {
+          characterSpacing: 1.2,
+          lineBreak: false,
         });
       doc
         .fillColor("#64748B")
-        .font("Helvetica")
-        .fontSize(9)
-        .text("ENTERPRISE TECHNOLOGY & TRAINING DIVISION", emblemX + 46, emblemY + 23, {
-          characterSpacing: 0.8,
-        });
-
-      // Top-right Certificate ID pill
-      doc
-        .roundedRect(pageW - 260, emblemY + 2, 196, 28, 6)
-        .fill("#F1F5F9")
-        .strokeColor("#CBD5E1");
-      doc
-        .fillColor("#334155")
         .font("Helvetica-Bold")
-        .fontSize(9)
-        .text(`ID: ${input.certificateNumber}`, pageW - 255, emblemY + 11, {
-          width: 186,
-          align: "center",
+        .fontSize(7.5)
+        .text("ENTERPRISE TECHNOLOGY & TRAINING DIVISION", leftX + 48, headerY + 24, {
+          characterSpacing: 0.7,
+          lineBreak: false,
         });
 
-      // Main Title
+      // Top-Right Certificate ID Badge (properly filled AND stroked)
+      const pillW = 216;
+      const pillH = 34;
+      const pillX = pageW - 62 - pillW;
+      const pillY = headerY + 2;
+      doc
+        .roundedRect(pillX, pillY, pillW, pillH, 6)
+        .lineWidth(0.9)
+        .fillAndStroke("#F1F5F9", "#CBD5E1");
+      doc
+        .fillColor("#64748B")
+        .font("Helvetica-Bold")
+        .fontSize(6.5)
+        .text("VERIFIED CERTIFICATE ID", pillX + 8, pillY + 6, {
+          width: pillW - 16,
+          align: "center",
+          lineBreak: false,
+        });
       doc
         .fillColor(primary)
         .font("Helvetica-Bold")
-        .fontSize(34)
-        .text(input.headerTitle.toUpperCase(), 60, 128, {
-          width: pageW - 120,
+        .fontSize(9.5)
+        .text(input.certificateNumber, pillX + 8, pillY + 17, {
+          width: pillW - 16,
           align: "center",
-          characterSpacing: 4,
+          lineBreak: false,
         });
 
+      // Subtle header separator
       doc
-        .fillColor(accent)
-        .font("Helvetica-Bold")
-        .fontSize(12)
-        .text(input.subtitle.toUpperCase(), 60, 170, {
-          width: pageW - 120,
-          align: "center",
-          characterSpacing: 2,
-        });
-
-      // Divider line
-      doc
-        .moveTo(pageW / 2 - 90, 194)
-        .lineTo(pageW / 2 + 90, 194)
-        .lineWidth(2)
-        .strokeColor(accent)
+        .moveTo(62, 110)
+        .lineTo(pageW - 62, 110)
+        .lineWidth(0.6)
+        .strokeColor("#E2E8F0")
         .stroke();
 
-      // Presentation line
-      doc
-        .fillColor("#475569")
-        .font("Helvetica")
-        .fontSize(12)
-        .text("THIS CERTIFICATE IS PROUDLY PRESENTED TO", 60, 212, {
-          width: pageW - 120,
-          align: "center",
-          characterSpacing: 1.2,
-        });
+      // 5. Title & Subtitle (truly centered)
+      const titleText = (input.headerTitle || "CERTIFICATE").toUpperCase();
+      this.drawCenteredText(doc, titleText, centerX, 128, {
+        font: "Helvetica-Bold",
+        fontSize: 33,
+        color: primary,
+        characterSpacing: 4.5,
+        maxWidth: pageW - 140,
+      });
 
-      // Recipient Name
-      doc
-        .fillColor(primary)
-        .font("Helvetica-Bold")
-        .fontSize(32)
-        .text(input.recipientName, 60, 238, {
-          width: pageW - 120,
-          align: "center",
-        });
+      const subtitleText = (input.subtitle || "OF COMPLETION & ACHIEVEMENT").toUpperCase();
+      this.drawCenteredText(doc, subtitleText, centerX, 169, {
+        font: "Helvetica-Bold",
+        fontSize: 11,
+        color: accent,
+        characterSpacing: 2.2,
+        maxWidth: pageW - 140,
+      });
+
+      // Accent divider with diamond dot
+      doc.moveTo(centerX - 110, 192).lineTo(centerX - 12, 192).lineWidth(1.2).strokeColor(accent).stroke();
+      doc.moveTo(centerX + 12, 192).lineTo(centerX + 110, 192).lineWidth(1.2).strokeColor(accent).stroke();
+      doc.save();
+      doc.translate(centerX, 192).rotate(45).rect(-3.5, -3.5, 7, 7).fill(accent);
+      doc.restore();
+
+      // 6. Recipient Presentation Block
+      this.drawCenteredText(doc, "THIS CERTIFICATE IS PROUDLY PRESENTED TO", centerX, 206, {
+        font: "Helvetica-Bold",
+        fontSize: 9,
+        color: "#64748B",
+        characterSpacing: 1.5,
+      });
+
+      const recipientName = (input.recipientName || "").trim();
+      const recipientFontSize =
+        recipientName.length > 34 ? 22 : recipientName.length > 26 ? 26 : 31;
+      this.drawCenteredText(doc, recipientName, centerX, 224, {
+        font: "Helvetica-Bold",
+        fontSize: recipientFontSize,
+        color: primary,
+        maxWidth: pageW - 160,
+      });
 
       // Underline beneath recipient name
       doc
-        .moveTo(pageW / 2 - 170, 280)
-        .lineTo(pageW / 2 + 170, 280)
-        .lineWidth(0.75)
+        .moveTo(centerX - 190, 266)
+        .lineTo(centerX + 190, 266)
+        .lineWidth(0.9)
         .strokeColor("#CBD5E1")
         .stroke();
 
-      // Course & Category description
-      const durationSegment =
-        input.showDuration && input.durationLabel ? ` (${input.durationLabel})` : "";
-      const primaryDesc = `for successfully fulfilling the requirements of ${input.courseName}${durationSegment} under the ${input.categoryName} program at ${input.organizationName}.`;
+      // 7. Course & Program Completion Details Block
+      this.drawCenteredText(doc, "for successfully completing the program", centerX, 276, {
+        font: "Helvetica",
+        fontSize: 10.5,
+        color: "#475569",
+      });
 
-      doc
-        .fillColor("#334155")
-        .font("Helvetica")
-        .fontSize(12.5)
-        .text(primaryDesc, 95, 296, {
-          width: pageW - 190,
-          align: "center",
-          lineGap: 4,
+      const courseFontSize =
+        displayCourseName.length > 60 ? 13.5 : displayCourseName.length > 42 ? 15.5 : 17.5;
+      const courseHeight = this.drawCenteredText(doc, displayCourseName, centerX, 294, {
+        font: "Helvetica-Bold",
+        fontSize: courseFontSize,
+        color: accent,
+        maxWidth: pageW - 160,
+      });
+
+      // Structured Details Strip (Category | Duration | Period)
+      const detailItems: Array<{ label: string; value: string }> = [];
+      if (input.categoryName) {
+        detailItems.push({ label: "CATEGORY", value: input.categoryName });
+      }
+      if (input.showDuration && input.durationLabel) {
+        detailItems.push({ label: "DURATION", value: input.durationLabel });
+      }
+      if (input.relevantStartDate && input.relevantEndDate) {
+        detailItems.push({
+          label: "PROGRAM PERIOD",
+          value: `${this.formatShortDate(input.relevantStartDate)} to ${this.formatShortDate(
+            input.relevantEndDate
+          )}`,
         });
-
-      if (input.achievementDetails && input.achievementDetails.trim().length > 0) {
-        const trimmedDetails =
-          input.achievementDetails.trim().length > 220
-            ? `${input.achievementDetails.trim().slice(0, 217)}...`
-            : input.achievementDetails.trim();
-        doc
-          .fillColor("#64748B")
-          .font("Helvetica-Oblique")
-          .fontSize(10.5)
-          .text(trimmedDetails, 110, 342, {
-            width: pageW - 220,
-            align: "center",
-            lineGap: 3,
-          });
       }
 
-      // Bottom Signature, Seal, Date, and QR Block
-      const footerY = 415;
+      const detailsBoxY = Math.min(340, 300 + courseHeight);
+      const detailsBoxW = Math.min(680, pageW - 160);
+      const detailsBoxH = 40;
+      const detailsBoxX = centerX - detailsBoxW / 2;
 
-      // Left: Issue Date & Validity
-      const formattedIssueDate = input.issueDate.toLocaleDateString("en-US", {
-        year: "numeric",
-        month: "long",
-        day: "numeric",
-      });
+      if (detailItems.length > 0) {
+        doc
+          .roundedRect(detailsBoxX, detailsBoxY, detailsBoxW, detailsBoxH, 6)
+          .lineWidth(0.75)
+          .fillAndStroke("#F8FAFC", "#E2E8F0");
+
+        const colW = detailsBoxW / detailItems.length;
+        detailItems.forEach((item, idx) => {
+          const colX = detailsBoxX + idx * colW;
+          if (idx > 0) {
+            doc
+              .moveTo(colX, detailsBoxY + 8)
+              .lineTo(colX, detailsBoxY + detailsBoxH - 8)
+              .lineWidth(0.6)
+              .strokeColor("#CBD5E1")
+              .stroke();
+          }
+          doc
+            .fillColor("#64748B")
+            .font("Helvetica-Bold")
+            .fontSize(6.5)
+            .text(item.label, colX + 6, detailsBoxY + 8, {
+              width: colW - 12,
+              align: "center",
+              lineBreak: false,
+            });
+          doc
+            .fillColor(primary)
+            .font("Helvetica-Bold")
+            .fontSize(9.5)
+            .text(item.value, colX + 6, detailsBoxY + 20, {
+              width: colW - 12,
+              align: "center",
+              ellipsis: true,
+              lineBreak: false,
+            });
+        });
+      }
+
+      // Achievement / Distinction details (clamped cleanly above footer)
+      if (input.achievementDetails && input.achievementDetails.trim().length > 0) {
+        const cleanDetails = input.achievementDetails.trim().replace(/\s+/g, " ");
+        const maxLen = 190;
+        const trimmedDetails =
+          cleanDetails.length > maxLen ? `${cleanDetails.slice(0, maxLen - 3)}...` : cleanDetails;
+        const achY = detailsBoxY + detailsBoxH + 10;
+        if (achY < 408) {
+          doc
+            .fillColor("#64748B")
+            .font("Helvetica-Oblique")
+            .fontSize(9)
+            .text(trimmedDetails, 110, achY, {
+              width: pageW - 220,
+              align: "center",
+              lineGap: 1.5,
+            });
+        }
+      }
+
+      // 8. Strictly Aligned 3-Column Footer Block
+      const footerTopY = 432;
+      const sigLineY = footerTopY + 46;
+
+      // Subtle divider above footer? No, keep whitespace clean!
+      // LEFT COLUMN: Issue Date & Validity
+      const leftColX = 66;
+      const leftColW = 200;
+      const formattedIssueDate = this.formatDate(input.issueDate);
       doc
         .fillColor(primary)
         .font("Helvetica-Bold")
         .fontSize(11)
-        .text(formattedIssueDate, 64, footerY + 26, { width: 190, align: "center" });
+        .text(formattedIssueDate, leftColX, sigLineY - 20, {
+          width: leftColW,
+          align: "center",
+          lineBreak: false,
+        });
       doc
-        .moveTo(74, footerY + 44)
-        .lineTo(244, footerY + 44)
-        .lineWidth(0.75)
+        .moveTo(leftColX + 12, sigLineY)
+        .lineTo(leftColX + leftColW - 12, sigLineY)
+        .lineWidth(0.9)
         .strokeColor("#94A3B8")
         .stroke();
       doc
-        .fillColor("#64748B")
+        .fillColor("#475569")
         .font("Helvetica-Bold")
-        .fontSize(8.5)
-        .text("DATE OF ISSUE", 64, footerY + 50, { width: 190, align: "center" });
-
-      if (input.expiryDate) {
-        const formattedExpiry = input.expiryDate.toLocaleDateString("en-US", {
-          year: "numeric",
-          month: "short",
-          day: "numeric",
+        .fontSize(8)
+        .text("DATE OF ISSUE", leftColX, sigLineY + 7, {
+          width: leftColW,
+          align: "center",
+          lineBreak: false,
         });
-        doc
-          .fillColor("#64748B")
-          .font("Helvetica")
-          .fontSize(8)
-          .text(`Valid Until: ${formattedExpiry}`, 64, footerY + 64, {
-            width: 190,
+      doc
+        .fillColor("#64748B")
+        .font("Helvetica")
+        .fontSize(7.5)
+        .text(
+          input.expiryDate
+            ? `Valid Until: ${this.formatShortDate(input.expiryDate)}`
+            : "Validity: Lifetime",
+          leftColX,
+          sigLineY + 20,
+          {
+            width: leftColW,
             align: "center",
-          });
-      }
+            lineBreak: false,
+          }
+        );
 
-      // Center: Authorized Signatory
-      const sigX = pageW / 2 - 110;
+      // CENTER COLUMN: Authorized Signatory + Verified Seal
+      const midColW = 240;
+      const midColX = centerX - midColW / 2;
+
+      // Official mini seal badge above signatory
+      const sealY = footerTopY - 2;
+      doc.save();
+      doc.circle(centerX, sealY, 16).lineWidth(1.2).fillAndStroke("#EFF6FF", accent);
+      doc.circle(centerX, sealY, 12.5).lineWidth(0.6).strokeColor(accent).stroke();
+      doc
+        .fillColor(accent)
+        .font("Helvetica-Bold")
+        .fontSize(5.5)
+        .text("VERIFIED", centerX - 15, sealY - 2.5, {
+          width: 30,
+          align: "center",
+          lineBreak: false,
+        });
+      doc.restore();
+
       doc
         .fillColor(primary)
         .font("Helvetica-BoldOblique")
-        .fontSize(15)
-        .text(input.signatoryName, sigX, footerY + 20, { width: 220, align: "center" });
+        .fontSize(14.5)
+        .text(input.signatoryName, midColX, sigLineY - 22, {
+          width: midColW,
+          align: "center",
+          lineBreak: false,
+        });
       doc
-        .moveTo(sigX + 10, footerY + 44)
-        .lineTo(sigX + 210, footerY + 44)
-        .lineWidth(0.75)
+        .moveTo(midColX + 12, sigLineY)
+        .lineTo(midColX + midColW - 12, sigLineY)
+        .lineWidth(0.9)
         .strokeColor("#94A3B8")
         .stroke();
       doc
-        .fillColor("#0F172A")
+        .fillColor(primary)
         .font("Helvetica-Bold")
-        .fontSize(9)
-        .text(input.signatoryName, sigX, footerY + 50, { width: 220, align: "center" });
+        .fontSize(8.5)
+        .text(input.signatoryName, midColX, sigLineY + 7, {
+          width: midColW,
+          align: "center",
+          lineBreak: false,
+        });
       doc
         .fillColor("#64748B")
         .font("Helvetica")
-        .fontSize(8)
-        .text(input.signatoryTitle, sigX, footerY + 62, { width: 220, align: "center" });
+        .fontSize(7.5)
+        .text(input.signatoryTitle, midColX, sigLineY + 19, {
+          width: midColW,
+          align: "center",
+          lineBreak: false,
+        });
+      doc
+        .fillColor("#94A3B8")
+        .font("Helvetica-Bold")
+        .fontSize(6.5)
+        .text(orgName.toUpperCase(), midColX, sigLineY + 30, {
+          width: midColW,
+          align: "center",
+          lineBreak: false,
+        });
 
-      // Right: QR Code + Verification URL
+      // RIGHT COLUMN: QR Code Verification Box
       if (qrBuffer) {
-        const qrSize = 78;
-        const qrX = pageW - 148;
-        const qrY = footerY - 2;
-        doc.rect(qrX - 4, qrY - 4, qrSize + 8, qrSize + 8).fill("#FFFFFF").strokeColor("#CBD5E1").stroke();
-        doc.image(qrBuffer, qrX, qrY, { width: qrSize, height: qrSize });
+        const qrSize = 72;
+        const qrBoxPad = 5;
+        const qrBoxSize = qrSize + qrBoxPad * 2;
+        const qrBoxX = pageW - 66 - qrBoxSize - 24;
+        const qrBoxY = footerTopY - 8;
+
         doc
-          .fillColor("#64748B")
+          .roundedRect(qrBoxX, qrBoxY, qrBoxSize, qrBoxSize, 5)
+          .lineWidth(0.9)
+          .fillAndStroke("#FFFFFF", "#CBD5E1");
+        doc.image(qrBuffer, qrBoxX + qrBoxPad, qrBoxY + qrBoxPad, {
+          width: qrSize,
+          height: qrSize,
+        });
+        doc
+          .fillColor(primary)
           .font("Helvetica-Bold")
-          .fontSize(7.5)
-          .text("SCAN TO VERIFY", qrX - 12, qrY + qrSize + 8, {
-            width: qrSize + 24,
+          .fontSize(7)
+          .text("SCAN TO VERIFY", qrBoxX - 10, qrBoxY + qrBoxSize + 6, {
+            width: qrBoxSize + 20,
             align: "center",
+            lineBreak: false,
           });
       }
 
-      // Bottom verification footer text
+      // 9. Bottom Verification Bar (strictly inside inner border, single line, no page spill)
+      doc
+        .moveTo(62, pageH - 60)
+        .lineTo(pageW - 62, pageH - 60)
+        .lineWidth(0.5)
+        .strokeColor("#E2E8F0")
+        .stroke();
+
+      const footerLine = `${input.footerText || "Verify authenticity using the certificate ID or QR code."}  |  Verify at: ${input.verificationUrl}`;
       doc
         .fillColor("#64748B")
         .font("Helvetica")
-        .fontSize(8)
-        .text(`${input.footerText}  |  Verification URL: ${input.verificationUrl}`, 50, pageH - 42, {
-          width: pageW - 100,
+        .fontSize(7.5)
+        .text(footerLine, 54, pageH - 52, {
+          width: pageW - 108,
           align: "center",
+          ellipsis: true,
+          lineBreak: false,
         });
 
       doc.end();

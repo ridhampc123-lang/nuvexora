@@ -26,6 +26,10 @@ import { StudentSupportTicket } from "../models/student-support-ticket.model.js"
 import { StudentTicketMessage } from "../models/student-ticket-message.model.js";
 import { StudentProgress } from "../models/student-progress.model.js";
 import { StudentAuditLog } from "../models/student-audit-log.model.js";
+import { StudentFeePlan } from "../models/student-fee-plan.model.js";
+import { StudentFeePayment } from "../models/student-fee-payment.model.js";
+import { StudentFeeAuditLog } from "../models/student-fee-audit-log.model.js";
+import { StudentFeeService, type FeePhaseInput } from "../services/student-fee.service.js";
 import { StudentPortalService } from "../services/student-portal.service.js";
 import { sendStudentInvitationEmail } from "../services/student-email.service.js";
 import {
@@ -270,6 +274,8 @@ async function provisionStudentAccount(params: {
   joiningDate?: string;
   completionDate?: string;
   timezone?: string;
+  feePhases?: FeePhaseInput[];
+  feeNotes?: string;
   actorUserId: string;
   actorName: string;
   actorRole: string;
@@ -367,6 +373,20 @@ async function provisionStudentAccount(params: {
     ipAddress: params.ipAddress,
   });
 
+  if (Array.isArray(params.feePhases) && params.feePhases.length > 0) {
+    await StudentFeeService.createInitialFeePlan({
+      studentId: student._id,
+      phases: params.feePhases,
+      notes: params.feeNotes,
+      actor: {
+        userId: params.actorUserId,
+        name: params.actorName,
+        role: params.actorRole,
+        ipAddress: params.ipAddress,
+      },
+    });
+  }
+
   return student;
 }
 
@@ -406,10 +426,23 @@ export const listStudents = asyncHandler(async (req: AuthenticatedRequest, res: 
     Student.countDocuments(filter),
   ]);
 
+  const studentIds = students.map((s: any) => s._id);
+  const feePlans = studentIds.length
+    ? await StudentFeePlan.find({ studentId: { $in: studentIds } })
+        .select("studentId totalAmountInr paidAmountInr pendingAmountInr status phases")
+        .lean()
+    : [];
+  const feeMap = new Map(feePlans.map((fp: any) => [String(fp.studentId), fp]));
+
+  const enrichedStudents = students.map((s: any) => ({
+    ...s,
+    feePlan: feeMap.get(String(s._id)) || null,
+  }));
+
   return res.status(200).json(
     new ApiResponse(
       200,
-      { students, pagination: { total, page: pageNum, limit: limitNum } },
+      { students: enrichedStudents, pagination: { total, page: pageNum, limit: limitNum } },
       "Students retrieved"
     )
   );
@@ -493,6 +526,9 @@ export const getStudentDetailById = asyncHandler(
       tickets,
       auditLogs,
       invitations,
+      feePlan,
+      feePayments,
+      feeAuditLogs,
     ] = await Promise.all([
       Student.findById(student._id)
         .populate("courseId", "code title durationWeeks milestones")
@@ -512,6 +548,9 @@ export const getStudentDetailById = asyncHandler(
       StudentSupportTicket.find({ studentId: student._id }).sort({ createdAt: -1 }).lean(),
       StudentAuditLog.find({ studentId: student._id }).sort({ createdAt: -1 }).limit(30).lean(),
       StudentInvitation.find({ studentId: student._id }).sort({ createdAt: -1 }).limit(5).lean(),
+      StudentFeePlan.findOne({ studentId: student._id }).lean(),
+      StudentFeePayment.find({ studentId: student._id }).sort({ createdAt: -1 }).limit(50).lean(),
+      StudentFeeAuditLog.find({ studentId: student._id }).sort({ createdAt: -1 }).limit(100).lean(),
     ]);
 
     return res.status(200).json(
@@ -525,6 +564,9 @@ export const getStudentDetailById = asyncHandler(
           tickets,
           auditLogs,
           invitations,
+          feePlan: feePlan || null,
+          feePayments,
+          feeAuditLogs,
         },
         "Student detail retrieved"
       )

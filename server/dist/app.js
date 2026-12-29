@@ -46,12 +46,14 @@ app.use((0, cors_1.default)({
     methods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
     allowedHeaders: ["Content-Type", "Authorization", "X-Requested-With", "Accept"],
 }));
-// Rate Limiter: 100 requests per 15 minutes per IP
+// Rate Limiter: generous limit in development/admin usage; strict limits remain on public endpoints
 const limiter = (0, express_rate_limit_1.rateLimit)({
     windowMs: 15 * 60 * 1000,
-    max: 100,
+    max: process.env.NODE_ENV === "production" ? 500 : 2000,
     standardHeaders: true,
     legacyHeaders: false,
+    skip: (req) => req.originalUrl.includes("/webhook/razorpay") ||
+        process.env.NODE_ENV !== "production",
     message: { success: false, statusCode: 429, message: "Too many requests, please try again later." },
 });
 app.use("/api/", limiter);

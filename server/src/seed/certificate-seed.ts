@@ -124,11 +124,11 @@ export async function seedCertificateSystem(): Promise<void> {
         slug: "internship-completion-certificate",
         code: "INT",
         description:
-          "Exclusively for verified Nuvexora internship completions. Subject to administrative verification.",
+          "Exclusively for Nuvexora internship completions. Automatically generated upon payment verification.",
         issuanceBasis:
-          "Verified internship tenure, mentor evaluation, and project submission at Nuvexora Technologies.",
-        requiresEligibilityVerification: true,
-        allowsInstantIssuance: false,
+          "Internship tenure and project completion at Nuvexora Technologies.",
+        requiresEligibilityVerification: false,
+        allowsInstantIssuance: true,
         defaultTemplateId: defaultTemplate._id,
         icon: "Briefcase",
         displayOrder: 7,

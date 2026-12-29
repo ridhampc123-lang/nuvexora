@@ -30,6 +30,12 @@ import {
   getStudentCalendar,
   getStudentCertificates,
 } from "../controllers/student-portal.controller.js";
+import {
+  getMyStudentFees,
+  createMyStudentFeeOrder,
+  verifyMyStudentFeePayment,
+  recordMyStudentFeePaymentFailure,
+} from "../controllers/student-fee.controller.js";
 
 const router = Router();
 
@@ -94,5 +100,11 @@ router.get("/calendar", getStudentCalendar);
 
 // Certificates Integration
 router.get("/certificates", getStudentCertificates);
+
+// Fee Payments (Phase-based Razorpay Checkout)
+router.get("/fees", getMyStudentFees);
+router.post("/fees/create-order", createMyStudentFeeOrder);
+router.post("/fees/verify-payment", verifyMyStudentFeePayment);
+router.post("/fees/payment-failed", recordMyStudentFeePaymentFailure);
 
 export default router;

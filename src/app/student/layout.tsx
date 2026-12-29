@@ -27,6 +27,7 @@ import {
   Bell,
   ChevronLeft,
   ChevronRight,
+  CreditCard,
 } from "lucide-react";
 
 const studentNav = [
@@ -38,6 +39,7 @@ const studentNav = [
   { label: "Progress & Grades", href: "/student/progress", icon: TrendingUp },
   { label: "Calendar", href: "/student/calendar", icon: Calendar },
   { label: "Announcements", href: "/student/announcements", icon: Megaphone },
+  { label: "Fees & Payments", href: "/student/fees", icon: CreditCard },
   { label: "Support", href: "/student/support", icon: LifeBuoy },
   { label: "Certificates", href: "/student/certificates", icon: Award },
   { label: "My Profile", href: "/student/profile", icon: User },

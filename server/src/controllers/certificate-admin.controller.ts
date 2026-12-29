@@ -318,10 +318,15 @@ export const updateAdminService = asyncHandler(async (req: AuthenticatedRequest,
   const id = String(req.params.id || "");
   const payload = { ...req.body };
   if (Array.isArray(payload.durations)) {
-    payload.durations = payload.durations.map((dur: any) => ({
-      ...dur,
-      pricePaise: dur.pricePaise !== undefined ? dur.pricePaise : Math.round(Number(dur.priceInr || 0) * 100),
-    }));
+    payload.durations = payload.durations
+      .filter((dur: any) => dur && String(dur.label || "").trim())
+      .map((dur: any) => ({
+        label: String(dur.label).trim(),
+        days: Math.max(1, Math.round(Number(dur.days || 1))),
+        priceInr: Math.max(0, Number(dur.priceInr || 0)),
+        pricePaise: Math.max(0, Math.round(Number(dur.priceInr || 0) * 100)),
+        isActive: dur.isActive !== false,
+      }));
   }
   const service = await CertificateService.findByIdAndUpdate(
     id,
@@ -417,6 +422,7 @@ export const listAdminApplications = asyncHandler(async (req: AuthenticatedReque
     query.$or = [
       { fullName: { $regex: s, $options: "i" } },
       { email: { $regex: s, $options: "i" } },
+      { mobile: { $regex: s, $options: "i" } },
       { applicationReference: { $regex: s, $options: "i" } },
       ...(certIds.length > 0 ? [{ certificateId: { $in: certIds } }] : []),
     ];

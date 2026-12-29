@@ -11,6 +11,7 @@ const admin_blog_controller_js_1 = require("../controllers/admin-blog.controller
 const admin_portfolio_controller_js_1 = require("../controllers/admin-portfolio.controller.js");
 const case_study_controller_js_1 = require("../controllers/case-study.controller.js");
 const pricing_controller_js_1 = require("../controllers/pricing.controller.js");
+const admin_income_controller_js_1 = require("../controllers/admin-income.controller.js");
 const auth_middleware_js_1 = require("../middleware/auth.middleware.js");
 const validate_middleware_js_1 = require("../middleware/validate.middleware.js");
 const access_validation_js_1 = require("../validations/access.validation.js");
@@ -159,6 +160,8 @@ router.use("/recruitment", recruitment_admin_routes_js_1.default);
 router.use("/career-assistance", career_assistance_admin_routes_js_1.default);
 // Certificate Generation & Management System (per-route permissions enforced inside router)
 router.use("/certificates", certificate_admin_routes_js_1.default);
+// Unified Admin Income Overview (Client Payments + Certificates + Career Guidance + Student Fees)
+router.get("/income-overview", (0, auth_middleware_js_1.requirePermission)("payments.view", "dashboard.view_analytics", "certificates.payment.view"), admin_income_controller_js_1.getAdminIncomeOverview);
 // Analytics & Reports
 router.get("/analytics", (0, auth_middleware_js_1.requirePermission)("analytics.view"), admin_controller_js_1.getAdminAnalyticsData);
 router.get("/reports", (0, auth_middleware_js_1.requirePermission)("reports.view"), admin_controller_js_1.getAdminReportsData);

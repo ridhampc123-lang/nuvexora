@@ -97,12 +97,19 @@ export class CertificateIssuanceService {
         template?.signatoryTitle || "Director of Engineering & Training, Nuvexora Technologies";
       const organizationName = template?.organizationName || "Nuvexora Technologies";
 
+      const resolvedCourseName =
+        (app.courseName && app.courseName.trim()) ||
+        (service.courseName && service.courseName.trim()) ||
+        service.title;
+
       const { pdfBuffer, qrCodeDataUrl } = await CertificatePdfService.renderCertificatePdf({
         certificateNumber,
         recipientName: app.fullName,
-        courseName: app.courseName,
+        courseName: resolvedCourseName,
         categoryName: category.name,
         durationLabel: app.durationLabel,
+        relevantStartDate: app.relevantStartDate || null,
+        relevantEndDate: app.relevantEndDate || null,
         achievementDetails: app.achievementDetails || "",
         issueDate,
         expiryDate,

@@ -30,6 +30,10 @@ const student_support_ticket_model_js_1 = require("../models/student-support-tic
 const student_ticket_message_model_js_1 = require("../models/student-ticket-message.model.js");
 const student_progress_model_js_1 = require("../models/student-progress.model.js");
 const student_audit_log_model_js_1 = require("../models/student-audit-log.model.js");
+const student_fee_plan_model_js_1 = require("../models/student-fee-plan.model.js");
+const student_fee_payment_model_js_1 = require("../models/student-fee-payment.model.js");
+const student_fee_audit_log_model_js_1 = require("../models/student-fee-audit-log.model.js");
+const student_fee_service_js_1 = require("../services/student-fee.service.js");
 const student_portal_service_js_1 = require("../services/student-portal.service.js");
 const student_email_service_js_1 = require("../services/student-email.service.js");
 const student_storage_helper_js_1 = require("../helpers/student-storage.helper.js");
@@ -291,6 +295,19 @@ async function provisionStudentAccount(params) {
         details: { studentId: student.studentId, email: cleanEmail },
         ipAddress: params.ipAddress,
     });
+    if (Array.isArray(params.feePhases) && params.feePhases.length > 0) {
+        await student_fee_service_js_1.StudentFeeService.createInitialFeePlan({
+            studentId: student._id,
+            phases: params.feePhases,
+            notes: params.feeNotes,
+            actor: {
+                userId: params.actorUserId,
+                name: params.actorName,
+                role: params.actorRole,
+                ipAddress: params.ipAddress,
+            },
+        });
+    }
     return student;
 }
 exports.listStudents = (0, async_handler_js_1.asyncHandler)(async (req, res) => {
@@ -328,7 +345,18 @@ exports.listStudents = (0, async_handler_js_1.asyncHandler)(async (req, res) => 
             .lean(),
         student_model_js_1.Student.countDocuments(filter),
     ]);
-    return res.status(200).json(new api_response_js_1.ApiResponse(200, { students, pagination: { total, page: pageNum, limit: limitNum } }, "Students retrieved"));
+    const studentIds = students.map((s) => s._id);
+    const feePlans = studentIds.length
+        ? await student_fee_plan_model_js_1.StudentFeePlan.find({ studentId: { $in: studentIds } })
+            .select("studentId totalAmountInr paidAmountInr pendingAmountInr status phases")
+            .lean()
+        : [];
+    const feeMap = new Map(feePlans.map((fp) => [String(fp.studentId), fp]));
+    const enrichedStudents = students.map((s) => ({
+        ...s,
+        feePlan: feeMap.get(String(s._id)) || null,
+    }));
+    return res.status(200).json(new api_response_js_1.ApiResponse(200, { students: enrichedStudents, pagination: { total, page: pageNum, limit: limitNum } }, "Students retrieved"));
 });
 exports.createStudent = (0, async_handler_js_1.asyncHandler)(async (req, res) => {
     const { name, email } = req.body;
@@ -384,7 +412,7 @@ exports.bulkCreateStudents = (0, async_handler_js_1.asyncHandler)(async (req, re
 exports.getStudentDetailById = (0, async_handler_js_1.asyncHandler)(async (req, res) => {
     const student = await assertStudentAccess(req, String(req.params.id));
     await student_portal_service_js_1.StudentPortalService.syncOverdueTasks(student._id);
-    const [populatedStudent, progress, assignments, attendanceRecords, tickets, auditLogs, invitations,] = await Promise.all([
+    const [populatedStudent, progress, assignments, attendanceRecords, tickets, auditLogs, invitations, feePlan, feePayments, feeAuditLogs,] = await Promise.all([
         student_model_js_1.Student.findById(student._id)
             .populate("courseId", "code title durationWeeks milestones")
             .populate("batchId", "code name startDate endDate timezone")
@@ -403,6 +431,9 @@ exports.getStudentDetailById = (0, async_handler_js_1.asyncHandler)(async (req, 
         student_support_ticket_model_js_1.StudentSupportTicket.find({ studentId: student._id }).sort({ createdAt: -1 }).lean(),
         student_audit_log_model_js_1.StudentAuditLog.find({ studentId: student._id }).sort({ createdAt: -1 }).limit(30).lean(),
         student_invitation_model_js_1.StudentInvitation.find({ studentId: student._id }).sort({ createdAt: -1 }).limit(5).lean(),
+        student_fee_plan_model_js_1.StudentFeePlan.findOne({ studentId: student._id }).lean(),
+        student_fee_payment_model_js_1.StudentFeePayment.find({ studentId: student._id }).sort({ createdAt: -1 }).limit(50).lean(),
+        student_fee_audit_log_model_js_1.StudentFeeAuditLog.find({ studentId: student._id }).sort({ createdAt: -1 }).limit(100).lean(),
     ]);
     return res.status(200).json(new api_response_js_1.ApiResponse(200, {
         student: populatedStudent,
@@ -412,6 +443,9 @@ exports.getStudentDetailById = (0, async_handler_js_1.asyncHandler)(async (req, 
         tickets,
         auditLogs,
         invitations,
+        feePlan: feePlan || null,
+        feePayments,
+        feeAuditLogs,
     }, "Student detail retrieved"));
 });
 exports.updateStudent = (0, async_handler_js_1.asyncHandler)(async (req, res) => {

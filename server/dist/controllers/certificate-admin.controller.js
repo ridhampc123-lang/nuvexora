@@ -280,9 +280,14 @@ exports.updateAdminService = (0, async_handler_js_1.asyncHandler)(async (req, re
     const id = String(req.params.id || "");
     const payload = { ...req.body };
     if (Array.isArray(payload.durations)) {
-        payload.durations = payload.durations.map((dur) => ({
-            ...dur,
-            pricePaise: dur.pricePaise !== undefined ? dur.pricePaise : Math.round(Number(dur.priceInr || 0) * 100),
+        payload.durations = payload.durations
+            .filter((dur) => dur && String(dur.label || "").trim())
+            .map((dur) => ({
+            label: String(dur.label).trim(),
+            days: Math.max(1, Math.round(Number(dur.days || 1))),
+            priceInr: Math.max(0, Number(dur.priceInr || 0)),
+            pricePaise: Math.max(0, Math.round(Number(dur.priceInr || 0) * 100)),
+            isActive: dur.isActive !== false,
         }));
     }
     const service = await certificate_service_model_js_1.CertificateService.findByIdAndUpdate(id, { $set: payload }, { new: true, runValidators: true });
@@ -367,6 +372,7 @@ exports.listAdminApplications = (0, async_handler_js_1.asyncHandler)(async (req,
         query.$or = [
             { fullName: { $regex: s, $options: "i" } },
             { email: { $regex: s, $options: "i" } },
+            { mobile: { $regex: s, $options: "i" } },
             { applicationReference: { $regex: s, $options: "i" } },
             ...(certIds.length > 0 ? [{ certificateId: { $in: certIds } }] : []),
         ];

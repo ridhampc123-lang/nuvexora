@@ -117,6 +117,7 @@ import {
   getMasterDataSnapshot,
   restoreEmergencyBackup,
 } from "../controllers/pricing.controller.js";
+import { getAdminIncomeOverview } from "../controllers/admin-income.controller.js";
 import {
   verifyJWT,
   requirePermission,
@@ -316,6 +317,13 @@ router.use("/career-assistance", careerAssistanceAdminRoutes);
 
 // Certificate Generation & Management System (per-route permissions enforced inside router)
 router.use("/certificates", certificateAdminRoutes);
+
+// Unified Admin Income Overview (Client Payments + Certificates + Career Guidance + Student Fees)
+router.get(
+  "/income-overview",
+  requirePermission("payments.view", "dashboard.view_analytics", "certificates.payment.view"),
+  getAdminIncomeOverview
+);
 
 // Analytics & Reports
 router.get("/analytics", requirePermission("analytics.view"), getAdminAnalyticsData);

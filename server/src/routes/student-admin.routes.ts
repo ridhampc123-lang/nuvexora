@@ -49,6 +49,14 @@ import {
   updateStudentPortalSettings,
   getStudentAuditLogs,
 } from "../controllers/student-admin.controller.js";
+import {
+  getAdminStudentFeeDetails,
+  updateAdminStudentFeePlan,
+  recordAdminStudentManualPayment,
+  getAdminStudentFeeAuditLogs,
+  reconcileAdminStudentFeePayment,
+  listAdminStudentFeePayments,
+} from "../controllers/student-fee.controller.js";
 
 const router = Router();
 
@@ -172,6 +180,18 @@ router.get("/settings", requireSuperAdmin, getStudentPortalSettings);
 router.put("/settings", requireSuperAdmin, updateStudentPortalSettings);
 router.get("/audit-logs", requireSuperAdmin, getStudentAuditLogs);
 
+// Student Fee Management (Admin)
+router.get(
+  "/fee-payments",
+  requireRole("SUPER_ADMIN", "ADMIN"),
+  listAdminStudentFeePayments
+);
+router.post(
+  "/fee-payments/:paymentId/reconcile",
+  requireRole("SUPER_ADMIN", "ADMIN"),
+  reconcileAdminStudentFeePayment
+);
+
 // Students Directory & Individual Management
 router.get("/", requireAdminOrMentor, listStudents);
 router.post(
@@ -210,5 +230,19 @@ router.post(
   requireRoleOrPermission(["SUPER_ADMIN", "ADMIN", "MENTOR"], ["students.tasks.manage"]),
   evaluateStudentProgress
 );
+
+// Individual Student Fee & Audit Endpoints
+router.get("/:id/fees", requireAdminOrMentor, getAdminStudentFeeDetails);
+router.put(
+  "/:id/fees",
+  requireRole("SUPER_ADMIN", "ADMIN"),
+  updateAdminStudentFeePlan
+);
+router.post(
+  "/:id/fees/manual-payment",
+  requireRole("SUPER_ADMIN", "ADMIN"),
+  recordAdminStudentManualPayment
+);
+router.get("/:id/fees/audit-logs", requireAdminOrMentor, getAdminStudentFeeAuditLogs);
 
 export default router;

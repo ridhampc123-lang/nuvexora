@@ -26,8 +26,13 @@ import {
   Upload,
   Send,
   Trash2,
+  IndianRupee,
 } from "lucide-react";
 import { toast } from "sonner";
+import {
+  StudentFeeEditorModal,
+  StudentFeeAuditModal,
+} from "@/components/students/student-fee-modals";
 
 type TabKey =
   | "overview"
@@ -59,6 +64,8 @@ export function StudentManagementWorkspace({ mode }: { mode: "admin" | "mentor" 
   // Modals / Forms
   const [showCreateStudent, setShowCreateStudent] = useState(false);
   const [showBulkModal, setShowBulkModal] = useState(false);
+  const [showFeeEditorModal, setShowFeeEditorModal] = useState(false);
+  const [showFeeAuditModal, setShowFeeAuditModal] = useState(false);
   const [newStudent, setNewStudent] = useState({
     name: "",
     email: "",
@@ -67,6 +74,8 @@ export function StudentManagementWorkspace({ mode }: { mode: "admin" | "mentor" 
     batchId: "",
     mentorId: "",
     joiningDate: new Date().toISOString().slice(0, 10),
+    feeNotes: "",
+    feePhases: [] as Array<{ title: string; amountInr: string; dueDate: string }>,
   });
   const [bulkText, setBulkText] = useState("");
   const [bulkBatchId, setBulkBatchId] = useState("");
@@ -270,6 +279,8 @@ export function StudentManagementWorkspace({ mode }: { mode: "admin" | "mentor" 
         batchId: "",
         mentorId: "",
         joiningDate: new Date().toISOString().slice(0, 10),
+        feeNotes: "",
+        feePhases: [],
       });
       invalidateAll();
     },
@@ -654,7 +665,16 @@ export function StudentManagementWorkspace({ mode }: { mode: "admin" | "mentor" 
             <form
               onSubmit={(e) => {
                 e.preventDefault();
-                createStudentMutation.mutate(newStudent);
+                createStudentMutation.mutate({
+                  ...newStudent,
+                  feePhases: newStudent.feePhases
+                    .filter((p) => p.title.trim() && Number(p.amountInr) >= 0 && p.amountInr !== "")
+                    .map((p) => ({
+                      title: p.title.trim(),
+                      amountInr: Number(p.amountInr),
+                      dueDate: p.dueDate || undefined,
+                    })),
+                });
               }}
               className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 space-y-4"
             >
@@ -729,6 +749,117 @@ export function StudentManagementWorkspace({ mode }: { mode: "admin" | "mentor" 
                   ))}
                 </select>
               </div>
+
+              {/* Optional Fee Structure & Phase Builder */}
+              <div className="pt-3 border-t border-slate-200 dark:border-slate-800 space-y-3">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div>
+                    <h3 className="text-xs font-extrabold uppercase tracking-wider text-slate-700 dark:text-slate-200 flex items-center gap-1.5">
+                      <IndianRupee className="w-3.5 h-3.5 text-emerald-600" />
+                      Fee Structure &amp; Phases (Optional)
+                    </h3>
+                    <p className="text-[11px] text-slate-400">
+                      Define how much fee to collect in each phase. You can edit prices anytime later too.
+                    </p>
+                  </div>
+                  <div className="flex items-center gap-3">
+                    {newStudent.feePhases.length > 0 && (
+                      <span className="text-xs font-mono font-extrabold text-emerald-600">
+                        Total: ₹
+                        {newStudent.feePhases
+                          .reduce((s, p) => s + (Number(p.amountInr) || 0), 0)
+                          .toLocaleString("en-IN")}
+                      </span>
+                    )}
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setNewStudent({
+                          ...newStudent,
+                          feePhases: [
+                            ...newStudent.feePhases,
+                            {
+                              title: `Phase ${newStudent.feePhases.length + 1}`,
+                              amountInr: "",
+                              dueDate: "",
+                            },
+                          ],
+                        })
+                      }
+                      className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-emerald-50 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300 text-xs font-bold hover:bg-emerald-100"
+                    >
+                      <Plus className="w-3.5 h-3.5" /> Add Fee Phase
+                    </button>
+                  </div>
+                </div>
+
+                {newStudent.feePhases.length > 0 && (
+                  <div className="space-y-2">
+                    {newStudent.feePhases.map((phase, idx) => (
+                      <div
+                        key={idx}
+                        className="grid grid-cols-1 sm:grid-cols-12 gap-2 items-center p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/50"
+                      >
+                        <input
+                          type="text"
+                          required
+                          placeholder={`Phase ${idx + 1} Title (e.g. Registration)`}
+                          value={phase.title}
+                          onChange={(e) => {
+                            const next = [...newStudent.feePhases];
+                            next[idx].title = e.target.value;
+                            setNewStudent({ ...newStudent, feePhases: next });
+                          }}
+                          className="sm:col-span-5 px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs"
+                        />
+                        <input
+                          type="number"
+                          required
+                          min="0"
+                          placeholder="Amount (₹)"
+                          value={phase.amountInr}
+                          onChange={(e) => {
+                            const next = [...newStudent.feePhases];
+                            next[idx].amountInr = e.target.value;
+                            setNewStudent({ ...newStudent, feePhases: next });
+                          }}
+                          className="sm:col-span-3 px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs font-mono font-bold"
+                        />
+                        <input
+                          type="date"
+                          value={phase.dueDate}
+                          onChange={(e) => {
+                            const next = [...newStudent.feePhases];
+                            next[idx].dueDate = e.target.value;
+                            setNewStudent({ ...newStudent, feePhases: next });
+                          }}
+                          className="sm:col-span-3 px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs"
+                        />
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setNewStudent({
+                              ...newStudent,
+                              feePhases: newStudent.feePhases.filter((_, i) => i !== idx),
+                            })
+                          }
+                          className="sm:col-span-1 p-1.5 rounded-lg text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-950/40 flex items-center justify-center"
+                        >
+                          <Trash2 className="w-3.5 h-3.5" />
+                        </button>
+                      </div>
+                    ))}
+                    <input
+                      type="text"
+                      placeholder="Optional fee notes for student"
+                      value={newStudent.feeNotes}
+                      onChange={(e) => setNewStudent({ ...newStudent, feeNotes: e.target.value })}
+                      className="w-full px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs"
+                    />
+                  </div>
+                )}
+              </div>
+
               <button
                 type="submit"
                 disabled={createStudentMutation.isPending}
@@ -785,6 +916,7 @@ export function StudentManagementWorkspace({ mode }: { mode: "admin" | "mentor" 
                     <th className="py-2 pr-3">ID</th>
                     <th className="py-2 pr-3">Student</th>
                     <th className="py-2 pr-3">Batch</th>
+                    <th className="py-2 pr-3">Fees</th>
                     <th className="py-2 pr-3">Status</th>
                     <th className="py-2 text-right">View</th>
                   </tr>
@@ -798,6 +930,29 @@ export function StudentManagementWorkspace({ mode }: { mode: "admin" | "mentor" 
                         <div className="text-slate-400">{s.email}</div>
                       </td>
                       <td className="py-3 pr-3">{s.batchId?.name || "—"}</td>
+                      <td className="py-3 pr-3 font-mono text-[11px]">
+                        {s.feePlan ? (
+                          <div>
+                            <div className="font-bold text-slate-800 dark:text-slate-100">
+                              ₹{Number(s.feePlan.paidAmountInr || 0).toLocaleString("en-IN")} / ₹
+                              {Number(s.feePlan.totalAmountInr || 0).toLocaleString("en-IN")}
+                            </div>
+                            <span
+                              className={`text-[9px] font-bold uppercase ${
+                                s.feePlan.status === "paid"
+                                  ? "text-emerald-600"
+                                  : s.feePlan.status === "partially_paid"
+                                  ? "text-amber-600"
+                                  : "text-rose-500"
+                              }`}
+                            >
+                              {s.feePlan.status.replace("_", " ")}
+                            </span>
+                          </div>
+                        ) : (
+                          <span className="text-slate-400">Not Set</span>
+                        )}
+                      </td>
                       <td className="py-3 pr-3">
                         <span className="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase bg-slate-100 dark:bg-slate-800">
                           {s.status}
@@ -852,6 +1007,102 @@ export function StudentManagementWorkspace({ mode }: { mode: "admin" | "mentor" 
                       </div>
                     </div>
                   </div>
+
+                  {/* Fee Summary & Controls */}
+                  <div className="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700/70 space-y-2.5">
+                    <div className="flex items-center justify-between">
+                      <span className="text-xs font-extrabold uppercase tracking-wider text-slate-600 dark:text-slate-300 flex items-center gap-1.5">
+                        <IndianRupee className="w-3.5 h-3.5 text-emerald-600" /> Fee Status
+                      </span>
+                      <span
+                        className={`px-2 py-0.5 rounded-full text-[10px] font-bold uppercase ${
+                          studentDetail.feePlan?.status === "paid"
+                            ? "bg-emerald-100 text-emerald-700"
+                            : studentDetail.feePlan?.status === "partially_paid"
+                            ? "bg-amber-100 text-amber-700"
+                            : studentDetail.feePlan
+                            ? "bg-rose-100 text-rose-700"
+                            : "bg-slate-200 text-slate-600"
+                        }`}
+                      >
+                        {studentDetail.feePlan?.status?.replace("_", " ") || "unassigned"}
+                      </span>
+                    </div>
+                    <div className="grid grid-cols-3 gap-2 text-center text-[11px]">
+                      <div>
+                        <div className="text-slate-400">Total</div>
+                        <div className="font-mono font-extrabold">
+                          ₹{Number(studentDetail.feePlan?.totalAmountInr || 0).toLocaleString("en-IN")}
+                        </div>
+                      </div>
+                      <div>
+                        <div className="text-emerald-600">Paid</div>
+                        <div className="font-mono font-extrabold text-emerald-600">
+                          ₹{Number(studentDetail.feePlan?.paidAmountInr || 0).toLocaleString("en-IN")}
+                        </div>
+                      </div>
+                      <div>
+                        <div className="text-amber-600">Pending</div>
+                        <div className="font-mono font-extrabold text-amber-600">
+                          ₹{Number(studentDetail.feePlan?.pendingAmountInr || 0).toLocaleString("en-IN")}
+                        </div>
+                      </div>
+                    </div>
+                    {(studentDetail.feePlan?.phases || []).length > 0 && (
+                      <div className="space-y-1 pt-1 border-t border-slate-200 dark:border-slate-700 text-[11px]">
+                        {studentDetail.feePlan.phases.map((ph: any) => (
+                          <div key={ph._id} className="flex items-center justify-between gap-2">
+                            <span className="truncate font-medium">
+                              P{ph.phaseNumber}: {ph.title}
+                            </span>
+                            <span className="font-mono shrink-0">
+                              ₹{Number(ph.paidAmountInr || 0).toLocaleString("en-IN")}/₹
+                              {Number(ph.amountInr || 0).toLocaleString("en-IN")}{" "}
+                              <span className="uppercase text-[9px] font-bold text-slate-400">
+                                ({ph.status.replace("_", " ")})
+                              </span>
+                            </span>
+                          </div>
+                        ))}
+                      </div>
+                    )}
+                    <div className="flex flex-wrap gap-2 pt-1">
+                      {isAdmin && (
+                        <button
+                          type="button"
+                          onClick={() => setShowFeeEditorModal(true)}
+                          className="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-bold inline-flex items-center gap-1"
+                        >
+                          <IndianRupee className="w-3 h-3" /> Edit Fees &amp; Record Pay
+                        </button>
+                      )}
+                      <button
+                        type="button"
+                        onClick={() => setShowFeeAuditModal(true)}
+                        className="px-3 py-1.5 rounded-lg bg-blue-50 text-blue-700 dark:bg-blue-950/60 dark:text-blue-300 hover:bg-blue-100 text-[11px] font-bold inline-flex items-center gap-1"
+                      >
+                        <History className="w-3 h-3" /> Fee Audit Log (
+                        {(studentDetail.feeAuditLogs || []).length})
+                      </button>
+                    </div>
+                  </div>
+
+                  {/* Fee Editor & Audit Modals */}
+                  <StudentFeeEditorModal
+                    open={showFeeEditorModal}
+                    onClose={() => setShowFeeEditorModal(false)}
+                    student={studentDetail.student}
+                    feePlan={studentDetail.feePlan}
+                    apiPrefix={apiPrefix}
+                  />
+                  <StudentFeeAuditModal
+                    open={showFeeAuditModal}
+                    onClose={() => setShowFeeAuditModal(false)}
+                    student={studentDetail.student}
+                    feePlan={studentDetail.feePlan}
+                    payments={studentDetail.feePayments || []}
+                    auditLogs={studentDetail.feeAuditLogs || []}
+                  />
 
                   {isAdmin && (
                     <div className="flex flex-wrap gap-2 pt-2 border-t border-slate-200 dark:border-slate-800">

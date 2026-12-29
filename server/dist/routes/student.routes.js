@@ -4,6 +4,7 @@ const express_1 = require("express");
 const auth_middleware_js_1 = require("../middleware/auth.middleware.js");
 const student_storage_helper_js_1 = require("../helpers/student-storage.helper.js");
 const student_portal_controller_js_1 = require("../controllers/student-portal.controller.js");
+const student_fee_controller_js_1 = require("../controllers/student-fee.controller.js");
 const router = (0, express_1.Router)();
 router.use(auth_middleware_js_1.verifyJWT);
 router.use((0, auth_middleware_js_1.requireRole)("STUDENT"));
@@ -44,4 +45,9 @@ router.get("/tickets/:ticketId/attachments/:fileId/download", student_portal_con
 router.get("/calendar", student_portal_controller_js_1.getStudentCalendar);
 // Certificates Integration
 router.get("/certificates", student_portal_controller_js_1.getStudentCertificates);
+// Fee Payments (Phase-based Razorpay Checkout)
+router.get("/fees", student_fee_controller_js_1.getMyStudentFees);
+router.post("/fees/create-order", student_fee_controller_js_1.createMyStudentFeeOrder);
+router.post("/fees/verify-payment", student_fee_controller_js_1.verifyMyStudentFeePayment);
+router.post("/fees/payment-failed", student_fee_controller_js_1.recordMyStudentFeePaymentFailure);
 exports.default = router;

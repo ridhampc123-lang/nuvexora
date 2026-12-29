@@ -4,6 +4,7 @@ const express_1 = require("express");
 const auth_middleware_js_1 = require("../middleware/auth.middleware.js");
 const student_storage_helper_js_1 = require("../helpers/student-storage.helper.js");
 const student_admin_controller_js_1 = require("../controllers/student-admin.controller.js");
+const student_fee_controller_js_1 = require("../controllers/student-fee.controller.js");
 const router = (0, express_1.Router)();
 router.use(auth_middleware_js_1.verifyJWT);
 router.use((0, auth_middleware_js_1.requireRole)("SUPER_ADMIN", "ADMIN", "MENTOR", "MANAGER", "DEVELOPER", "DESIGNER", "QA_ENGINEER", "EMPLOYEE"));
@@ -49,6 +50,9 @@ router.post("/tickets/:ticketId/reply", (0, auth_middleware_js_1.requireRoleOrPe
 router.get("/settings", auth_middleware_js_1.requireSuperAdmin, student_admin_controller_js_1.getStudentPortalSettings);
 router.put("/settings", auth_middleware_js_1.requireSuperAdmin, student_admin_controller_js_1.updateStudentPortalSettings);
 router.get("/audit-logs", auth_middleware_js_1.requireSuperAdmin, student_admin_controller_js_1.getStudentAuditLogs);
+// Student Fee Management (Admin)
+router.get("/fee-payments", (0, auth_middleware_js_1.requireRole)("SUPER_ADMIN", "ADMIN"), student_fee_controller_js_1.listAdminStudentFeePayments);
+router.post("/fee-payments/:paymentId/reconcile", (0, auth_middleware_js_1.requireRole)("SUPER_ADMIN", "ADMIN"), student_fee_controller_js_1.reconcileAdminStudentFeePayment);
 // Students Directory & Individual Management
 router.get("/", requireAdminOrMentor, student_admin_controller_js_1.listStudents);
 router.post("/", (0, auth_middleware_js_1.requireRoleOrPermission)(["SUPER_ADMIN", "ADMIN"], ["students.create"]), student_admin_controller_js_1.createStudent);
@@ -59,4 +63,9 @@ router.patch("/:id/status", (0, auth_middleware_js_1.requireRoleOrPermission)(["
 router.post("/:id/resend-invitation", (0, auth_middleware_js_1.requireRoleOrPermission)(["SUPER_ADMIN", "ADMIN"], ["students.edit"]), student_admin_controller_js_1.resendStudentInvitation);
 router.post("/:id/reset-access", (0, auth_middleware_js_1.requireRoleOrPermission)(["SUPER_ADMIN", "ADMIN"], ["students.edit"]), student_admin_controller_js_1.resetStudentAccess);
 router.post("/:id/evaluate", (0, auth_middleware_js_1.requireRoleOrPermission)(["SUPER_ADMIN", "ADMIN", "MENTOR"], ["students.tasks.manage"]), student_admin_controller_js_1.evaluateStudentProgress);
+// Individual Student Fee & Audit Endpoints
+router.get("/:id/fees", requireAdminOrMentor, student_fee_controller_js_1.getAdminStudentFeeDetails);
+router.put("/:id/fees", (0, auth_middleware_js_1.requireRole)("SUPER_ADMIN", "ADMIN"), student_fee_controller_js_1.updateAdminStudentFeePlan);
+router.post("/:id/fees/manual-payment", (0, auth_middleware_js_1.requireRole)("SUPER_ADMIN", "ADMIN"), student_fee_controller_js_1.recordAdminStudentManualPayment);
+router.get("/:id/fees/audit-logs", requireAdminOrMentor, student_fee_controller_js_1.getAdminStudentFeeAuditLogs);
 exports.default = router;

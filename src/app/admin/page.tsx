@@ -23,6 +23,9 @@ import {
   useAdminTicketsQuery,
   useAdminAuditLogsQuery
 } from "@/hooks/use-api-queries";
+import { useQuery } from "@tanstack/react-query";
+import { incomeApi } from "@/lib/api/income-api";
+import { Award, GraduationCap, CreditCard } from "lucide-react";
 import { useSocket } from "@/providers/socket-provider";
 import { toast } from "sonner";
 
@@ -39,6 +42,10 @@ export default function AdminDashboardPage() {
   const { data: meetings = [] } = useAdminMeetingsQuery();
   const { data: tickets = [] } = useAdminTicketsQuery();
   const { data: auditLogs = [] } = useAdminAuditLogsQuery();
+  const { data: incomeOverview, refetch: refetchIncome } = useQuery({
+    queryKey: ["admin-income-overview"],
+    queryFn: incomeApi.getOverview,
+  });
 
   const handleRefresh = async () => {
     toast.promise(
@@ -47,7 +54,8 @@ export default function AdminDashboardPage() {
         refetchProjects(),
         refetchLeads(),
         refetchInvoices(),
-        refetchTasks()
+        refetchTasks(),
+        refetchIncome()
       ]),
       {
         loading: "Refreshing real-time dashboard...",
@@ -331,6 +339,105 @@ export default function AdminDashboardPage() {
             <div className="text-slate-400 text-[11px] font-semibold">Cluster SLA Reliability</div>
             <div className="text-lg font-extrabold text-cyan-400 mt-0.5">99.998% Optimal</div>
           </div>
+        </div>
+      </div>
+
+      {/* Unified Income Breakdown (All Revenue Streams) */}
+      <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-6 shadow-sm space-y-4">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <h2 className="text-base font-extrabold text-slate-900 dark:text-white flex items-center gap-2">
+              <IndianRupee className="w-4 h-4 text-emerald-600" />
+              All Income Sources Breakdown
+            </h2>
+            <p className="text-xs text-slate-500 dark:text-slate-400">
+              Clear revenue split across Certificates, Career Guidance, Student Fees, and Client Payments.
+            </p>
+          </div>
+          <div className="flex items-center gap-3">
+            <div className="text-right">
+              <div className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                Total Combined Income
+              </div>
+              <div className="text-xl font-extrabold text-emerald-600 dark:text-emerald-400 font-mono">
+                ₹{(incomeOverview?.totalCombinedIncomeInr ?? 0).toLocaleString("en-IN")}
+              </div>
+            </div>
+            <Link
+              href="/admin/payments"
+              className="px-3.5 py-2 rounded-xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 text-xs font-bold hover:opacity-90 transition whitespace-nowrap"
+            >
+              Manage Income →
+            </Link>
+          </div>
+        </div>
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          <Link
+            href="/admin/certificates"
+            className="p-4 rounded-2xl border border-blue-200/70 dark:border-blue-900/60 bg-blue-50/50 dark:bg-blue-950/30 hover:shadow-md transition"
+          >
+            <div className="flex items-center justify-between text-blue-600 dark:text-blue-400">
+              <span className="text-[11px] font-bold uppercase tracking-wider">Certificate Income</span>
+              <Award className="w-4 h-4" />
+            </div>
+            <div className="text-2xl font-extrabold text-slate-900 dark:text-white mt-2 font-mono">
+              ₹{(incomeOverview?.sources.certificates.netIncomeInr ?? 0).toLocaleString("en-IN")}
+            </div>
+            <div className="text-[11px] text-slate-500 dark:text-slate-400 mt-1">
+              {incomeOverview?.sources.certificates.count ?? 0} paid • Refunds: ₹
+              {(incomeOverview?.sources.certificates.refundedInr ?? 0).toLocaleString("en-IN")}
+            </div>
+          </Link>
+
+          <Link
+            href="/admin/career-assistance"
+            className="p-4 rounded-2xl border border-purple-200/70 dark:border-purple-900/60 bg-purple-50/50 dark:bg-purple-950/30 hover:shadow-md transition"
+          >
+            <div className="flex items-center justify-between text-purple-600 dark:text-purple-400">
+              <span className="text-[11px] font-bold uppercase tracking-wider">Career Guidance</span>
+              <GraduationCap className="w-4 h-4" />
+            </div>
+            <div className="text-2xl font-extrabold text-slate-900 dark:text-white mt-2 font-mono">
+              ₹{(incomeOverview?.sources.careerGuidance.netIncomeInr ?? 0).toLocaleString("en-IN")}
+            </div>
+            <div className="text-[11px] text-slate-500 dark:text-slate-400 mt-1">
+              {incomeOverview?.sources.careerGuidance.count ?? 0} captured • Refunds: ₹
+              {(incomeOverview?.sources.careerGuidance.refundedInr ?? 0).toLocaleString("en-IN")}
+            </div>
+          </Link>
+
+          <Link
+            href="/admin/students"
+            className="p-4 rounded-2xl border border-emerald-200/70 dark:border-emerald-900/60 bg-emerald-50/50 dark:bg-emerald-950/30 hover:shadow-md transition"
+          >
+            <div className="flex items-center justify-between text-emerald-600 dark:text-emerald-400">
+              <span className="text-[11px] font-bold uppercase tracking-wider">Student Fees</span>
+              <CreditCard className="w-4 h-4" />
+            </div>
+            <div className="text-2xl font-extrabold text-slate-900 dark:text-white mt-2 font-mono">
+              ₹{(incomeOverview?.sources.studentFees.netIncomeInr ?? 0).toLocaleString("en-IN")}
+            </div>
+            <div className="text-[11px] text-amber-600 dark:text-amber-400 font-semibold mt-1">
+              Pending Dues: ₹{(incomeOverview?.sources.studentFees.pendingDuesInr ?? 0).toLocaleString("en-IN")}
+            </div>
+          </Link>
+
+          <Link
+            href="/admin/payments"
+            className="p-4 rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/40 hover:shadow-md transition"
+          >
+            <div className="flex items-center justify-between text-slate-600 dark:text-slate-300">
+              <span className="text-[11px] font-bold uppercase tracking-wider">Client Payments</span>
+              <Building2 className="w-4 h-4" />
+            </div>
+            <div className="text-2xl font-extrabold text-slate-900 dark:text-white mt-2 font-mono">
+              ₹{(incomeOverview?.sources.clientPayments.netIncomeInr ?? 0).toLocaleString("en-IN")}
+            </div>
+            <div className="text-[11px] text-slate-500 dark:text-slate-400 mt-1">
+              {incomeOverview?.sources.clientPayments.count ?? 0} completed transactions
+            </div>
+          </Link>
         </div>
       </div>
 
