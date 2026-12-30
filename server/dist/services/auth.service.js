@@ -167,6 +167,12 @@ class AuthService {
         if (!incomingRefreshToken) {
             throw new api_error_js_1.ApiError(401, "Refresh token missing");
         }
+        try {
+            (0, jwt_helper_js_1.verifyRefreshToken)(incomingRefreshToken);
+        }
+        catch {
+            throw new api_error_js_1.ApiError(401, "Invalid or expired refresh token");
+        }
         const tokenDoc = await refresh_token_model_js_1.RefreshToken.findOne({ token: incomingRefreshToken, isRevoked: false });
         if (!tokenDoc) {
             throw new api_error_js_1.ApiError(401, "Invalid or revoked refresh token");

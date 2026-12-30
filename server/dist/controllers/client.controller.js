@@ -101,7 +101,7 @@ exports.updateClientTask = (0, async_handler_js_1.asyncHandler)(async (req, res)
     }
     const task = await task_model_js_1.Task.findByIdAndUpdate(id, { status }, { new: true });
     try {
-        (0, index_js_1.getIO)().emit("dashboard_update");
+        (0, index_js_1.getIO)().to("admin_room").to(`user_${userId}`).emit("dashboard_update");
     }
     catch { }
     return res.status(200).json(new api_response_js_1.ApiResponse(200, task, "Task updated successfully"));
@@ -126,7 +126,7 @@ exports.payClientInvoice = (0, async_handler_js_1.asyncHandler)(async (req, res)
     }
     const invoice = await invoice_model_js_1.Invoice.findByIdAndUpdate(id, { status: "paid" }, { new: true });
     try {
-        (0, index_js_1.getIO)().emit("dashboard_update");
+        (0, index_js_1.getIO)().to("admin_room").to(`user_${userId}`).emit("dashboard_update");
     }
     catch { }
     return res.status(200).json(new api_response_js_1.ApiResponse(200, invoice, "Invoice paid successfully"));
@@ -264,7 +264,7 @@ exports.approveClientDeliverable = (0, async_handler_js_1.asyncHandler)(async (r
         contract.signedDate = new Date();
         await contract.save();
         try {
-            (0, index_js_1.getIO)().emit("dashboard_update");
+            (0, index_js_1.getIO)().to("admin_room").to(`user_${userId}`).emit("dashboard_update");
         }
         catch { }
         return res.status(200).json(new api_response_js_1.ApiResponse(200, contract, "Contract signed and approved successfully"));
@@ -280,7 +280,7 @@ exports.approveClientDeliverable = (0, async_handler_js_1.asyncHandler)(async (r
             milestone.status = "completed";
             await project.save();
             try {
-                (0, index_js_1.getIO)().emit("dashboard_update");
+                (0, index_js_1.getIO)().to("admin_room").to(`user_${userId}`).emit("dashboard_update");
             }
             catch { }
             return res.status(200).json(new api_response_js_1.ApiResponse(200, milestone, "Milestone deliverable approved successfully"));

@@ -51,7 +51,7 @@ const logRecruitmentAudit = async (
 
 const emitDashboardRefresh = () => {
   try {
-    getIO().emit("dashboard_update");
+    getIO().to("admin_room").emit("dashboard_update");
   } catch {}
 };
 

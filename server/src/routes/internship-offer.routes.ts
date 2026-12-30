@@ -291,7 +291,7 @@ internshipOfferPublicRouter.get("/:offerNumber/pdf", async (req, res) => {
 
 internshipOfferAdminRouter.get(
   "/config",
-  requirePermission("certificates.view", "certificates.config"),
+  requirePermission("offer_letters.view", "offer_letters.config", "certificates.view", "certificates.config"),
   async (_req, res) => {
     try {
       const config = await getOrCreateInternshipOfferConfig();
@@ -304,7 +304,7 @@ internshipOfferAdminRouter.get(
 
 internshipOfferAdminRouter.put(
   "/config",
-  requirePermission("certificates.config"),
+  requirePermission("offer_letters.config", "certificates.config"),
   async (req: any, res) => {
     try {
       const config = await getOrCreateInternshipOfferConfig();
@@ -348,7 +348,7 @@ internshipOfferAdminRouter.put(
 
 internshipOfferAdminRouter.get(
   "/",
-  requirePermission("certificates.view"),
+  requirePermission("offer_letters.view", "certificates.view"),
   async (req, res) => {
     try {
       const search = String(req.query.search || "").trim();
@@ -377,7 +377,7 @@ internshipOfferAdminRouter.get(
 
 internshipOfferAdminRouter.post(
   "/",
-  requirePermission("certificates.edit", "certificates.config"),
+  requirePermission("offer_letters.edit", "offer_letters.config", "certificates.edit", "certificates.config"),
   async (req, res) => {
     try {
       const {
@@ -466,7 +466,7 @@ internshipOfferAdminRouter.post(
 
 internshipOfferAdminRouter.patch(
   "/:id",
-  requirePermission("certificates.edit", "certificates.config"),
+  requirePermission("offer_letters.edit", "offer_letters.config", "certificates.edit", "certificates.config"),
   async (req, res) => {
     try {
       const offer = await InternshipOffer.findById(req.params.id);
@@ -511,7 +511,7 @@ internshipOfferAdminRouter.patch(
 
 internshipOfferAdminRouter.get(
   "/:id/pdf",
-  requirePermission("certificates.view"),
+  requirePermission("offer_letters.view", "certificates.view"),
   async (req, res) => {
     try {
       const offer = await InternshipOffer.findById(req.params.id);
@@ -562,7 +562,7 @@ internshipOfferAdminRouter.get(
 
 internshipOfferAdminRouter.delete(
   "/:id",
-  requirePermission("certificates.config"),
+  requirePermission("offer_letters.config", "certificates.config"),
   async (req, res) => {
     try {
       await InternshipOffer.findByIdAndDelete(req.params.id);

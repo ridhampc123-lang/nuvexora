@@ -124,7 +124,7 @@ exports.uploadMediaImage = (0, async_handler_js_1.asyncHandler)(async (req, res)
                 uploadedBy: req.user?._id || req.user?.userId,
             });
             try {
-                (0, index_js_1.getIO)().emit("dashboard_update");
+                (0, index_js_1.getIO)().to("admin_room").emit("dashboard_update");
             }
             catch { }
             return res.status(200).json(new api_response_js_1.ApiResponse(200, { url: uploadRes.secure_url, media: mediaDoc }, "Asset uploaded successfully to Cloudinary"));
@@ -166,7 +166,7 @@ exports.uploadMediaImage = (0, async_handler_js_1.asyncHandler)(async (req, res)
             uploadedBy: req.user?._id || req.user?.userId,
         });
         try {
-            (0, index_js_1.getIO)().emit("dashboard_update");
+            (0, index_js_1.getIO)().to("admin_room").emit("dashboard_update");
         }
         catch { }
         return res.status(200).json(new api_response_js_1.ApiResponse(200, { url: fullUrl, media: mediaDoc }, "Asset uploaded and stored securely"));
@@ -296,7 +296,7 @@ exports.deleteUser = (0, async_handler_js_1.asyncHandler)(async (req, res) => {
         details: { deletedUserId: id, deletedEmail: targetUser.email, role: targetUser.role },
     });
     try {
-        (0, index_js_1.getIO)().emit("dashboard_update");
+        (0, index_js_1.getIO)().to("admin_room").emit("dashboard_update");
     }
     catch { }
     return res.status(200).json(new api_response_js_1.ApiResponse(200, null, "User permanently deleted from root database"));
@@ -342,7 +342,7 @@ exports.sendLeadMeetingLink = (0, async_handler_js_1.asyncHandler)(async (req, r
         adminNote,
     });
     try {
-        (0, index_js_1.getIO)().emit("dashboard_update");
+        (0, index_js_1.getIO)().to("admin_room").emit("dashboard_update");
     }
     catch { }
     return res.status(200).json(new api_response_js_1.ApiResponse(200, lead, "Google Meet / Meeting link sent to client email successfully"));
@@ -363,7 +363,7 @@ exports.createClient = (0, async_handler_js_1.asyncHandler)(async (req, res) => 
         name: ownerName || clientName,
         company: companyName
     });
-    (0, index_js_1.getIO)().emit("dashboard_update");
+    (0, index_js_1.getIO)().to("admin_room").emit("dashboard_update");
     return res.status(201).json(new api_response_js_1.ApiResponse(201, client, "Client created and activation email sent successfully"));
 });
 exports.updateClient = (0, async_handler_js_1.asyncHandler)(async (req, res) => {
@@ -376,7 +376,7 @@ exports.updateClient = (0, async_handler_js_1.asyncHandler)(async (req, res) => 
         updateData.company = updateData.companyName;
     }
     const client = await client_model_js_1.ClientAccount.findByIdAndUpdate(id, updateData, { new: true });
-    (0, index_js_1.getIO)().emit("dashboard_update");
+    (0, index_js_1.getIO)().to("admin_room").emit("dashboard_update");
     return res.status(200).json(new api_response_js_1.ApiResponse(200, client, "Client updated successfully"));
 });
 exports.getClientById = (0, async_handler_js_1.asyncHandler)(async (req, res) => {
@@ -399,7 +399,7 @@ exports.deleteClient = (0, async_handler_js_1.asyncHandler)(async (req, res) => 
     }
     // Delete the client account profile
     await client_model_js_1.ClientAccount.findByIdAndDelete(id);
-    (0, index_js_1.getIO)().emit("dashboard_update");
+    (0, index_js_1.getIO)().to("admin_room").emit("dashboard_update");
     return res.status(200).json(new api_response_js_1.ApiResponse(200, null, "Client and associated user deleted successfully"));
 });
 // --- EMPLOYEE HR MANAGEMENT ---
@@ -462,7 +462,7 @@ exports.createEmployee = (0, async_handler_js_1.asyncHandler)(async (req, res) =
         userId: user._id,
     });
     try {
-        (0, index_js_1.getIO)().emit("dashboard_update");
+        (0, index_js_1.getIO)().to("admin_room").emit("dashboard_update");
     }
     catch { }
     return res.status(201).json(new api_response_js_1.ApiResponse(201, employee, "Employee created and activation email sent successfully"));
@@ -534,7 +534,7 @@ exports.updateEmployee = (0, async_handler_js_1.asyncHandler)(async (req, res) =
         throw new api_error_js_1.ApiError(404, "Employee not found");
     }
     try {
-        (0, index_js_1.getIO)().emit("dashboard_update");
+        (0, index_js_1.getIO)().to("admin_room").emit("dashboard_update");
     }
     catch { }
     return res.status(200).json(new api_response_js_1.ApiResponse(200, sanitizeEmployeeForCaller(employee.toObject(), req), "Employee updated successfully"));
@@ -553,7 +553,7 @@ exports.deleteEmployee = (0, async_handler_js_1.asyncHandler)(async (req, res) =
     await permission_revision_model_js_1.PermissionRevision.deleteMany({ employeeId: employee._id });
     // Delete the employee profile
     await employee_model_js_1.Employee.findByIdAndDelete(id);
-    (0, index_js_1.getIO)().emit("dashboard_update");
+    (0, index_js_1.getIO)().to("admin_room").emit("dashboard_update");
     return res.status(200).json(new api_response_js_1.ApiResponse(200, null, "Employee and associated user deleted successfully"));
 });
 // --- DEPARTMENT MANAGEMENT ---
@@ -563,19 +563,19 @@ exports.getAllDepartments = (0, async_handler_js_1.asyncHandler)(async (_req, re
 });
 exports.createDepartment = (0, async_handler_js_1.asyncHandler)(async (req, res) => {
     const department = await department_model_js_1.Department.create(req.body);
-    (0, index_js_1.getIO)().emit("dashboard_update");
+    (0, index_js_1.getIO)().to("admin_room").emit("dashboard_update");
     return res.status(201).json(new api_response_js_1.ApiResponse(201, department, "Department created successfully"));
 });
 exports.updateDepartment = (0, async_handler_js_1.asyncHandler)(async (req, res) => {
     const { id } = req.params;
     const department = await department_model_js_1.Department.findByIdAndUpdate(id, req.body, { new: true });
-    (0, index_js_1.getIO)().emit("dashboard_update");
+    (0, index_js_1.getIO)().to("admin_room").emit("dashboard_update");
     return res.status(200).json(new api_response_js_1.ApiResponse(200, department, "Department updated successfully"));
 });
 exports.deleteDepartment = (0, async_handler_js_1.asyncHandler)(async (req, res) => {
     const { id } = req.params;
     await department_model_js_1.Department.findByIdAndDelete(id);
-    (0, index_js_1.getIO)().emit("dashboard_update");
+    (0, index_js_1.getIO)().to("admin_room").emit("dashboard_update");
     return res.status(200).json(new api_response_js_1.ApiResponse(200, null, "Department deleted successfully"));
 });
 // --- ATTENDANCE MANAGEMENT ---
@@ -602,7 +602,7 @@ exports.createAttendance = (0, async_handler_js_1.asyncHandler)(async (req, res)
     }
     const attendance = await attendance_model_js_1.Attendance.create(data);
     try {
-        (0, index_js_1.getIO)().emit("dashboard_update");
+        (0, index_js_1.getIO)().to("admin_room").emit("dashboard_update");
     }
     catch { }
     return res.status(201).json(new api_response_js_1.ApiResponse(201, attendance, "Attendance record created successfully"));
@@ -626,7 +626,7 @@ exports.updateAttendance = (0, async_handler_js_1.asyncHandler)(async (req, res)
     }
     const attendance = await attendance_model_js_1.Attendance.findByIdAndUpdate(id, data, { new: true });
     try {
-        (0, index_js_1.getIO)().emit("dashboard_update");
+        (0, index_js_1.getIO)().to("admin_room").emit("dashboard_update");
     }
     catch { }
     return res.status(200).json(new api_response_js_1.ApiResponse(200, attendance, "Attendance record updated successfully"));
@@ -644,7 +644,7 @@ exports.deleteAttendance = (0, async_handler_js_1.asyncHandler)(async (req, res)
     }
     await attendance_model_js_1.Attendance.findByIdAndDelete(id);
     try {
-        (0, index_js_1.getIO)().emit("dashboard_update");
+        (0, index_js_1.getIO)().to("admin_room").emit("dashboard_update");
     }
     catch { }
     return res.status(200).json(new api_response_js_1.ApiResponse(200, null, "Attendance record deleted successfully"));
@@ -664,7 +664,7 @@ exports.getAllLeaveRequests = (0, async_handler_js_1.asyncHandler)(async (req, r
 });
 exports.createLeaveRequest = (0, async_handler_js_1.asyncHandler)(async (req, res) => {
     const leave = await leave_request_model_js_1.LeaveRequest.create(req.body);
-    (0, index_js_1.getIO)().emit("dashboard_update");
+    (0, index_js_1.getIO)().to("admin_room").emit("dashboard_update");
     return res.status(201).json(new api_response_js_1.ApiResponse(201, leave, "Leave request created successfully"));
 });
 exports.updateLeaveRequest = (0, async_handler_js_1.asyncHandler)(async (req, res) => {
@@ -674,7 +674,7 @@ exports.updateLeaveRequest = (0, async_handler_js_1.asyncHandler)(async (req, re
         updateData.reviewedBy = req.user.userId;
     }
     const leave = await leave_request_model_js_1.LeaveRequest.findByIdAndUpdate(id, updateData, { new: true });
-    (0, index_js_1.getIO)().emit("dashboard_update");
+    (0, index_js_1.getIO)().to("admin_room").emit("dashboard_update");
     return res.status(200).json(new api_response_js_1.ApiResponse(200, leave, "Leave request updated successfully"));
 });
 exports.deleteLeaveRequest = (0, async_handler_js_1.asyncHandler)(async (req, res) => {
@@ -689,7 +689,7 @@ exports.deleteLeaveRequest = (0, async_handler_js_1.asyncHandler)(async (req, re
         }
     }
     await leave_request_model_js_1.LeaveRequest.findByIdAndDelete(id);
-    (0, index_js_1.getIO)().emit("dashboard_update");
+    (0, index_js_1.getIO)().to("admin_room").emit("dashboard_update");
     return res.status(200).json(new api_response_js_1.ApiResponse(200, null, "Leave request deleted successfully"));
 });
 // --- TASK MANAGEMENT ---
@@ -706,7 +706,7 @@ exports.getAllTasks = (0, async_handler_js_1.asyncHandler)(async (req, res) => {
 });
 exports.createTask = (0, async_handler_js_1.asyncHandler)(async (req, res) => {
     const task = await task_model_js_1.Task.create(req.body);
-    (0, index_js_1.getIO)().emit("dashboard_update");
+    (0, index_js_1.getIO)().to("admin_room").emit("dashboard_update");
     return res.status(201).json(new api_response_js_1.ApiResponse(201, task, "Task created successfully"));
 });
 exports.updateTask = (0, async_handler_js_1.asyncHandler)(async (req, res) => {
@@ -738,7 +738,7 @@ exports.updateTask = (0, async_handler_js_1.asyncHandler)(async (req, res) => {
         throw new api_error_js_1.ApiError(403, "Access denied. You do not have permission to modify these task fields.");
     }
     const task = await task_model_js_1.Task.findByIdAndUpdate(id, { $set: updates }, { new: true });
-    (0, index_js_1.getIO)().emit("dashboard_update");
+    (0, index_js_1.getIO)().to("admin_room").emit("dashboard_update");
     return res.status(200).json(new api_response_js_1.ApiResponse(200, task, "Task updated successfully"));
 });
 exports.deleteTask = (0, async_handler_js_1.asyncHandler)(async (req, res) => {
@@ -752,7 +752,7 @@ exports.deleteTask = (0, async_handler_js_1.asyncHandler)(async (req, res) => {
         }
     }
     await task_model_js_1.Task.findByIdAndDelete(id);
-    (0, index_js_1.getIO)().emit("dashboard_update");
+    (0, index_js_1.getIO)().to("admin_room").emit("dashboard_update");
     return res.status(200).json(new api_response_js_1.ApiResponse(200, null, "Task deleted successfully"));
 });
 // --- PROJECT MANAGEMENT ---
@@ -769,7 +769,7 @@ exports.getAllProjects = (0, async_handler_js_1.asyncHandler)(async (req, res) =
 });
 exports.createProject = (0, async_handler_js_1.asyncHandler)(async (req, res) => {
     const project = await project_model_js_1.Project.create(req.body);
-    (0, index_js_1.getIO)().emit("dashboard_update");
+    (0, index_js_1.getIO)().to("admin_room").emit("dashboard_update");
     return res.status(201).json(new api_response_js_1.ApiResponse(201, project, "Project created successfully"));
 });
 exports.updateProject = (0, async_handler_js_1.asyncHandler)(async (req, res) => {
@@ -801,7 +801,7 @@ exports.updateProject = (0, async_handler_js_1.asyncHandler)(async (req, res) =>
         throw new api_error_js_1.ApiError(403, "Access denied. You do not have permission to update these project fields.");
     }
     const project = await project_model_js_1.Project.findByIdAndUpdate(id, { $set: updates }, { new: true });
-    (0, index_js_1.getIO)().emit("dashboard_update");
+    (0, index_js_1.getIO)().to("admin_room").emit("dashboard_update");
     return res.status(200).json(new api_response_js_1.ApiResponse(200, project, "Project updated successfully"));
 });
 exports.deleteProject = (0, async_handler_js_1.asyncHandler)(async (req, res) => {
@@ -814,7 +814,7 @@ exports.deleteProject = (0, async_handler_js_1.asyncHandler)(async (req, res) =>
         }
     }
     await project_model_js_1.Project.findByIdAndDelete(id);
-    (0, index_js_1.getIO)().emit("dashboard_update");
+    (0, index_js_1.getIO)().to("admin_room").emit("dashboard_update");
     return res.status(200).json(new api_response_js_1.ApiResponse(200, null, "Project deleted successfully"));
 });
 // --- MILESTONE MANAGEMENT (Embedded in Projects) ---
@@ -847,7 +847,7 @@ exports.createMilestone = (0, async_handler_js_1.asyncHandler)(async (req, res) 
         throw new api_error_js_1.ApiError(404, "Project not found");
     project.milestones.push(milestoneData);
     await project.save();
-    (0, index_js_1.getIO)().emit("dashboard_update");
+    (0, index_js_1.getIO)().to("admin_room").emit("dashboard_update");
     return res.status(201).json(new api_response_js_1.ApiResponse(201, project.milestones[project.milestones.length - 1], "Milestone created successfully"));
 });
 exports.updateMilestone = (0, async_handler_js_1.asyncHandler)(async (req, res) => {
@@ -868,7 +868,7 @@ exports.updateMilestone = (0, async_handler_js_1.asyncHandler)(async (req, res) 
     }, { new: true });
     if (!project)
         throw new api_error_js_1.ApiError(404, "Milestone or project not found");
-    (0, index_js_1.getIO)().emit("dashboard_update");
+    (0, index_js_1.getIO)().to("admin_room").emit("dashboard_update");
     return res.status(200).json(new api_response_js_1.ApiResponse(200, null, "Milestone updated successfully"));
 });
 exports.deleteMilestone = (0, async_handler_js_1.asyncHandler)(async (req, res) => {
@@ -884,7 +884,7 @@ exports.deleteMilestone = (0, async_handler_js_1.asyncHandler)(async (req, res) 
     const project = await project_model_js_1.Project.findByIdAndUpdate(projectId, { $pull: { milestones: { _id: id } } }, { new: true });
     if (!project)
         throw new api_error_js_1.ApiError(404, "Project not found");
-    (0, index_js_1.getIO)().emit("dashboard_update");
+    (0, index_js_1.getIO)().to("admin_room").emit("dashboard_update");
     return res.status(200).json(new api_response_js_1.ApiResponse(200, null, "Milestone deleted successfully"));
 });
 // --- INVOICE MANAGEMENT ---
@@ -897,19 +897,19 @@ exports.getAllInvoices = (0, async_handler_js_1.asyncHandler)(async (_req, res) 
 });
 exports.createInvoice = (0, async_handler_js_1.asyncHandler)(async (req, res) => {
     const invoice = await invoice_model_js_1.Invoice.create(req.body);
-    (0, index_js_1.getIO)().emit("dashboard_update");
+    (0, index_js_1.getIO)().to("admin_room").emit("dashboard_update");
     return res.status(201).json(new api_response_js_1.ApiResponse(201, invoice, "Invoice created successfully"));
 });
 exports.updateInvoice = (0, async_handler_js_1.asyncHandler)(async (req, res) => {
     const { id } = req.params;
     const invoice = await invoice_model_js_1.Invoice.findByIdAndUpdate(id, req.body, { new: true });
-    (0, index_js_1.getIO)().emit("dashboard_update");
+    (0, index_js_1.getIO)().to("admin_room").emit("dashboard_update");
     return res.status(200).json(new api_response_js_1.ApiResponse(200, invoice, "Invoice updated successfully"));
 });
 exports.deleteInvoice = (0, async_handler_js_1.asyncHandler)(async (req, res) => {
     const { id } = req.params;
     await invoice_model_js_1.Invoice.findByIdAndDelete(id);
-    (0, index_js_1.getIO)().emit("dashboard_update");
+    (0, index_js_1.getIO)().to("admin_room").emit("dashboard_update");
     return res.status(200).json(new api_response_js_1.ApiResponse(200, null, "Invoice deleted successfully"));
 });
 // --- PAYMENT MANAGEMENT ---
@@ -931,19 +931,19 @@ exports.createPayment = (0, async_handler_js_1.asyncHandler)(async (req, res) =>
             await invoice.save();
         }
     }
-    (0, index_js_1.getIO)().emit("dashboard_update");
+    (0, index_js_1.getIO)().to("admin_room").emit("dashboard_update");
     return res.status(201).json(new api_response_js_1.ApiResponse(201, payment, "Payment created successfully"));
 });
 exports.updatePayment = (0, async_handler_js_1.asyncHandler)(async (req, res) => {
     const { id } = req.params;
     const payment = await payment_model_js_1.Payment.findByIdAndUpdate(id, req.body, { new: true });
-    (0, index_js_1.getIO)().emit("dashboard_update");
+    (0, index_js_1.getIO)().to("admin_room").emit("dashboard_update");
     return res.status(200).json(new api_response_js_1.ApiResponse(200, payment, "Payment updated successfully"));
 });
 exports.deletePayment = (0, async_handler_js_1.asyncHandler)(async (req, res) => {
     const { id } = req.params;
     await payment_model_js_1.Payment.findByIdAndDelete(id);
-    (0, index_js_1.getIO)().emit("dashboard_update");
+    (0, index_js_1.getIO)().to("admin_room").emit("dashboard_update");
     return res.status(200).json(new api_response_js_1.ApiResponse(200, null, "Payment deleted successfully"));
 });
 // --- PROPOSAL MANAGEMENT ---
@@ -956,19 +956,19 @@ exports.getAllProposals = (0, async_handler_js_1.asyncHandler)(async (_req, res)
 });
 exports.createProposal = (0, async_handler_js_1.asyncHandler)(async (req, res) => {
     const proposal = await proposal_model_js_1.Proposal.create(req.body);
-    (0, index_js_1.getIO)().emit("dashboard_update");
+    (0, index_js_1.getIO)().to("admin_room").emit("dashboard_update");
     return res.status(201).json(new api_response_js_1.ApiResponse(201, proposal, "Proposal created successfully"));
 });
 exports.updateProposal = (0, async_handler_js_1.asyncHandler)(async (req, res) => {
     const { id } = req.params;
     const proposal = await proposal_model_js_1.Proposal.findByIdAndUpdate(id, req.body, { new: true });
-    (0, index_js_1.getIO)().emit("dashboard_update");
+    (0, index_js_1.getIO)().to("admin_room").emit("dashboard_update");
     return res.status(200).json(new api_response_js_1.ApiResponse(200, proposal, "Proposal updated successfully"));
 });
 exports.deleteProposal = (0, async_handler_js_1.asyncHandler)(async (req, res) => {
     const { id } = req.params;
     await proposal_model_js_1.Proposal.findByIdAndDelete(id);
-    (0, index_js_1.getIO)().emit("dashboard_update");
+    (0, index_js_1.getIO)().to("admin_room").emit("dashboard_update");
     return res.status(200).json(new api_response_js_1.ApiResponse(200, null, "Proposal deleted successfully"));
 });
 // --- CONTRACT MANAGEMENT ---
@@ -981,19 +981,19 @@ exports.getAllContracts = (0, async_handler_js_1.asyncHandler)(async (_req, res)
 });
 exports.createContract = (0, async_handler_js_1.asyncHandler)(async (req, res) => {
     const contract = await contract_model_js_1.Contract.create(req.body);
-    (0, index_js_1.getIO)().emit("dashboard_update");
+    (0, index_js_1.getIO)().to("admin_room").emit("dashboard_update");
     return res.status(201).json(new api_response_js_1.ApiResponse(201, contract, "Contract created successfully"));
 });
 exports.updateContract = (0, async_handler_js_1.asyncHandler)(async (req, res) => {
     const { id } = req.params;
     const contract = await contract_model_js_1.Contract.findByIdAndUpdate(id, req.body, { new: true });
-    (0, index_js_1.getIO)().emit("dashboard_update");
+    (0, index_js_1.getIO)().to("admin_room").emit("dashboard_update");
     return res.status(200).json(new api_response_js_1.ApiResponse(200, contract, "Contract updated successfully"));
 });
 exports.deleteContract = (0, async_handler_js_1.asyncHandler)(async (req, res) => {
     const { id } = req.params;
     await contract_model_js_1.Contract.findByIdAndDelete(id);
-    (0, index_js_1.getIO)().emit("dashboard_update");
+    (0, index_js_1.getIO)().to("admin_room").emit("dashboard_update");
     return res.status(200).json(new api_response_js_1.ApiResponse(200, null, "Contract deleted successfully"));
 });
 // --- MESSAGES (ContactMessage) MANAGEMENT ---
@@ -1005,13 +1005,13 @@ exports.updateMessageStatus = (0, async_handler_js_1.asyncHandler)(async (req, r
     const { id } = req.params;
     const { isRead, replied } = req.body;
     const message = await contact_message_model_js_1.ContactMessage.findByIdAndUpdate(id, { ...(isRead !== undefined && { isRead }), ...(replied !== undefined && { replied }) }, { new: true });
-    (0, index_js_1.getIO)().emit("dashboard_update");
+    (0, index_js_1.getIO)().to("admin_room").emit("dashboard_update");
     return res.status(200).json(new api_response_js_1.ApiResponse(200, message, "Message updated successfully"));
 });
 exports.deleteMessage = (0, async_handler_js_1.asyncHandler)(async (req, res) => {
     const { id } = req.params;
     await contact_message_model_js_1.ContactMessage.findByIdAndDelete(id);
-    (0, index_js_1.getIO)().emit("dashboard_update");
+    (0, index_js_1.getIO)().to("admin_room").emit("dashboard_update");
     return res.status(200).json(new api_response_js_1.ApiResponse(200, null, "Message deleted successfully"));
 });
 // --- MEETINGS MANAGEMENT ---
@@ -1113,9 +1113,17 @@ exports.createMeeting = (0, async_handler_js_1.asyncHandler)(async (req, res) =>
         }));
     }
     const populatedMeeting = await meeting_model_js_1.Meeting.findById(meeting._id).populate("invitedEmployees", "name email role");
-    // Emit real-time update to all clients
-    (0, index_js_1.getIO)().emit("dashboard_update");
-    (0, index_js_1.getIO)().emit("meeting_scheduled", { meeting: populatedMeeting || meeting });
+    // Emit real-time update to authorized rooms
+    const io = (0, index_js_1.getIO)();
+    io.to("admin_room").emit("dashboard_update");
+    io.to("admin_room").emit("meeting_scheduled", { meeting: populatedMeeting || meeting });
+    if (Array.isArray(meeting.invitedEmployees)) {
+        for (const empUserId of meeting.invitedEmployees) {
+            io.to(`user_${empUserId.toString()}`).emit("meeting_scheduled", {
+                meeting: populatedMeeting || meeting,
+            });
+        }
+    }
     return res.status(201).json(new api_response_js_1.ApiResponse(201, populatedMeeting || meeting, "Meeting created and employees notified successfully"));
 });
 exports.updateMeeting = (0, async_handler_js_1.asyncHandler)(async (req, res) => {
@@ -1127,15 +1135,24 @@ exports.updateMeeting = (0, async_handler_js_1.asyncHandler)(async (req, res) =>
     }
     const meeting = await meeting_model_js_1.Meeting.findByIdAndUpdate(id, updatePayload, { new: true })
         .populate("invitedEmployees", "name email role");
-    (0, index_js_1.getIO)().emit("dashboard_update");
-    (0, index_js_1.getIO)().emit("meeting_updated", { meeting });
+    const io = (0, index_js_1.getIO)();
+    io.to("admin_room").emit("dashboard_update");
+    io.to("admin_room").emit("meeting_updated", { meeting });
+    if (meeting && Array.isArray(meeting.invitedEmployees)) {
+        for (const attendee of meeting.invitedEmployees) {
+            const attendeeId = attendee?._id ? attendee._id.toString() : attendee?.toString();
+            if (attendeeId) {
+                io.to(`user_${attendeeId}`).emit("meeting_updated", { meeting });
+            }
+        }
+    }
     return res.status(200).json(new api_response_js_1.ApiResponse(200, meeting, "Meeting updated successfully"));
 });
 exports.deleteMeeting = (0, async_handler_js_1.asyncHandler)(async (req, res) => {
     const { id } = req.params;
     await meeting_model_js_1.Meeting.findByIdAndDelete(id);
-    (0, index_js_1.getIO)().emit("dashboard_update");
-    (0, index_js_1.getIO)().emit("meeting_deleted", { id });
+    (0, index_js_1.getIO)().to("admin_room").emit("dashboard_update");
+    (0, index_js_1.getIO)().to("admin_room").emit("meeting_deleted", { id });
     return res.status(200).json(new api_response_js_1.ApiResponse(200, null, "Meeting deleted successfully"));
 });
 // --- SUPPORT TICKETS MANAGEMENT ---
@@ -1166,7 +1183,7 @@ exports.updateTicket = (0, async_handler_js_1.asyncHandler)(async (req, res) => 
         }
     }
     const ticket = await ticket_model_js_1.Ticket.findByIdAndUpdate(id, req.body, { new: true });
-    (0, index_js_1.getIO)().emit("dashboard_update");
+    (0, index_js_1.getIO)().to("admin_room").emit("dashboard_update");
     return res.status(200).json(new api_response_js_1.ApiResponse(200, ticket, "Ticket updated successfully"));
 });
 exports.deleteTicket = (0, async_handler_js_1.asyncHandler)(async (req, res) => {
@@ -1181,7 +1198,7 @@ exports.deleteTicket = (0, async_handler_js_1.asyncHandler)(async (req, res) => 
         }
     }
     await ticket_model_js_1.Ticket.findByIdAndDelete(id);
-    (0, index_js_1.getIO)().emit("dashboard_update");
+    (0, index_js_1.getIO)().to("admin_room").emit("dashboard_update");
     return res.status(200).json(new api_response_js_1.ApiResponse(200, null, "Ticket deleted successfully"));
 });
 // --- AUDIT LOGS ---
@@ -1245,7 +1262,7 @@ exports.updateRole = (0, async_handler_js_1.asyncHandler)(async (req, res) => {
     await role.save();
     const updated = await role_model_js_1.Role.findById(id).populate("permissions");
     try {
-        (0, index_js_1.getIO)().emit("dashboard_update");
+        (0, index_js_1.getIO)().to("admin_room").emit("dashboard_update");
     }
     catch { }
     return res.status(200).json(new api_response_js_1.ApiResponse(200, updated, "Role updated successfully"));
@@ -1274,7 +1291,7 @@ exports.createRole = (0, async_handler_js_1.asyncHandler)(async (req, res) => {
         isDefault: !!isDefault,
     });
     try {
-        (0, index_js_1.getIO)().emit("dashboard_update");
+        (0, index_js_1.getIO)().to("admin_room").emit("dashboard_update");
     }
     catch { }
     return res.status(201).json(new api_response_js_1.ApiResponse(201, role, "Role created successfully"));
@@ -1290,7 +1307,7 @@ exports.deleteRole = (0, async_handler_js_1.asyncHandler)(async (req, res) => {
     }
     await role_model_js_1.Role.findByIdAndDelete(id);
     try {
-        (0, index_js_1.getIO)().emit("dashboard_update");
+        (0, index_js_1.getIO)().to("admin_room").emit("dashboard_update");
     }
     catch { }
     return res.status(200).json(new api_response_js_1.ApiResponse(200, null, "Role deleted successfully"));
@@ -1302,19 +1319,19 @@ exports.getAllServices = (0, async_handler_js_1.asyncHandler)(async (_req, res) 
 });
 exports.createService = (0, async_handler_js_1.asyncHandler)(async (req, res) => {
     const service = await service_model_js_1.Service.create(req.body);
-    (0, index_js_1.getIO)().emit("dashboard_update");
+    (0, index_js_1.getIO)().to("admin_room").emit("dashboard_update");
     return res.status(201).json(new api_response_js_1.ApiResponse(201, service, "Service created successfully"));
 });
 exports.updateService = (0, async_handler_js_1.asyncHandler)(async (req, res) => {
     const { id } = req.params;
     const service = await service_model_js_1.Service.findByIdAndUpdate(id, req.body, { new: true });
-    (0, index_js_1.getIO)().emit("dashboard_update");
+    (0, index_js_1.getIO)().to("admin_room").emit("dashboard_update");
     return res.status(200).json(new api_response_js_1.ApiResponse(200, service, "Service updated successfully"));
 });
 exports.deleteService = (0, async_handler_js_1.asyncHandler)(async (req, res) => {
     const { id } = req.params;
     await service_model_js_1.Service.findByIdAndDelete(id);
-    (0, index_js_1.getIO)().emit("dashboard_update");
+    (0, index_js_1.getIO)().to("admin_room").emit("dashboard_update");
     return res.status(200).json(new api_response_js_1.ApiResponse(200, null, "Service deleted successfully"));
 });
 // --- MEDIA ---
@@ -1365,7 +1382,7 @@ exports.deleteMedia = (0, async_handler_js_1.asyncHandler)(async (req, res) => {
         }
     }
     try {
-        (0, index_js_1.getIO)().emit("dashboard_update");
+        (0, index_js_1.getIO)().to("admin_room").emit("dashboard_update");
     }
     catch { }
     return res.status(200).json(new api_response_js_1.ApiResponse(200, null, "Media item deleted successfully"));
@@ -1432,19 +1449,19 @@ exports.getAllCareers = (0, async_handler_js_1.asyncHandler)(async (_req, res) =
 });
 exports.createCareer = (0, async_handler_js_1.asyncHandler)(async (req, res) => {
     const career = await career_model_js_1.Career.create(req.body);
-    (0, index_js_1.getIO)().emit("dashboard_update");
+    (0, index_js_1.getIO)().to("admin_room").emit("dashboard_update");
     return res.status(201).json(new api_response_js_1.ApiResponse(201, career, "Career posting created successfully"));
 });
 exports.updateCareer = (0, async_handler_js_1.asyncHandler)(async (req, res) => {
     const { id } = req.params;
     const career = await career_model_js_1.Career.findByIdAndUpdate(id, req.body, { new: true });
-    (0, index_js_1.getIO)().emit("dashboard_update");
+    (0, index_js_1.getIO)().to("admin_room").emit("dashboard_update");
     return res.status(200).json(new api_response_js_1.ApiResponse(200, career, "Career posting updated successfully"));
 });
 exports.deleteCareer = (0, async_handler_js_1.asyncHandler)(async (req, res) => {
     const { id } = req.params;
     await career_model_js_1.Career.findByIdAndDelete(id);
-    (0, index_js_1.getIO)().emit("dashboard_update");
+    (0, index_js_1.getIO)().to("admin_room").emit("dashboard_update");
     return res.status(200).json(new api_response_js_1.ApiResponse(200, null, "Career posting deleted successfully"));
 });
 // --- ANALYTICS & TELEMETRY ---
@@ -1614,7 +1631,7 @@ exports.updateAdminSiteSettings = (0, async_handler_js_1.asyncHandler)(async (re
         details: { siteName, maintenanceMode },
     });
     try {
-        (0, index_js_1.getIO)().emit("dashboard_update");
+        (0, index_js_1.getIO)().to("admin_room").emit("dashboard_update");
     }
     catch { }
     return res.status(200).json(new api_response_js_1.ApiResponse(200, settings, "Site settings updated successfully"));

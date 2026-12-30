@@ -123,8 +123,10 @@ import { internshipOfferAdminRouter } from "./internship-offer.routes.js";
 import {
   verifyJWT,
   requirePermission,
+  requireRoleOrPermission,
   requireSuperAdmin,
 } from "../middleware/auth.middleware.js";
+import mongoose from "mongoose";
 import { validate } from "../middleware/validate.middleware.js";
 import {
   updateEmployeeAccessSchema,
@@ -356,66 +358,85 @@ router.post("/backup/restore", requireSuperAdmin, restoreEmergencyBackup);
 router.get("/settings", requireSuperAdmin, getAdminSiteSettings);
 router.put("/settings", requireSuperAdmin, updateAdminSiteSettings);
 
-// Admin Real-Time In-App Notifications (scoped strictly to the authenticated user)
-router.get("/notifications", async (req: any, res) => {
-  try {
-    const userId = req.user?.userId;
-    if (!userId) {
-      return res.status(401).json({ success: false, message: "Unauthorized" });
+// Admin Real-Time In-App Notifications (scoped strictly to the authenticated user & authorized admin/staff)
+router.get(
+  "/notifications",
+  requireRoleOrPermission(["SUPER_ADMIN", "ADMIN"], ["dashboard.view"]),
+  async (req: any, res) => {
+    try {
+      const userId = req.user?.userId;
+      if (!userId) {
+        return res.status(401).json({ success: false, message: "Unauthorized" });
+      }
+      const notifications = await Notification.find({ recipientId: userId })
+        .sort({ createdAt: -1 })
+        .limit(25)
+        .lean();
+      const unreadCount = await Notification.countDocuments({
+        recipientId: userId,
+        isRead: false,
+      });
+      return res.json({
+        success: true,
+        data: { notifications, unreadCount },
+      });
+    } catch (error: any) {
+      return res
+        .status(500)
+        .json({ success: false, message: error.message || "Failed to fetch notifications" });
     }
-    const notifications = await Notification.find({ recipientId: userId })
-      .sort({ createdAt: -1 })
-      .limit(25)
-      .lean();
-    const unreadCount = await Notification.countDocuments({
-      recipientId: userId,
-      isRead: false,
-    });
-    return res.json({
-      success: true,
-      data: { notifications, unreadCount },
-    });
-  } catch (error: any) {
-    return res
-      .status(500)
-      .json({ success: false, message: error.message || "Failed to fetch notifications" });
   }
-});
+);
 
-router.patch("/notifications/read-all", async (req: any, res) => {
-  try {
-    const userId = req.user?.userId;
-    if (!userId) {
-      return res.status(401).json({ success: false, message: "Unauthorized" });
+router.patch(
+  "/notifications/read-all",
+  requireRoleOrPermission(["SUPER_ADMIN", "ADMIN"], ["dashboard.view"]),
+  async (req: any, res) => {
+    try {
+      const userId = req.user?.userId;
+      if (!userId) {
+        return res.status(401).json({ success: false, message: "Unauthorized" });
+      }
+      await Notification.updateMany(
+        { recipientId: userId, isRead: false },
+        { $set: { isRead: true } }
+      );
+      return res.json({ success: true });
+    } catch (error: any) {
+      return res
+        .status(500)
+        .json({ success: false, message: error.message || "Failed to mark notifications as read" });
     }
-    await Notification.updateMany(
-      { recipientId: userId, isRead: false },
-      { $set: { isRead: true } }
-    );
-    return res.json({ success: true });
-  } catch (error: any) {
-    return res
-      .status(500)
-      .json({ success: false, message: error.message || "Failed to mark notifications as read" });
   }
-});
+);
 
-router.patch("/notifications/:id/read", async (req: any, res) => {
-  try {
-    const userId = req.user?.userId;
-    if (!userId) {
-      return res.status(401).json({ success: false, message: "Unauthorized" });
+router.patch(
+  "/notifications/:id/read",
+  requireRoleOrPermission(["SUPER_ADMIN", "ADMIN"], ["dashboard.view"]),
+  async (req: any, res) => {
+    try {
+      const userId = req.user?.userId;
+      if (!userId) {
+        return res.status(401).json({ success: false, message: "Unauthorized" });
+      }
+      if (!mongoose.Types.ObjectId.isValid(req.params.id)) {
+        return res.status(400).json({ success: false, message: "Invalid notification ID" });
+      }
+      const updated = await Notification.findOneAndUpdate(
+        { _id: req.params.id, recipientId: userId },
+        { $set: { isRead: true } },
+        { new: true }
+      );
+      if (!updated) {
+        return res.status(404).json({ success: false, message: "Notification not found" });
+      }
+      return res.json({ success: true });
+    } catch (error: any) {
+      return res
+        .status(500)
+        .json({ success: false, message: error.message || "Failed to update notification" });
     }
-    await Notification.findOneAndUpdate(
-      { _id: req.params.id, recipientId: userId },
-      { $set: { isRead: true } }
-    );
-    return res.json({ success: true });
-  } catch (error: any) {
-    return res
-      .status(500)
-      .json({ success: false, message: error.message || "Failed to update notification" });
   }
-});
+);
 
 export default router;

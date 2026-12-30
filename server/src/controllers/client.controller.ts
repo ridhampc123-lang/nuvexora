@@ -113,7 +113,7 @@ export const updateClientTask = asyncHandler(async (req: AuthenticatedRequest, r
 
   const task = await Task.findByIdAndUpdate(id, { status }, { new: true });
   try {
-    getIO().emit("dashboard_update");
+    getIO().to("admin_room").to(`user_${userId}`).emit("dashboard_update");
   } catch {}
 
   return res.status(200).json(new ApiResponse(200, task, "Task updated successfully"));
@@ -143,7 +143,7 @@ export const payClientInvoice = asyncHandler(async (req: AuthenticatedRequest, r
 
   const invoice = await Invoice.findByIdAndUpdate(id, { status: "paid" }, { new: true });
   try {
-    getIO().emit("dashboard_update");
+    getIO().to("admin_room").to(`user_${userId}`).emit("dashboard_update");
   } catch {}
 
   return res.status(200).json(new ApiResponse(200, invoice, "Invoice paid successfully"));
@@ -305,7 +305,7 @@ export const approveClientDeliverable = asyncHandler(async (req: AuthenticatedRe
     await contract.save();
 
     try {
-      getIO().emit("dashboard_update");
+      getIO().to("admin_room").to(`user_${userId}`).emit("dashboard_update");
     } catch {}
 
     return res.status(200).json(new ApiResponse(200, contract, "Contract signed and approved successfully"));
@@ -323,7 +323,7 @@ export const approveClientDeliverable = asyncHandler(async (req: AuthenticatedRe
       milestone.status = "completed";
       await project.save();
       try {
-        getIO().emit("dashboard_update");
+        getIO().to("admin_room").to(`user_${userId}`).emit("dashboard_update");
       } catch {}
       return res.status(200).json(new ApiResponse(200, milestone, "Milestone deliverable approved successfully"));
     }

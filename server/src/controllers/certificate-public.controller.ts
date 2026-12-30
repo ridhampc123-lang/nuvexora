@@ -1,8 +1,8 @@
 import { Request, Response } from "express";
 import crypto from "crypto";
 import fs from "fs";
-import jwt from "jsonwebtoken";
 import mongoose from "mongoose";
+import { verifyAccessToken } from "../helpers/jwt.helper.js";
 import { CertificateCategory } from "../models/certificate-category.model.js";
 import { CertificateService } from "../models/certificate-service.model.js";
 import { CertificateTermsVersion } from "../models/certificate-terms-version.model.js";
@@ -63,9 +63,7 @@ function tryExtractOptionalUserId(req: Request): string | null {
       token = (req as any).cookies.accessToken;
     }
     if (!token) return null;
-    const secret =
-      process.env.JWT_SECRET || "nuvexora_dev_jwt_secret_key_minimum_32_characters_secure";
-    const decoded = jwt.verify(token, secret) as IUserPayload;
+    const decoded = verifyAccessToken(token) as IUserPayload;
     return decoded?.userId || null;
   } catch {
     return null;

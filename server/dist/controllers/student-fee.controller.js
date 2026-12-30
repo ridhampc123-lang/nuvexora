@@ -12,7 +12,7 @@ const student_fee_service_js_1 = require("../services/student-fee.service.js");
 const index_js_1 = require("../socket/index.js");
 function emitFeeUpdate() {
     try {
-        (0, index_js_1.getIO)().emit("dashboard_update", { type: "student_fee_update" });
+        (0, index_js_1.getIO)().to("admin_room").emit("dashboard_update", { type: "student_fee_update" });
     }
     catch { }
 }

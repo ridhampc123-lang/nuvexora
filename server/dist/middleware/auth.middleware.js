@@ -1,13 +1,10 @@
 "use strict";
-var __importDefault = (this && this.__importDefault) || function (mod) {
-    return (mod && mod.__esModule) ? mod : { "default": mod };
-};
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.optionalAuth = exports.requireAdmin = exports.requireSuperAdmin = exports.requireRoleOrPermission = exports.requireAllPermissions = exports.requirePermission = exports.authorizeRoles = exports.authenticateJWT = exports.authorize = exports.requireRole = exports.verifyJWT = void 0;
-const jsonwebtoken_1 = __importDefault(require("jsonwebtoken"));
 const api_error_js_1 = require("../utils/api-error.js");
 const user_model_js_1 = require("../models/user.model.js");
 const permission_service_js_1 = require("../services/permission.service.js");
+const jwt_helper_js_1 = require("../helpers/jwt.helper.js");
 const verifyJWT = async (req, res, next) => {
     try {
         const authHeader = req.headers.authorization;
@@ -18,12 +15,7 @@ const verifyJWT = async (req, res, next) => {
         if (!token) {
             throw new api_error_js_1.ApiError(401, "Authentication required.");
         }
-        const secret = process.env.JWT_SECRET;
-        if (!secret && process.env.NODE_ENV === "production") {
-            throw new api_error_js_1.ApiError(500, "Server security configuration error");
-        }
-        const jwtSecret = secret || "nuvexora_dev_jwt_secret_key_minimum_32_characters_secure";
-        const decoded = jsonwebtoken_1.default.verify(token, jwtSecret);
+        const decoded = (0, jwt_helper_js_1.verifyAccessToken)(token);
         const user = await user_model_js_1.User.findById(decoded.userId).select("status permissionsOverride role email name");
         if (!user || user.status === "soft_deleted") {
             throw new api_error_js_1.ApiError(401, "Account no longer exists.");
@@ -148,8 +140,7 @@ const optionalAuth = async (req, _res, next) => {
             token = req.cookies.accessToken;
         }
         if (token) {
-            const secret = process.env.JWT_SECRET || "nuvexora_dev_jwt_secret_key_minimum_32_characters_secure";
-            const decoded = jsonwebtoken_1.default.verify(token, secret);
+            const decoded = (0, jwt_helper_js_1.verifyAccessToken)(token);
             req.user = decoded;
         }
     }

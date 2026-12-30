@@ -3,11 +3,15 @@ import { asyncHandler } from "../utils/async-handler.js";
 import { ApiResponse } from "../utils/api-response.js";
 import { ApiError } from "../utils/api-error.js";
 import { ChatMessage } from "../models/chat-message.model.js";
-import { getIO } from "../socket/index.js";
+import { authorizeChannelAccess, getIO } from "../socket/index.js";
 
 // GET /api/v1/chat/messages?channelId=...
-export const getChannelMessages = asyncHandler(async (req: Request, res: Response) => {
-  const channelId = (req.query.channelId as string) || "general";
+export const getChannelMessages = asyncHandler(async (req: any, res: Response) => {
+  const channelId = ((req.query.channelId as string) || "general").trim();
+  const allowed = await authorizeChannelAccess(req.user, channelId);
+  if (!allowed) {
+    throw new ApiError(403, "Access denied to this chat channel");
+  }
 
   // Fetch real messages from database
   const messages = await ChatMessage.find({ channelId }).sort({ createdAt: 1 });
@@ -21,6 +25,12 @@ export const sendChatMessage = asyncHandler(async (req: any, res: Response) => {
 
   if (!channelId || !text) {
     throw new ApiError(400, "channelId and text are required");
+  }
+
+  const cleanChannelId = String(channelId).trim();
+  const allowed = await authorizeChannelAccess(req.user, cleanChannelId);
+  if (!allowed) {
+    throw new ApiError(403, "Access denied to send messages in this channel");
   }
 
   // Derive sender identity strictly from authenticated JWT context

@@ -244,7 +244,7 @@ router.post("/my/check-in", requirePermission("attendance.create", "attendance.v
     }
 
     try {
-      getIO().emit("dashboard_update");
+      getIO().to("admin_room").to(`user_${req.user.userId}`).emit("dashboard_update");
     } catch {}
 
     return res.json({
@@ -297,7 +297,7 @@ router.post("/my/check-out", requirePermission("attendance.create", "attendance.
     }
 
     try {
-      getIO().emit("dashboard_update");
+      getIO().to("admin_room").to(`user_${req.user.userId}`).emit("dashboard_update");
     } catch {}
 
     return res.json({
@@ -348,7 +348,7 @@ router.post("/my/leave-requests", requirePermission("leave.create"), async (req:
     });
 
     try {
-      getIO().emit("dashboard_update");
+      getIO().to("admin_room").to(`user_${req.user.userId}`).emit("dashboard_update");
     } catch {}
 
     return res.status(201).json({
@@ -417,7 +417,7 @@ router.post("/my/tickets", requirePermission("support.edit", "support.view"), as
     });
 
     try {
-      getIO().emit("dashboard_update");
+      getIO().to("admin_room").to(`user_${req.user.userId}`).emit("dashboard_update");
     } catch {}
 
     return res.status(201).json({

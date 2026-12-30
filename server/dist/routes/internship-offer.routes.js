@@ -255,7 +255,7 @@ exports.internshipOfferPublicRouter.get("/:offerNumber/pdf", async (req, res) =>
     }
 });
 // --- ADMIN ROUTES (auth middleware already applied by parent admin router) ---
-exports.internshipOfferAdminRouter.get("/config", (0, auth_middleware_js_1.requirePermission)("certificates.view", "certificates.config"), async (_req, res) => {
+exports.internshipOfferAdminRouter.get("/config", (0, auth_middleware_js_1.requirePermission)("offer_letters.view", "offer_letters.config", "certificates.view", "certificates.config"), async (_req, res) => {
     try {
         const config = await (0, internship_offer_config_model_js_1.getOrCreateInternshipOfferConfig)();
         return res.json({ success: true, data: config });
@@ -264,7 +264,7 @@ exports.internshipOfferAdminRouter.get("/config", (0, auth_middleware_js_1.requi
         return res.status(500).json({ success: false, message: error.message || "Failed to fetch config" });
     }
 });
-exports.internshipOfferAdminRouter.put("/config", (0, auth_middleware_js_1.requirePermission)("certificates.config"), async (req, res) => {
+exports.internshipOfferAdminRouter.put("/config", (0, auth_middleware_js_1.requirePermission)("offer_letters.config", "certificates.config"), async (req, res) => {
     try {
         const config = await (0, internship_offer_config_model_js_1.getOrCreateInternshipOfferConfig)();
         const { courses, durations, timeSlots, allowOnline, allowOffline, officeAddress, signatoryName, signatoryTitle, organizationName, isAcceptingApplications, } = req.body || {};
@@ -300,7 +300,7 @@ exports.internshipOfferAdminRouter.put("/config", (0, auth_middleware_js_1.requi
         return res.status(500).json({ success: false, message: error.message || "Failed to update config" });
     }
 });
-exports.internshipOfferAdminRouter.get("/", (0, auth_middleware_js_1.requirePermission)("certificates.view"), async (req, res) => {
+exports.internshipOfferAdminRouter.get("/", (0, auth_middleware_js_1.requirePermission)("offer_letters.view", "certificates.view"), async (req, res) => {
     try {
         const search = String(req.query.search || "").trim();
         const status = String(req.query.status || "").trim();
@@ -325,7 +325,7 @@ exports.internshipOfferAdminRouter.get("/", (0, auth_middleware_js_1.requirePerm
         return res.status(500).json({ success: false, message: error.message || "Failed to list offer letters" });
     }
 });
-exports.internshipOfferAdminRouter.post("/", (0, auth_middleware_js_1.requirePermission)("certificates.edit", "certificates.config"), async (req, res) => {
+exports.internshipOfferAdminRouter.post("/", (0, auth_middleware_js_1.requirePermission)("offer_letters.edit", "offer_letters.config", "certificates.edit", "certificates.config"), async (req, res) => {
     try {
         const { studentName, email, phone, collegeName, semester, fieldOfStudy, courseName, durationLabel, durationDays, mode, showModeOnLetter, timeSlot, startDate, endDate, amountInr, paymentStatus, notes, } = req.body || {};
         if (!studentName ||
@@ -385,7 +385,7 @@ exports.internshipOfferAdminRouter.post("/", (0, auth_middleware_js_1.requirePer
         });
     }
 });
-exports.internshipOfferAdminRouter.patch("/:id", (0, auth_middleware_js_1.requirePermission)("certificates.edit", "certificates.config"), async (req, res) => {
+exports.internshipOfferAdminRouter.patch("/:id", (0, auth_middleware_js_1.requirePermission)("offer_letters.edit", "offer_letters.config", "certificates.edit", "certificates.config"), async (req, res) => {
     try {
         const offer = await internship_offer_model_js_1.InternshipOffer.findById(req.params.id);
         if (!offer) {
@@ -431,7 +431,7 @@ exports.internshipOfferAdminRouter.patch("/:id", (0, auth_middleware_js_1.requir
         return res.status(500).json({ success: false, message: error.message || "Failed to update offer letter" });
     }
 });
-exports.internshipOfferAdminRouter.get("/:id/pdf", (0, auth_middleware_js_1.requirePermission)("certificates.view"), async (req, res) => {
+exports.internshipOfferAdminRouter.get("/:id/pdf", (0, auth_middleware_js_1.requirePermission)("offer_letters.view", "certificates.view"), async (req, res) => {
     try {
         const offer = await internship_offer_model_js_1.InternshipOffer.findById(req.params.id);
         if (!offer) {
@@ -476,7 +476,7 @@ exports.internshipOfferAdminRouter.get("/:id/pdf", (0, auth_middleware_js_1.requ
         return res.status(500).json({ success: false, message: error.message || "Failed to generate PDF" });
     }
 });
-exports.internshipOfferAdminRouter.delete("/:id", (0, auth_middleware_js_1.requirePermission)("certificates.config"), async (req, res) => {
+exports.internshipOfferAdminRouter.delete("/:id", (0, auth_middleware_js_1.requirePermission)("offer_letters.config", "certificates.config"), async (req, res) => {
     try {
         await internship_offer_model_js_1.InternshipOffer.findByIdAndDelete(req.params.id);
         return res.json({ success: true, message: "Offer letter deleted." });

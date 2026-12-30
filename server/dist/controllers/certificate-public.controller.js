@@ -6,8 +6,8 @@ Object.defineProperty(exports, "__esModule", { value: true });
 exports.submitGuestCorrectionRequest = exports.downloadGuestCertificatePdf = exports.guestApplicationLookup = exports.verifyPublicCertificate = exports.handleCertificateRazorpayWebhook = exports.recordCertificatePaymentFailure = exports.verifyCertificatePayment = exports.createCertificateOrder = exports.submitCertificateApplication = exports.getCertificateCatalog = void 0;
 const crypto_1 = __importDefault(require("crypto"));
 const fs_1 = __importDefault(require("fs"));
-const jsonwebtoken_1 = __importDefault(require("jsonwebtoken"));
 const mongoose_1 = __importDefault(require("mongoose"));
+const jwt_helper_js_1 = require("../helpers/jwt.helper.js");
 const certificate_category_model_js_1 = require("../models/certificate-category.model.js");
 const certificate_service_model_js_1 = require("../models/certificate-service.model.js");
 const certificate_terms_version_model_js_1 = require("../models/certificate-terms-version.model.js");
@@ -52,8 +52,7 @@ function tryExtractOptionalUserId(req) {
         }
         if (!token)
             return null;
-        const secret = process.env.JWT_SECRET || "nuvexora_dev_jwt_secret_key_minimum_32_characters_secure";
-        const decoded = jsonwebtoken_1.default.verify(token, secret);
+        const decoded = (0, jwt_helper_js_1.verifyAccessToken)(token);
         return decoded?.userId || null;
     }
     catch {

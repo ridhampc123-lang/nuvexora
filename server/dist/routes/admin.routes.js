@@ -15,6 +15,7 @@ const admin_income_controller_js_1 = require("../controllers/admin-income.contro
 const notification_model_js_1 = require("../models/notification.model.js");
 const internship_offer_routes_js_1 = require("./internship-offer.routes.js");
 const auth_middleware_js_1 = require("../middleware/auth.middleware.js");
+const mongoose_1 = __importDefault(require("mongoose"));
 const validate_middleware_js_1 = require("../middleware/validate.middleware.js");
 const access_validation_js_1 = require("../validations/access.validation.js");
 const recruitment_admin_routes_js_1 = __importDefault(require("./recruitment-admin.routes.js"));
@@ -187,8 +188,8 @@ router.post("/backup/restore", auth_middleware_js_1.requireSuperAdmin, pricing_c
 // Global Site Settings CMS (Super Admin Only)
 router.get("/settings", auth_middleware_js_1.requireSuperAdmin, admin_controller_js_1.getAdminSiteSettings);
 router.put("/settings", auth_middleware_js_1.requireSuperAdmin, admin_controller_js_1.updateAdminSiteSettings);
-// Admin Real-Time In-App Notifications (scoped strictly to the authenticated user)
-router.get("/notifications", async (req, res) => {
+// Admin Real-Time In-App Notifications (scoped strictly to the authenticated user & authorized admin/staff)
+router.get("/notifications", (0, auth_middleware_js_1.requireRoleOrPermission)(["SUPER_ADMIN", "ADMIN"], ["dashboard.view"]), async (req, res) => {
     try {
         const userId = req.user?.userId;
         if (!userId) {
@@ -213,7 +214,7 @@ router.get("/notifications", async (req, res) => {
             .json({ success: false, message: error.message || "Failed to fetch notifications" });
     }
 });
-router.patch("/notifications/read-all", async (req, res) => {
+router.patch("/notifications/read-all", (0, auth_middleware_js_1.requireRoleOrPermission)(["SUPER_ADMIN", "ADMIN"], ["dashboard.view"]), async (req, res) => {
     try {
         const userId = req.user?.userId;
         if (!userId) {
@@ -228,13 +229,19 @@ router.patch("/notifications/read-all", async (req, res) => {
             .json({ success: false, message: error.message || "Failed to mark notifications as read" });
     }
 });
-router.patch("/notifications/:id/read", async (req, res) => {
+router.patch("/notifications/:id/read", (0, auth_middleware_js_1.requireRoleOrPermission)(["SUPER_ADMIN", "ADMIN"], ["dashboard.view"]), async (req, res) => {
     try {
         const userId = req.user?.userId;
         if (!userId) {
             return res.status(401).json({ success: false, message: "Unauthorized" });
         }
-        await notification_model_js_1.Notification.findOneAndUpdate({ _id: req.params.id, recipientId: userId }, { $set: { isRead: true } });
+        if (!mongoose_1.default.Types.ObjectId.isValid(req.params.id)) {
+            return res.status(400).json({ success: false, message: "Invalid notification ID" });
+        }
+        const updated = await notification_model_js_1.Notification.findOneAndUpdate({ _id: req.params.id, recipientId: userId }, { $set: { isRead: true } }, { new: true });
+        if (!updated) {
+            return res.status(404).json({ success: false, message: "Notification not found" });
+        }
         return res.json({ success: true });
     }
     catch (error) {

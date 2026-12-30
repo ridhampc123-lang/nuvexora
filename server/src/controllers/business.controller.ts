@@ -15,7 +15,7 @@ export const getDealsPipeline = asyncHandler(async (_req: Request, res: Response
 
 export const createDeal = asyncHandler(async (req: Request, res: Response) => {
   const deal = await Deal.create(req.body);
-  getIO().emit("dashboard_update");
+  getIO().to("admin_room").to("staff_room").emit("dashboard_update");
   return res.status(201).json(new ApiResponse(201, deal, "Deal created successfully"));
 });
 
@@ -23,7 +23,7 @@ export const updateDealStatus = asyncHandler(async (req: Request, res: Response)
   const { id } = req.params;
   const { stage, probability } = req.body;
   const deal = await Deal.findByIdAndUpdate(id, { stage, probability }, { new: true });
-  getIO().emit("dashboard_update");
+  getIO().to("admin_room").to("staff_room").emit("dashboard_update");
   return res.status(200).json(new ApiResponse(200, deal, "Deal updated successfully"));
 });
 

@@ -6,6 +6,8 @@ Object.defineProperty(exports, "__esModule", { value: true });
 const dotenv_1 = __importDefault(require("dotenv"));
 dotenv_1.default.config();
 const http_1 = require("http");
+const security_config_js_1 = require("./config/security.config.js");
+(0, security_config_js_1.validateProductionSecurityConfig)();
 const app_js_1 = require("./app.js");
 const db_js_1 = require("./config/db.js");
 const index_js_1 = require("./socket/index.js");

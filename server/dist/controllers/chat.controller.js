@@ -8,7 +8,11 @@ const chat_message_model_js_1 = require("../models/chat-message.model.js");
 const index_js_1 = require("../socket/index.js");
 // GET /api/v1/chat/messages?channelId=...
 exports.getChannelMessages = (0, async_handler_js_1.asyncHandler)(async (req, res) => {
-    const channelId = req.query.channelId || "general";
+    const channelId = (req.query.channelId || "general").trim();
+    const allowed = await (0, index_js_1.authorizeChannelAccess)(req.user, channelId);
+    if (!allowed) {
+        throw new api_error_js_1.ApiError(403, "Access denied to this chat channel");
+    }
     // Fetch real messages from database
     const messages = await chat_message_model_js_1.ChatMessage.find({ channelId }).sort({ createdAt: 1 });
     return res.status(200).json(new api_response_js_1.ApiResponse(200, messages, "Chat messages retrieved successfully"));
@@ -18,6 +22,11 @@ exports.sendChatMessage = (0, async_handler_js_1.asyncHandler)(async (req, res) 
     const { channelId, text, attachmentName, attachmentUrl } = req.body;
     if (!channelId || !text) {
         throw new api_error_js_1.ApiError(400, "channelId and text are required");
+    }
+    const cleanChannelId = String(channelId).trim();
+    const allowed = await (0, index_js_1.authorizeChannelAccess)(req.user, cleanChannelId);
+    if (!allowed) {
+        throw new api_error_js_1.ApiError(403, "Access denied to send messages in this channel");
     }
     // Derive sender identity strictly from authenticated JWT context
     const authUser = req.user;

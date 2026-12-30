@@ -58,7 +58,7 @@ async function notifyAdminsOfCareerAssistance(title, message, link, type = "succ
             })));
         }
         try {
-            (0, index_js_1.getIO)().emit("dashboard_update", { type: "career_assistance_update" });
+            (0, index_js_1.getIO)().to("admin_room").emit("dashboard_update", { type: "career_assistance_update" });
         }
         catch { }
     }

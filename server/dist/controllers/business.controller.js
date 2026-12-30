@@ -14,14 +14,14 @@ exports.getDealsPipeline = (0, async_handler_js_1.asyncHandler)(async (_req, res
 });
 exports.createDeal = (0, async_handler_js_1.asyncHandler)(async (req, res) => {
     const deal = await deal_model_js_1.Deal.create(req.body);
-    (0, index_js_1.getIO)().emit("dashboard_update");
+    (0, index_js_1.getIO)().to("admin_room").to("staff_room").emit("dashboard_update");
     return res.status(201).json(new api_response_js_1.ApiResponse(201, deal, "Deal created successfully"));
 });
 exports.updateDealStatus = (0, async_handler_js_1.asyncHandler)(async (req, res) => {
     const { id } = req.params;
     const { stage, probability } = req.body;
     const deal = await deal_model_js_1.Deal.findByIdAndUpdate(id, { stage, probability }, { new: true });
-    (0, index_js_1.getIO)().emit("dashboard_update");
+    (0, index_js_1.getIO)().to("admin_room").to("staff_room").emit("dashboard_update");
     return res.status(200).json(new api_response_js_1.ApiResponse(200, deal, "Deal updated successfully"));
 });
 exports.getEmployees = (0, async_handler_js_1.asyncHandler)(async (_req, res) => {

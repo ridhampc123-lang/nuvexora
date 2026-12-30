@@ -45,7 +45,7 @@ export const updateLeadStatus = asyncHandler(async (req: Request, res: Response)
     throw new ApiError(404, "Lead not found");
   }
   try {
-    getIO().emit("dashboard_update");
+    getIO().to("admin_room").emit("dashboard_update");
   } catch {}
 
   return res.status(200).json(new ApiResponse(200, lead, "Lead status updated successfully"));
@@ -58,7 +58,7 @@ export const deleteLead = asyncHandler(async (req: Request, res: Response) => {
     throw new ApiError(404, "Lead not found");
   }
   try {
-    getIO().emit("dashboard_update");
+    getIO().to("admin_room").emit("dashboard_update");
   } catch {}
 
   return res.status(200).json(new ApiResponse(200, null, "Lead deleted successfully"));

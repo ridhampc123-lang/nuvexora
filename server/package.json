@@ -14,7 +14,8 @@
     "verify:rbac": "tsx src/scripts/verify-rbac-integrity.ts",
     "test:rbac": "tsx src/scripts/test-rbac-security.ts",
     "test:career-assistance": "tsx src/scripts/test-career-assistance.ts",
-    "test:certificates": "tsx src/scripts/test-certificates.ts"
+    "test:certificates": "tsx src/scripts/test-certificates.ts",
+    "test:security": "tsx src/scripts/test-security-hardening.ts"
   },
   "dependencies": {
     "bcryptjs": "^3.0.3",

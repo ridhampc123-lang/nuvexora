@@ -130,7 +130,7 @@ export const uploadMediaImage = asyncHandler(async (req: AuthenticatedRequest, r
       });
 
       try {
-        getIO().emit("dashboard_update");
+        getIO().to("admin_room").emit("dashboard_update");
       } catch {}
 
       return res.status(200).json(
@@ -182,7 +182,7 @@ export const uploadMediaImage = asyncHandler(async (req: AuthenticatedRequest, r
     });
 
     try {
-      getIO().emit("dashboard_update");
+      getIO().to("admin_room").emit("dashboard_update");
     } catch {}
 
     return res.status(200).json(new ApiResponse(200, { url: fullUrl, media: mediaDoc }, "Asset uploaded and stored securely"));
@@ -348,7 +348,7 @@ export const deleteUser = asyncHandler(async (req: any, res: Response) => {
   });
 
   try {
-    getIO().emit("dashboard_update");
+    getIO().to("admin_room").emit("dashboard_update");
   } catch {}
 
   return res.status(200).json(new ApiResponse(200, null, "User permanently deleted from root database"));
@@ -403,7 +403,7 @@ export const sendLeadMeetingLink = asyncHandler(async (req: Request, res: Respon
   });
 
   try {
-    getIO().emit("dashboard_update");
+    getIO().to("admin_room").emit("dashboard_update");
   } catch {}
 
   return res.status(200).json(new ApiResponse(200, lead, "Google Meet / Meeting link sent to client email successfully"));
@@ -435,7 +435,7 @@ export const createClient = asyncHandler(async (req: Request, res: Response) => 
     name: ownerName || clientName,
     company: companyName
   });
-  getIO().emit("dashboard_update");
+  getIO().to("admin_room").emit("dashboard_update");
   return res.status(201).json(new ApiResponse(201, client, "Client created and activation email sent successfully"));
 });
 
@@ -449,7 +449,7 @@ export const updateClient = asyncHandler(async (req: Request, res: Response) => 
     updateData.company = updateData.companyName;
   }
   const client = await ClientAccount.findByIdAndUpdate(id, updateData, { new: true });
-  getIO().emit("dashboard_update");
+  getIO().to("admin_room").emit("dashboard_update");
   return res.status(200).json(new ApiResponse(200, client, "Client updated successfully"));
 });
 
@@ -478,7 +478,7 @@ export const deleteClient = asyncHandler(async (req: Request, res: Response) => 
   // Delete the client account profile
   await ClientAccount.findByIdAndDelete(id);
 
-  getIO().emit("dashboard_update");
+  getIO().to("admin_room").emit("dashboard_update");
   return res.status(200).json(new ApiResponse(200, null, "Client and associated user deleted successfully"));
 });
 
@@ -560,7 +560,7 @@ export const createEmployee = asyncHandler(async (req: Request, res: Response) =
   });
   
   try {
-    getIO().emit("dashboard_update");
+    getIO().to("admin_room").emit("dashboard_update");
   } catch {}
   return res.status(201).json(new ApiResponse(201, employee, "Employee created and activation email sent successfully"));
 });
@@ -638,7 +638,7 @@ export const updateEmployee = asyncHandler(async (req: AuthenticatedRequest, res
     throw new ApiError(404, "Employee not found");
   }
   try {
-    getIO().emit("dashboard_update");
+    getIO().to("admin_room").emit("dashboard_update");
   } catch {}
   return res.status(200).json(new ApiResponse(200, sanitizeEmployeeForCaller(employee.toObject(), req), "Employee updated successfully"));
 });
@@ -661,7 +661,7 @@ export const deleteEmployee = asyncHandler(async (req: Request, res: Response) =
   // Delete the employee profile
   await Employee.findByIdAndDelete(id);
 
-  getIO().emit("dashboard_update");
+  getIO().to("admin_room").emit("dashboard_update");
   return res.status(200).json(new ApiResponse(200, null, "Employee and associated user deleted successfully"));
 });
 
@@ -674,21 +674,21 @@ export const getAllDepartments = asyncHandler(async (_req: Request, res: Respons
 
 export const createDepartment = asyncHandler(async (req: Request, res: Response) => {
   const department = await Department.create(req.body);
-  getIO().emit("dashboard_update");
+  getIO().to("admin_room").emit("dashboard_update");
   return res.status(201).json(new ApiResponse(201, department, "Department created successfully"));
 });
 
 export const updateDepartment = asyncHandler(async (req: Request, res: Response) => {
   const { id } = req.params;
   const department = await Department.findByIdAndUpdate(id, req.body, { new: true });
-  getIO().emit("dashboard_update");
+  getIO().to("admin_room").emit("dashboard_update");
   return res.status(200).json(new ApiResponse(200, department, "Department updated successfully"));
 });
 
 export const deleteDepartment = asyncHandler(async (req: Request, res: Response) => {
   const { id } = req.params;
   await Department.findByIdAndDelete(id);
-  getIO().emit("dashboard_update");
+  getIO().to("admin_room").emit("dashboard_update");
   return res.status(200).json(new ApiResponse(200, null, "Department deleted successfully"));
 });
 
@@ -718,7 +718,7 @@ export const createAttendance = asyncHandler(async (req: Request, res: Response)
   }
   const attendance = await Attendance.create(data);
   try {
-    getIO().emit("dashboard_update");
+    getIO().to("admin_room").emit("dashboard_update");
   } catch {}
   return res.status(201).json(new ApiResponse(201, attendance, "Attendance record created successfully"));
 });
@@ -741,7 +741,7 @@ export const updateAttendance = asyncHandler(async (req: AuthenticatedRequest, r
   }
   const attendance = await Attendance.findByIdAndUpdate(id, data, { new: true });
   try {
-    getIO().emit("dashboard_update");
+    getIO().to("admin_room").emit("dashboard_update");
   } catch {}
   return res.status(200).json(new ApiResponse(200, attendance, "Attendance record updated successfully"));
 });
@@ -758,7 +758,7 @@ export const deleteAttendance = asyncHandler(async (req: AuthenticatedRequest, r
   }
   await Attendance.findByIdAndDelete(id);
   try {
-    getIO().emit("dashboard_update");
+    getIO().to("admin_room").emit("dashboard_update");
   } catch {}
   return res.status(200).json(new ApiResponse(200, null, "Attendance record deleted successfully"));
 });
@@ -780,7 +780,7 @@ export const getAllLeaveRequests = asyncHandler(async (req: AuthenticatedRequest
 
 export const createLeaveRequest = asyncHandler(async (req: Request, res: Response) => {
   const leave = await LeaveRequest.create(req.body);
-  getIO().emit("dashboard_update");
+  getIO().to("admin_room").emit("dashboard_update");
   return res.status(201).json(new ApiResponse(201, leave, "Leave request created successfully"));
 });
 
@@ -792,7 +792,7 @@ export const updateLeaveRequest = asyncHandler(async (req: AuthenticatedRequest,
   }
   
   const leave = await LeaveRequest.findByIdAndUpdate(id, updateData, { new: true });
-  getIO().emit("dashboard_update");
+  getIO().to("admin_room").emit("dashboard_update");
   return res.status(200).json(new ApiResponse(200, leave, "Leave request updated successfully"));
 });
 
@@ -807,7 +807,7 @@ export const deleteLeaveRequest = asyncHandler(async (req: AuthenticatedRequest,
     }
   }
   await LeaveRequest.findByIdAndDelete(id);
-  getIO().emit("dashboard_update");
+  getIO().to("admin_room").emit("dashboard_update");
   return res.status(200).json(new ApiResponse(200, null, "Leave request deleted successfully"));
 });
 
@@ -827,7 +827,7 @@ export const getAllTasks = asyncHandler(async (req: AuthenticatedRequest, res: R
 
 export const createTask = asyncHandler(async (req: Request, res: Response) => {
   const task = await Task.create(req.body);
-  getIO().emit("dashboard_update");
+  getIO().to("admin_room").emit("dashboard_update");
   return res.status(201).json(new ApiResponse(201, task, "Task created successfully"));
 });
 
@@ -860,7 +860,7 @@ export const updateTask = asyncHandler(async (req: AuthenticatedRequest, res: Re
   }
 
   const task = await Task.findByIdAndUpdate(id, { $set: updates }, { new: true });
-  getIO().emit("dashboard_update");
+  getIO().to("admin_room").emit("dashboard_update");
   return res.status(200).json(new ApiResponse(200, task, "Task updated successfully"));
 });
 
@@ -876,7 +876,7 @@ export const deleteTask = asyncHandler(async (req: AuthenticatedRequest, res: Re
   }
 
   await Task.findByIdAndDelete(id);
-  getIO().emit("dashboard_update");
+  getIO().to("admin_room").emit("dashboard_update");
   return res.status(200).json(new ApiResponse(200, null, "Task deleted successfully"));
 });
 
@@ -896,7 +896,7 @@ export const getAllProjects = asyncHandler(async (req: AuthenticatedRequest, res
 
 export const createProject = asyncHandler(async (req: Request, res: Response) => {
   const project = await Project.create(req.body);
-  getIO().emit("dashboard_update");
+  getIO().to("admin_room").emit("dashboard_update");
   return res.status(201).json(new ApiResponse(201, project, "Project created successfully"));
 });
 
@@ -929,7 +929,7 @@ export const updateProject = asyncHandler(async (req: AuthenticatedRequest, res:
   }
 
   const project = await Project.findByIdAndUpdate(id, { $set: updates }, { new: true });
-  getIO().emit("dashboard_update");
+  getIO().to("admin_room").emit("dashboard_update");
   return res.status(200).json(new ApiResponse(200, project, "Project updated successfully"));
 });
 
@@ -943,7 +943,7 @@ export const deleteProject = asyncHandler(async (req: AuthenticatedRequest, res:
     }
   }
   await Project.findByIdAndDelete(id);
-  getIO().emit("dashboard_update");
+  getIO().to("admin_room").emit("dashboard_update");
   return res.status(200).json(new ApiResponse(200, null, "Project deleted successfully"));
 });
 
@@ -983,7 +983,7 @@ export const createMilestone = asyncHandler(async (req: AuthenticatedRequest, re
   project.milestones.push(milestoneData);
   await project.save();
   
-  getIO().emit("dashboard_update");
+  getIO().to("admin_room").emit("dashboard_update");
   return res.status(201).json(new ApiResponse(201, project.milestones[project.milestones.length - 1], "Milestone created successfully"));
 });
 
@@ -1011,7 +1011,7 @@ export const updateMilestone = asyncHandler(async (req: AuthenticatedRequest, re
   
   if (!project) throw new ApiError(404, "Milestone or project not found");
   
-  getIO().emit("dashboard_update");
+  getIO().to("admin_room").emit("dashboard_update");
   return res.status(200).json(new ApiResponse(200, null, "Milestone updated successfully"));
 });
 
@@ -1034,7 +1034,7 @@ export const deleteMilestone = asyncHandler(async (req: AuthenticatedRequest, re
   
   if (!project) throw new ApiError(404, "Project not found");
   
-  getIO().emit("dashboard_update");
+  getIO().to("admin_room").emit("dashboard_update");
   return res.status(200).json(new ApiResponse(200, null, "Milestone deleted successfully"));
 });
 
@@ -1050,21 +1050,21 @@ export const getAllInvoices = asyncHandler(async (_req: Request, res: Response) 
 
 export const createInvoice = asyncHandler(async (req: Request, res: Response) => {
   const invoice = await Invoice.create(req.body);
-  getIO().emit("dashboard_update");
+  getIO().to("admin_room").emit("dashboard_update");
   return res.status(201).json(new ApiResponse(201, invoice, "Invoice created successfully"));
 });
 
 export const updateInvoice = asyncHandler(async (req: Request, res: Response) => {
   const { id } = req.params;
   const invoice = await Invoice.findByIdAndUpdate(id, req.body, { new: true });
-  getIO().emit("dashboard_update");
+  getIO().to("admin_room").emit("dashboard_update");
   return res.status(200).json(new ApiResponse(200, invoice, "Invoice updated successfully"));
 });
 
 export const deleteInvoice = asyncHandler(async (req: Request, res: Response) => {
   const { id } = req.params;
   await Invoice.findByIdAndDelete(id);
-  getIO().emit("dashboard_update");
+  getIO().to("admin_room").emit("dashboard_update");
   return res.status(200).json(new ApiResponse(200, null, "Invoice deleted successfully"));
 });
 
@@ -1091,21 +1091,21 @@ export const createPayment = asyncHandler(async (req: Request, res: Response) =>
     }
   }
 
-  getIO().emit("dashboard_update");
+  getIO().to("admin_room").emit("dashboard_update");
   return res.status(201).json(new ApiResponse(201, payment, "Payment created successfully"));
 });
 
 export const updatePayment = asyncHandler(async (req: Request, res: Response) => {
   const { id } = req.params;
   const payment = await Payment.findByIdAndUpdate(id, req.body, { new: true });
-  getIO().emit("dashboard_update");
+  getIO().to("admin_room").emit("dashboard_update");
   return res.status(200).json(new ApiResponse(200, payment, "Payment updated successfully"));
 });
 
 export const deletePayment = asyncHandler(async (req: Request, res: Response) => {
   const { id } = req.params;
   await Payment.findByIdAndDelete(id);
-  getIO().emit("dashboard_update");
+  getIO().to("admin_room").emit("dashboard_update");
   return res.status(200).json(new ApiResponse(200, null, "Payment deleted successfully"));
 });
 
@@ -1121,21 +1121,21 @@ export const getAllProposals = asyncHandler(async (_req: Request, res: Response)
 
 export const createProposal = asyncHandler(async (req: Request, res: Response) => {
   const proposal = await Proposal.create(req.body);
-  getIO().emit("dashboard_update");
+  getIO().to("admin_room").emit("dashboard_update");
   return res.status(201).json(new ApiResponse(201, proposal, "Proposal created successfully"));
 });
 
 export const updateProposal = asyncHandler(async (req: Request, res: Response) => {
   const { id } = req.params;
   const proposal = await Proposal.findByIdAndUpdate(id, req.body, { new: true });
-  getIO().emit("dashboard_update");
+  getIO().to("admin_room").emit("dashboard_update");
   return res.status(200).json(new ApiResponse(200, proposal, "Proposal updated successfully"));
 });
 
 export const deleteProposal = asyncHandler(async (req: Request, res: Response) => {
   const { id } = req.params;
   await Proposal.findByIdAndDelete(id);
-  getIO().emit("dashboard_update");
+  getIO().to("admin_room").emit("dashboard_update");
   return res.status(200).json(new ApiResponse(200, null, "Proposal deleted successfully"));
 });
 
@@ -1151,21 +1151,21 @@ export const getAllContracts = asyncHandler(async (_req: Request, res: Response)
 
 export const createContract = asyncHandler(async (req: Request, res: Response) => {
   const contract = await Contract.create(req.body);
-  getIO().emit("dashboard_update");
+  getIO().to("admin_room").emit("dashboard_update");
   return res.status(201).json(new ApiResponse(201, contract, "Contract created successfully"));
 });
 
 export const updateContract = asyncHandler(async (req: Request, res: Response) => {
   const { id } = req.params;
   const contract = await Contract.findByIdAndUpdate(id, req.body, { new: true });
-  getIO().emit("dashboard_update");
+  getIO().to("admin_room").emit("dashboard_update");
   return res.status(200).json(new ApiResponse(200, contract, "Contract updated successfully"));
 });
 
 export const deleteContract = asyncHandler(async (req: Request, res: Response) => {
   const { id } = req.params;
   await Contract.findByIdAndDelete(id);
-  getIO().emit("dashboard_update");
+  getIO().to("admin_room").emit("dashboard_update");
   return res.status(200).json(new ApiResponse(200, null, "Contract deleted successfully"));
 });
 
@@ -1180,14 +1180,14 @@ export const updateMessageStatus = asyncHandler(async (req: Request, res: Respon
   const { id } = req.params;
   const { isRead, replied } = req.body;
   const message = await ContactMessage.findByIdAndUpdate(id, { ...(isRead !== undefined && { isRead }), ...(replied !== undefined && { replied }) }, { new: true });
-  getIO().emit("dashboard_update");
+  getIO().to("admin_room").emit("dashboard_update");
   return res.status(200).json(new ApiResponse(200, message, "Message updated successfully"));
 });
 
 export const deleteMessage = asyncHandler(async (req: Request, res: Response) => {
   const { id } = req.params;
   await ContactMessage.findByIdAndDelete(id);
-  getIO().emit("dashboard_update");
+  getIO().to("admin_room").emit("dashboard_update");
   return res.status(200).json(new ApiResponse(200, null, "Message deleted successfully"));
 });
 
@@ -1308,9 +1308,17 @@ export const createMeeting = asyncHandler(async (req: Request, res: Response) =>
 
   const populatedMeeting = await Meeting.findById(meeting._id).populate("invitedEmployees", "name email role");
 
-  // Emit real-time update to all clients
-  getIO().emit("dashboard_update");
-  getIO().emit("meeting_scheduled", { meeting: populatedMeeting || meeting });
+  // Emit real-time update to authorized rooms
+  const io = getIO();
+  io.to("admin_room").emit("dashboard_update");
+  io.to("admin_room").emit("meeting_scheduled", { meeting: populatedMeeting || meeting });
+  if (Array.isArray(meeting.invitedEmployees)) {
+    for (const empUserId of meeting.invitedEmployees) {
+      io.to(`user_${empUserId.toString()}`).emit("meeting_scheduled", {
+        meeting: populatedMeeting || meeting,
+      });
+    }
+  }
 
   return res.status(201).json(new ApiResponse(201, populatedMeeting || meeting, "Meeting created and employees notified successfully"));
 });
@@ -1327,16 +1335,25 @@ export const updateMeeting = asyncHandler(async (req: Request, res: Response) =>
   const meeting = await Meeting.findByIdAndUpdate(id, updatePayload, { new: true })
     .populate("invitedEmployees", "name email role");
 
-  getIO().emit("dashboard_update");
-  getIO().emit("meeting_updated", { meeting });
+  const io = getIO();
+  io.to("admin_room").emit("dashboard_update");
+  io.to("admin_room").emit("meeting_updated", { meeting });
+  if (meeting && Array.isArray(meeting.invitedEmployees)) {
+    for (const attendee of meeting.invitedEmployees as any[]) {
+      const attendeeId = attendee?._id ? attendee._id.toString() : attendee?.toString();
+      if (attendeeId) {
+        io.to(`user_${attendeeId}`).emit("meeting_updated", { meeting });
+      }
+    }
+  }
   return res.status(200).json(new ApiResponse(200, meeting, "Meeting updated successfully"));
 });
 
 export const deleteMeeting = asyncHandler(async (req: Request, res: Response) => {
   const { id } = req.params;
   await Meeting.findByIdAndDelete(id);
-  getIO().emit("dashboard_update");
-  getIO().emit("meeting_deleted", { id });
+  getIO().to("admin_room").emit("dashboard_update");
+  getIO().to("admin_room").emit("meeting_deleted", { id });
   return res.status(200).json(new ApiResponse(200, null, "Meeting deleted successfully"));
 });
 
@@ -1370,7 +1387,7 @@ export const updateTicket = asyncHandler(async (req: AuthenticatedRequest, res: 
     }
   }
   const ticket = await Ticket.findByIdAndUpdate(id, req.body, { new: true });
-  getIO().emit("dashboard_update");
+  getIO().to("admin_room").emit("dashboard_update");
   return res.status(200).json(new ApiResponse(200, ticket, "Ticket updated successfully"));
 });
 
@@ -1385,7 +1402,7 @@ export const deleteTicket = asyncHandler(async (req: AuthenticatedRequest, res: 
     }
   }
   await Ticket.findByIdAndDelete(id);
-  getIO().emit("dashboard_update");
+  getIO().to("admin_room").emit("dashboard_update");
   return res.status(200).json(new ApiResponse(200, null, "Ticket deleted successfully"));
 });
 
@@ -1456,7 +1473,7 @@ export const updateRole = asyncHandler(async (req: Request, res: Response) => {
   const updated = await Role.findById(id).populate("permissions");
 
   try {
-    getIO().emit("dashboard_update");
+    getIO().to("admin_room").emit("dashboard_update");
   } catch {}
 
   return res.status(200).json(new ApiResponse(200, updated, "Role updated successfully"));
@@ -1491,7 +1508,7 @@ export const createRole = asyncHandler(async (req: Request, res: Response) => {
   });
 
   try {
-    getIO().emit("dashboard_update");
+    getIO().to("admin_room").emit("dashboard_update");
   } catch {}
 
   return res.status(201).json(new ApiResponse(201, role, "Role created successfully"));
@@ -1509,7 +1526,7 @@ export const deleteRole = asyncHandler(async (req: Request, res: Response) => {
   await Role.findByIdAndDelete(id);
 
   try {
-    getIO().emit("dashboard_update");
+    getIO().to("admin_room").emit("dashboard_update");
   } catch {}
 
   return res.status(200).json(new ApiResponse(200, null, "Role deleted successfully"));
@@ -1523,21 +1540,21 @@ export const getAllServices = asyncHandler(async (_req: Request, res: Response) 
 
 export const createService = asyncHandler(async (req: Request, res: Response) => {
   const service = await Service.create(req.body);
-  getIO().emit("dashboard_update");
+  getIO().to("admin_room").emit("dashboard_update");
   return res.status(201).json(new ApiResponse(201, service, "Service created successfully"));
 });
 
 export const updateService = asyncHandler(async (req: Request, res: Response) => {
   const { id } = req.params;
   const service = await Service.findByIdAndUpdate(id, req.body, { new: true });
-  getIO().emit("dashboard_update");
+  getIO().to("admin_room").emit("dashboard_update");
   return res.status(200).json(new ApiResponse(200, service, "Service updated successfully"));
 });
 
 export const deleteService = asyncHandler(async (req: Request, res: Response) => {
   const { id } = req.params;
   await Service.findByIdAndDelete(id);
-  getIO().emit("dashboard_update");
+  getIO().to("admin_room").emit("dashboard_update");
   return res.status(200).json(new ApiResponse(200, null, "Service deleted successfully"));
 });
 
@@ -1594,7 +1611,7 @@ export const deleteMedia = asyncHandler(async (req: Request, res: Response) => {
     }
   }
   try {
-    getIO().emit("dashboard_update");
+    getIO().to("admin_room").emit("dashboard_update");
   } catch {}
   return res.status(200).json(new ApiResponse(200, null, "Media item deleted successfully"));
 });
@@ -1672,21 +1689,21 @@ export const getAllCareers = asyncHandler(async (_req: Request, res: Response) =
 
 export const createCareer = asyncHandler(async (req: Request, res: Response) => {
   const career = await Career.create(req.body);
-  getIO().emit("dashboard_update");
+  getIO().to("admin_room").emit("dashboard_update");
   return res.status(201).json(new ApiResponse(201, career, "Career posting created successfully"));
 });
 
 export const updateCareer = asyncHandler(async (req: Request, res: Response) => {
   const { id } = req.params;
   const career = await Career.findByIdAndUpdate(id, req.body, { new: true });
-  getIO().emit("dashboard_update");
+  getIO().to("admin_room").emit("dashboard_update");
   return res.status(200).json(new ApiResponse(200, career, "Career posting updated successfully"));
 });
 
 export const deleteCareer = asyncHandler(async (req: Request, res: Response) => {
   const { id } = req.params;
   await Career.findByIdAndDelete(id);
-  getIO().emit("dashboard_update");
+  getIO().to("admin_room").emit("dashboard_update");
   return res.status(200).json(new ApiResponse(200, null, "Career posting deleted successfully"));
 });
 
@@ -1896,7 +1913,7 @@ export const updateAdminSiteSettings = asyncHandler(async (req: any, res: Respon
   });
 
   try {
-    getIO().emit("dashboard_update");
+    getIO().to("admin_room").emit("dashboard_update");
   } catch {}
 
   return res.status(200).json(new ApiResponse(200, settings, "Site settings updated successfully"));

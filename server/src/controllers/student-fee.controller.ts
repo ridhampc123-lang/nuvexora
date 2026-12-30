@@ -12,7 +12,7 @@ import { getIO } from "../socket/index.js";
 
 function emitFeeUpdate() {
   try {
-    getIO().emit("dashboard_update", { type: "student_fee_update" });
+    getIO().to("admin_room").emit("dashboard_update", { type: "student_fee_update" });
   } catch {}
 }
 

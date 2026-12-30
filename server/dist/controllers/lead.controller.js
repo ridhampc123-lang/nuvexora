@@ -39,7 +39,7 @@ exports.updateLeadStatus = (0, async_handler_js_1.asyncHandler)(async (req, res)
         throw new api_error_js_1.ApiError(404, "Lead not found");
     }
     try {
-        (0, index_js_1.getIO)().emit("dashboard_update");
+        (0, index_js_1.getIO)().to("admin_room").emit("dashboard_update");
     }
     catch { }
     return res.status(200).json(new api_response_js_1.ApiResponse(200, lead, "Lead status updated successfully"));
@@ -51,7 +51,7 @@ exports.deleteLead = (0, async_handler_js_1.asyncHandler)(async (req, res) => {
         throw new api_error_js_1.ApiError(404, "Lead not found");
     }
     try {
-        (0, index_js_1.getIO)().emit("dashboard_update");
+        (0, index_js_1.getIO)().to("admin_room").emit("dashboard_update");
     }
     catch { }
     return res.status(200).json(new api_response_js_1.ApiResponse(200, null, "Lead deleted successfully"));

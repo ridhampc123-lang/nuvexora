@@ -112,7 +112,7 @@ async function logActivity(params: {
 
 function emitUpdate() {
   try {
-    getIO().emit("dashboard_update", { type: "career_assistance_update" });
+    getIO().to("admin_room").emit("dashboard_update", { type: "career_assistance_update" });
   } catch {}
 }
 

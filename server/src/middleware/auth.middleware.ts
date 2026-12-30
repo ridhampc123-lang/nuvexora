@@ -1,9 +1,9 @@
 import { Response, NextFunction } from "express";
-import jwt from "jsonwebtoken";
 import { AuthenticatedRequest, IUserPayload } from "../types/index.js";
 import { ApiError } from "../utils/api-error.js";
 import { User } from "../models/user.model.js";
 import { PermissionService } from "../services/permission.service.js";
+import { verifyAccessToken } from "../helpers/jwt.helper.js";
 
 export const verifyJWT = async (req: AuthenticatedRequest, res: Response, next: NextFunction) => {
   try {
@@ -17,12 +17,7 @@ export const verifyJWT = async (req: AuthenticatedRequest, res: Response, next: 
       throw new ApiError(401, "Authentication required.");
     }
 
-    const secret = process.env.JWT_SECRET;
-    if (!secret && process.env.NODE_ENV === "production") {
-      throw new ApiError(500, "Server security configuration error");
-    }
-    const jwtSecret = secret || "nuvexora_dev_jwt_secret_key_minimum_32_characters_secure";
-    const decoded = jwt.verify(token, jwtSecret) as IUserPayload;
+    const decoded = verifyAccessToken(token) as IUserPayload;
 
     const user = await User.findById(decoded.userId).select(
       "status permissionsOverride role email name"
@@ -178,8 +173,7 @@ export const optionalAuth = async (req: AuthenticatedRequest, _res: Response, ne
     }
 
     if (token) {
-      const secret = process.env.JWT_SECRET || "nuvexora_dev_jwt_secret_key_minimum_32_characters_secure";
-      const decoded = jwt.verify(token, secret) as IUserPayload;
+      const decoded = verifyAccessToken(token) as IUserPayload;
       req.user = decoded;
     }
   } catch {

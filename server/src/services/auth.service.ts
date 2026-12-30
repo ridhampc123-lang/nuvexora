@@ -6,7 +6,7 @@ import { RefreshToken } from "../models/refresh-token.model.js";
 import { AuditLog } from "../models/audit-log.model.js";
 import { PermissionService } from "./permission.service.js";
 import { ApiError } from "../utils/api-error.js";
-import { generateAccessToken, generateRefreshToken } from "../helpers/jwt.helper.js";
+import { generateAccessToken, generateRefreshToken, verifyRefreshToken } from "../helpers/jwt.helper.js";
 import { sendEmail, sendWelcomeEmail, sendClientWelcomeEmail } from "./email.service.js";
 
 export class AuthService {
@@ -196,6 +196,12 @@ export class AuthService {
   static async refreshTokens(incomingRefreshToken: string, ipAddress: string = "127.0.0.1", userAgent: string = "Unknown") {
     if (!incomingRefreshToken) {
       throw new ApiError(401, "Refresh token missing");
+    }
+
+    try {
+      verifyRefreshToken(incomingRefreshToken);
+    } catch {
+      throw new ApiError(401, "Invalid or expired refresh token");
     }
 
     const tokenDoc = await RefreshToken.findOne({ token: incomingRefreshToken, isRevoked: false });

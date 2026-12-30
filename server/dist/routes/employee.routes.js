@@ -206,7 +206,7 @@ router.post("/my/check-in", (0, auth_middleware_js_1.requirePermission)("attenda
             });
         }
         try {
-            (0, index_js_1.getIO)().emit("dashboard_update");
+            (0, index_js_1.getIO)().to("admin_room").to(`user_${req.user.userId}`).emit("dashboard_update");
         }
         catch { }
         return res.json({
@@ -253,7 +253,7 @@ router.post("/my/check-out", (0, auth_middleware_js_1.requirePermission)("attend
             await todayRecord.save();
         }
         try {
-            (0, index_js_1.getIO)().emit("dashboard_update");
+            (0, index_js_1.getIO)().to("admin_room").to(`user_${req.user.userId}`).emit("dashboard_update");
         }
         catch { }
         return res.json({
@@ -298,7 +298,7 @@ router.post("/my/leave-requests", (0, auth_middleware_js_1.requirePermission)("l
             status: "pending"
         });
         try {
-            (0, index_js_1.getIO)().emit("dashboard_update");
+            (0, index_js_1.getIO)().to("admin_room").to(`user_${req.user.userId}`).emit("dashboard_update");
         }
         catch { }
         return res.status(201).json({
@@ -362,7 +362,7 @@ router.post("/my/tickets", (0, auth_middleware_js_1.requirePermission)("support.
             status: "open"
         });
         try {
-            (0, index_js_1.getIO)().emit("dashboard_update");
+            (0, index_js_1.getIO)().to("admin_room").to(`user_${req.user.userId}`).emit("dashboard_update");
         }
         catch { }
         return res.status(201).json({

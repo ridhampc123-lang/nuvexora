@@ -21,7 +21,7 @@ export const createProject = asyncHandler(async (req: Request, res: Response) =>
   });
 
   try {
-    getIO().emit("dashboard_update");
+    getIO().to("admin_room").to(`project_${project._id.toString()}`).emit("dashboard_update");
   } catch {}
 
   return res.status(201).json(new ApiResponse(201, project, "Project created successfully"));
@@ -57,7 +57,7 @@ export const updateProjectProgress = asyncHandler(async (req: Request, res: Resp
   }
 
   try {
-    getIO().emit("dashboard_update");
+    getIO().to("admin_room").to(`project_${project._id.toString()}`).emit("dashboard_update");
   } catch {}
 
   return res.status(200).json(new ApiResponse(200, project, "Project progress updated successfully"));

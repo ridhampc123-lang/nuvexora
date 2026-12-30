@@ -371,7 +371,7 @@ class PermissionService {
                     updatedAt: result.lastPermissionUpdate,
                 });
             }
-            io.emit("dashboard_update", { type: "permissions_updated", employeeId: employee._id.toString() });
+            io.to("admin_room").emit("dashboard_update", { type: "permissions_updated", employeeId: employee._id.toString() });
         }
         catch { }
         return result;
@@ -439,7 +439,7 @@ class PermissionService {
                     reset: true,
                 });
             }
-            io.emit("dashboard_update");
+            io.to("admin_room").emit("dashboard_update");
         }
         catch { }
         return result;
@@ -523,7 +523,7 @@ class PermissionService {
                     }
                 }
             }
-            io.emit("dashboard_update");
+            io.to("admin_room").emit("dashboard_update");
         }
         catch { }
         return result;

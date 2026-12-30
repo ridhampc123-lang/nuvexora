@@ -2,6 +2,10 @@ import dotenv from "dotenv";
 dotenv.config();
 
 import { createServer } from "http";
+import { validateProductionSecurityConfig } from "./config/security.config.js";
+
+validateProductionSecurityConfig();
+
 import { app } from "./app.js";
 import { connectDB } from "./config/db.js";
 import { initSocketIO } from "./socket/index.js";

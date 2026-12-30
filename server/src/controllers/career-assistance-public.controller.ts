@@ -73,7 +73,7 @@ async function notifyAdminsOfCareerAssistance(title: string, message: string, li
       );
     }
     try {
-      getIO().emit("dashboard_update", { type: "career_assistance_update" });
+      getIO().to("admin_room").emit("dashboard_update", { type: "career_assistance_update" });
     } catch {}
   } catch (err) {
     console.warn("Career Assistance admin notification warning:", err);

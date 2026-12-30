@@ -19,7 +19,7 @@ exports.createProject = (0, async_handler_js_1.asyncHandler)(async (req, res) =>
         estimatedCompletion,
     });
     try {
-        (0, index_js_1.getIO)().emit("dashboard_update");
+        (0, index_js_1.getIO)().to("admin_room").to(`project_${project._id.toString()}`).emit("dashboard_update");
     }
     catch { }
     return res.status(201).json(new api_response_js_1.ApiResponse(201, project, "Project created successfully"));
@@ -43,7 +43,7 @@ exports.updateProjectProgress = (0, async_handler_js_1.asyncHandler)(async (req,
         throw new api_error_js_1.ApiError(404, "Project not found");
     }
     try {
-        (0, index_js_1.getIO)().emit("dashboard_update");
+        (0, index_js_1.getIO)().to("admin_room").to(`project_${project._id.toString()}`).emit("dashboard_update");
     }
     catch { }
     return res.status(200).json(new api_response_js_1.ApiResponse(200, project, "Project progress updated successfully"));
