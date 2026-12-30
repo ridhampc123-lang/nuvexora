@@ -1,12 +1,14 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Award, ShieldCheck } from "lucide-react";
+import { buildPageMetadata } from "@/config/seo";
 
-export const metadata: Metadata = {
-  title: "Certificates | Nuvexora Technologies",
+export const metadata: Metadata = buildPageMetadata({
+  title: "Internship Certificates",
   description:
-    "Nuvexora Technologies certificates are issued exclusively by administration upon verified internship completion.",
-};
+    "Softverra Technologies certificates are issued exclusively by administration upon verified internship completion.",
+  path: "/certificate-application",
+});
 
 export default function CertificateApplicationPage() {
   return (
@@ -20,7 +22,7 @@ export default function CertificateApplicationPage() {
         </h1>
         <p className="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
           Direct self-service certificate applications are disabled. Official certificates are
-          generated and issued by Nuvexora administration only after you join an internship and
+          generated and issued by Softverra administration only after you join an internship and
           complete your assigned duration.
         </p>
         <div className="flex flex-wrap justify-center gap-3 pt-2">

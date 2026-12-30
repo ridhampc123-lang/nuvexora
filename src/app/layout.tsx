@@ -4,26 +4,24 @@ import "./globals.css";
 import { siteMetadata } from "@/config/metadata";
 import { Providers } from "@/providers/providers";
 import { SeoSchema } from "@/components/layout/seo-schema";
+import { GoogleAnalytics } from "@/components/analytics/google-analytics";
 
 const jakartaSans = Plus_Jakarta_Sans({
   variable: "--font-sans",
   subsets: ["latin"],
   display: "swap",
-  weight: ["300", "400", "500", "600", "700", "800"],
 });
 
 const spaceGrotesk = Space_Grotesk({
   variable: "--font-heading",
   subsets: ["latin"],
   display: "swap",
-  weight: ["400", "500", "600", "700"],
 });
 
 const jetbrainsMono = JetBrains_Mono({
   variable: "--font-mono",
   subsets: ["latin"],
   display: "swap",
-  weight: ["400", "500", "600", "700"],
 });
 
 export const metadata: Metadata = siteMetadata;
@@ -44,6 +42,7 @@ export default function RootLayout({
         suppressHydrationWarning
       >
         <SeoSchema />
+        <GoogleAnalytics />
         <Providers>{children}</Providers>
       </body>
     </html>

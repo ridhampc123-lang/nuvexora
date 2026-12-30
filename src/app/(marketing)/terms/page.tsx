@@ -2,12 +2,14 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Container, Section } from "@/components/ui";
 import { siteConfig } from "@/config/site";
+import { buildPageMetadata } from "@/config/seo";
 
-export const metadata: Metadata = {
-  title: "Terms & Conditions | Nuvexora Technologies",
+export const metadata: Metadata = buildPageMetadata({
+  title: "Terms & Conditions",
   description:
-    "Terms and Conditions governing website usage, client engagements, and the Nuvexora Career Assistance Program.",
-};
+    "Terms and Conditions governing website usage, client engagements, and the Softverra Career Assistance Program.",
+  path: "/terms",
+});
 
 export default function TermsPage() {
   return (
@@ -29,7 +31,7 @@ export default function TermsPage() {
           <section className="space-y-2">
             <h2 className="text-lg font-bold text-foreground">1. Scope of Career Assistance Program</h2>
             <p>
-              The Nuvexora Career Assistance Program (₹299 one-time registration & initial guidance
+              The Softverra Career Assistance Program (₹299 one-time registration & initial guidance
               fee) provides initial candidate assessment, resume/profile review, identification of
               career-related challenges, one personalized guidance interaction, and initial
               improvement recommendations.
@@ -41,7 +43,7 @@ export default function TermsPage() {
             <p>
               {siteConfig.name} provides structured career guidance and professional skill-gap
               recommendations. Participation in this program does <strong>not</strong> guarantee job
-              placement, interview shortlisting, interview selection, or employment with Nuvexora
+              placement, interview shortlisting, interview selection, or employment with Softverra
               Technologies or any third-party organization.
             </p>
           </section>

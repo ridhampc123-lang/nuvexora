@@ -36,7 +36,7 @@ export * from "@/components/sections/services/services-categories";
 export * from "@/components/sections/services/detailed-services-overview";
 export * from "@/components/sections/services/tech-stack-showcase";
 export * from "@/components/sections/services/development-process-timeline";
-export * from "@/components/sections/services/why-choose-nuvexora";
+export * from "@/components/sections/services/why-choose-softverra";
 export * from "@/components/sections/services/industries-grid";
 export * from "@/components/sections/services/service-case-studies";
 export * from "@/components/sections/services/services-faq";

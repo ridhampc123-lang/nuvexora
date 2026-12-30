@@ -813,7 +813,7 @@ export const contactCareerAssistanceCandidate = asyncHandler(
         registrationReference: registration.registrationReference,
         subject: emailSubject,
         message: emailMessage,
-        senderName: req.user?.name || "Nuvexora Career Guidance Team",
+        senderName: req.user?.name || "Softverra Career Guidance Team",
       });
     }
 

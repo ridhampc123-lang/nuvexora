@@ -76,7 +76,7 @@ export default function StudentFeesPage() {
         key: order.keyId,
         amount: order.amountPaise,
         currency: order.currency || "INR",
-        name: "Nuvexora Technologies",
+        name: "Softverra Technologies",
         description: `Student Fee — Phase ${phase.phaseNumber}: ${order.phaseTitle}`,
         order_id: order.orderId,
         prefill: {

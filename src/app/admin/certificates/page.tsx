@@ -104,11 +104,11 @@ export default function AdminCertificatesPage() {
   const [newTpl, setNewTpl] = useState({
     name: "",
     signatoryName: "",
-    signatoryTitle: "Nuvexora Technologies",
+    signatoryTitle: "Softverra Technologies",
     headerTitle: "CERTIFICATE",
     subtitle: "OF COMPLETION & ACHIEVEMENT",
     bodyTemplate:
-      "This is to certify that {{recipientName}} has successfully completed {{courseName}} ({{durationLabel}}) under Nuvexora Technologies.",
+      "This is to certify that {{recipientName}} has successfully completed {{courseName}} ({{durationLabel}}) under Softverra Technologies.",
     primaryColor: "#0F172A",
     accentColor: "#1D4ED8",
   });
@@ -329,7 +329,7 @@ export default function AdminCertificatesPage() {
             onClick={() =>
               certificateApi.downloadAuthenticatedFile(
                 "/admin/certificates/reports/export",
-                `nuvexora-certificates-${Date.now()}.xlsx`
+                `Softverra-certificates-${Date.now()}.xlsx`
               )
             }
           >

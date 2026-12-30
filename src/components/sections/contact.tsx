@@ -6,7 +6,7 @@ import { SectionTitle } from "@/components/common/section-title";
 import { submitLeadInquiry } from "@/lib/api/public-api";
 import { Send, CheckCircle2, AlertCircle, Loader2, Sparkles, Building2, Mail, User, Phone, IndianRupee, Calendar, Tag } from "lucide-react";
 
-export function ContactSection() {
+export function ContactSection({ headingAs = "h2" }: { headingAs?: "h1" | "h2" } = {}) {
   const [formData, setFormData] = useState({
     fullName: "",
     email: "",
@@ -56,6 +56,7 @@ export function ContactSection() {
 
       <Container size="2xl" className="relative z-10">
         <SectionTitle
+          as={headingAs}
           eyebrow="Contact & Project Inquiry"
           title="Let’s map the right engagement."
           description="Share your product goals and we’ll shape the delivery model around scope, team size, and timeline."

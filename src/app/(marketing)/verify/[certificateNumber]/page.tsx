@@ -77,7 +77,7 @@ export default function VerifyCertificatePage() {
     valid: {
       badge: "Verified & Authentic",
       title: "Certificate is Valid",
-      desc: "This certificate was officially issued by Nuvexora Technologies and is currently active.",
+      desc: "This certificate was officially issued by Softverra Technologies and is currently active.",
       icon: CheckCircle2,
       bg: "bg-emerald-50 border-emerald-200 text-emerald-800",
       iconColor: "text-emerald-600",
@@ -85,7 +85,7 @@ export default function VerifyCertificatePage() {
     revoked: {
       badge: "Revoked",
       title: "Certificate Has Been Revoked",
-      desc: "This certificate is no longer valid and has been revoked by Nuvexora Technologies.",
+      desc: "This certificate is no longer valid and has been revoked by Softverra Technologies.",
       icon: XCircle,
       bg: "bg-rose-50 border-rose-200 text-rose-800",
       iconColor: "text-rose-600",
@@ -101,7 +101,7 @@ export default function VerifyCertificatePage() {
     not_found: {
       badge: "Not Found",
       title: "Certificate Not Found",
-      desc: "No certificate matching this ID exists in the official Nuvexora Technologies registry.",
+      desc: "No certificate matching this ID exists in the official Softverra Technologies registry.",
       icon: ShieldAlert,
       bg: "bg-slate-100 border-slate-300 text-slate-800",
       iconColor: "text-slate-600",
@@ -117,13 +117,13 @@ export default function VerifyCertificatePage() {
         <div className="mb-8 text-center">
           <div className="inline-flex items-center gap-2 rounded-full bg-blue-50 border border-blue-200 px-4 py-1.5 text-xs font-semibold text-blue-700 mb-3">
             <ShieldCheck className="w-4 h-4" />
-            <span>Nuvexora Official Credential Verification</span>
+            <span>Softverra Official Credential Verification</span>
           </div>
           <h1 className="text-3xl font-extrabold text-slate-900 tracking-tight">
             Certificate Verification Registry
           </h1>
           <p className="text-slate-600 text-sm mt-2">
-            Real-time cryptographic &amp; database verification for Nuvexora Technologies credentials.
+            Real-time cryptographic &amp; database verification for Softverra Technologies credentials.
           </p>
         </div>
 

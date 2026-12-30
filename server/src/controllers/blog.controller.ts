@@ -33,7 +33,7 @@ export const createBlog = asyncHandler(async (req: Request, res: Response) => {
     content,
     category,
     tags: tags || [],
-    author: author || "Nuvexora Architecture Team",
+    author: author || "Softverra Architecture Team",
     coverImage: coverImage || "",
   });
 

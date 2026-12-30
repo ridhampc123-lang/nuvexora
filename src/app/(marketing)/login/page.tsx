@@ -120,7 +120,7 @@ function LoginFormContent() {
             <input
               type="email"
               required
-              placeholder="name@nuvexora.com"
+              placeholder="name@softverra.tech"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-white text-xs focus:outline-none focus:border-blue-500 transition-all font-mono"

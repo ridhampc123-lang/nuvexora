@@ -4,17 +4,17 @@ import React from "react";
 import Image from "next/image";
 import { cn } from "@/lib/utils";
 
-interface NuvexoraLogoMarkProps {
+interface SoftverraLogoMarkProps {
   className?: string;
   size?: number;
   showGlow?: boolean;
 }
 
-export function NuvexoraLogoMark({
+export function SoftverraLogoMark({
   className,
   size = 40,
   showGlow = true,
-}: NuvexoraLogoMarkProps) {
+}: SoftverraLogoMarkProps) {
   return (
     <div
       className={cn(
@@ -25,8 +25,8 @@ export function NuvexoraLogoMark({
       style={{ width: size, height: size }}
     >
       <Image
-        src="/logos/nuvexora-symbol-dark.png"
-        alt="Nuvexora Technologies Logo Mark"
+        src="/logos/softverra-symbol-dark.png"
+        alt="Softverra Technologies Logo Mark"
         width={size * 2}
         height={size * 2}
         priority

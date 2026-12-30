@@ -192,7 +192,7 @@ const FALLBACK_STEPS: CareerAssistanceFormStepConfig[] = [
       },
       {
         fieldKey: "expectedGuidanceOptions",
-        label: "What kind of guidance do you want from Nuvexora?",
+        label: "What kind of guidance do you want from Softverra?",
         type: "multi_select",
         required: false,
         enabled: true,
@@ -710,7 +710,7 @@ export function CareerAssistanceRegistrationFlow() {
         key: orderData.keyId,
         amount: orderData.amount,
         currency: orderData.currency,
-        name: "Nuvexora Technologies",
+        name: "Softverra Technologies",
         description: "Career Assistance Program – One-Time Fee",
         order_id: orderData.orderId,
         prefill: orderData.prefill,
@@ -766,7 +766,7 @@ export function CareerAssistanceRegistrationFlow() {
               type: "failed",
               message: getCareerAssistanceErrorMessage(
                 verifyErr,
-                "Payment verification failed. Please retry or contact nuvexoratech@gmail.com."
+                "Payment verification failed. Please retry or contact contact@softverra.tech."
               ),
             });
           } finally {
@@ -1302,7 +1302,7 @@ export function CareerAssistanceRegistrationFlow() {
                 <ShieldCheck className="w-4 h-4 text-blue-600" /> How Your Information Will Be Used
               </p>
               <p>
-                Your details and resume are reviewed privately by authorized Nuvexora staff solely
+                Your details and resume are reviewed privately by authorized Softverra staff solely
                 to assess your career profile and contact you for guidance. We do not guarantee job
                 placement or sell your data.
               </p>
@@ -1359,7 +1359,7 @@ export function CareerAssistanceRegistrationFlow() {
                   {
                     key: "contactConsentAccepted",
                     label:
-                      "I consent to Nuvexora contacting me via Email, Phone, or WhatsApp regarding this registration.",
+                      "I consent to Softverra contacting me via Email, Phone, or WhatsApp regarding this registration.",
                   },
                 ] as const
               ).map((item) => (

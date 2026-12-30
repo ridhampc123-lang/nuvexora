@@ -9,7 +9,7 @@ import { Button, buttonVariants } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
 import { cn } from "@/lib/utils"
 
-const STORAGE_KEY = "nuvexora:announcement-dismissed"
+const STORAGE_KEY = "Softverra:announcement-dismissed"
 
 type AnnouncementBarProps = {
   title: string

@@ -21,7 +21,7 @@ const MediaSchema = new Schema<IMedia>(
     secureUrl: { type: String, required: true },
     format: { type: String, required: true },
     bytes: { type: Number, required: true },
-    folder: { type: String, default: "nuvexora" },
+    folder: { type: String, default: "Softverra" },
     uploadedBy: { type: Schema.Types.ObjectId, ref: "User" },
   },
   { timestamps: true }

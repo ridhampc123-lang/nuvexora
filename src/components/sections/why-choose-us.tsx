@@ -59,11 +59,11 @@ export function WhyChooseUsSection() {
         {/* Header */}
         <div className="max-w-3xl mx-auto text-center space-y-4 mb-10 sm:mb-12">
           <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-blue-500/10 text-blue-400 text-xs font-semibold uppercase tracking-wider border border-blue-500/20">
-            The Nuvexora Advantage
+            The Softverra Advantage
           </div>
           <h2 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight">
             Why Market Leaders{" "}
-            <AnimatedGradientText variant="glow">Choose Nuvexora</AnimatedGradientText>
+            <AnimatedGradientText variant="glow">Choose Softverra</AnimatedGradientText>
           </h2>
           <p className="text-base sm:text-lg text-slate-400 font-normal leading-relaxed">
             We bridge the gap between boutique design agency elegance and enterprise software engineering rigor.

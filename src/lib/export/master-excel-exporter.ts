@@ -14,7 +14,7 @@ export async function executeMasterExcelExport() {
       link.href = url;
       link.setAttribute(
         "download",
-        `Nuvexora_Enterprise_Master_Export_${new Date().toISOString().slice(0, 10)}.xlsx`
+        `Softverra_Enterprise_Master_Export_${new Date().toISOString().slice(0, 10)}.xlsx`
       );
       document.body.appendChild(link);
       link.click();
@@ -79,7 +79,7 @@ export async function executeMasterExcelExport() {
 
     XLSX.writeFile(
       wb,
-      `Nuvexora_Enterprise_Master_Export_${new Date().toISOString().slice(0, 10)}.xlsx`
+      `Softverra_Enterprise_Master_Export_${new Date().toISOString().slice(0, 10)}.xlsx`
     );
 
     toast.dismiss(loadingToast);
@@ -105,7 +105,7 @@ export async function executeEmergencyJsonBackup() {
     downloadAnchor.setAttribute("href", dataStr);
     downloadAnchor.setAttribute(
       "download",
-      `nuvexora-emergency-backup-${new Date().toISOString().replace(/[:.]/g, "-")}.json`
+      `Softverra-emergency-backup-${new Date().toISOString().replace(/[:.]/g, "-")}.json`
     );
     document.body.appendChild(downloadAnchor);
     downloadAnchor.click();

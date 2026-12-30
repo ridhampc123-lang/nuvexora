@@ -216,7 +216,7 @@ exports.exportCertificateReportExcel = (0, async_handler_js_1.asyncHandler)(asyn
     XLSX.utils.book_append_sheet(wb, ws, "Certificates");
     const buffer = XLSX.write(wb, { type: "buffer", bookType: "xlsx" });
     await logAdminAction(req, "EXPORT_REPORT", "CertificateApplication", "ALL", `Exported ${rows.length} certificate application records to Excel.`);
-    res.setHeader("Content-Disposition", `attachment; filename="nuvexora-certificates-${Date.now()}.xlsx"`);
+    res.setHeader("Content-Disposition", `attachment; filename="Softverra-certificates-${Date.now()}.xlsx"`);
     res.setHeader("Content-Type", "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
     res.send(buffer);
 });

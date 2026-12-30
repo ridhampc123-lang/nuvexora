@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/button"
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet"
 import { cn } from "@/lib/utils"
 
-const STORAGE_KEY = "nuvexora:cookie-consent"
+const STORAGE_KEY = "Softverra:cookie-consent"
 
 type CookiePreferences = {
   essential: boolean
@@ -43,6 +43,7 @@ function CookieConsent() {
 
   const save = (value: "accepted" | "rejected" | CookiePreferences) => {
     window.localStorage.setItem(STORAGE_KEY, typeof value === "string" ? value : JSON.stringify(value))
+    window.dispatchEvent(new CustomEvent("softverra:cookie-consent-updated"))
     setIsVisible(false)
   }
 

@@ -305,7 +305,7 @@ exports.DEFAULT_CAREER_ASSISTANCE_STEPS = [
             },
             {
                 fieldKey: "expectedGuidanceOptions",
-                label: "What kind of guidance are you expecting from Nuvexora?",
+                label: "What kind of guidance are you expecting from Softverra?",
                 type: "multi_select",
                 required: false,
                 enabled: true,

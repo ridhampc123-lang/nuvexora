@@ -159,7 +159,7 @@ export function CareerAssistanceProfileView() {
         setSelectedLeadStatus(reg.leadFollowUpStatus);
       }
       setEmailSubject(
-        `Nuvexora Career Assistance Program (${reg.registrationReference}) – Next Steps`
+        `Softverra Career Assistance Program (${reg.registrationReference}) – Next Steps`
       );
     }
   }, [reg]);
@@ -242,7 +242,7 @@ export function CareerAssistanceProfileView() {
     const rawNum = (reg.whatsapp || reg.phone || "").replace(/\D/g, "");
     const e164 = rawNum.length === 10 ? `91${rawNum}` : rawNum;
     const text = encodeURIComponent(
-      `Hello ${reg.fullName}, this is the Nuvexora Technologies Career Assistance team regarding your registration (${reg.registrationReference}).`
+      `Hello ${reg.fullName}, this is the Softverra Technologies Career Assistance team regarding your registration (${reg.registrationReference}).`
     );
     window.open(`https://wa.me/${e164}?text=${text}`, "_blank", "noopener,noreferrer");
 
@@ -607,7 +607,7 @@ export function CareerAssistanceProfileView() {
             {reg.expectedGuidance && (
               <div className="space-y-1">
                 <p className="font-bold text-slate-500 uppercase text-[10px]">
-                  Expected Guidance from Nuvexora
+                  Expected Guidance from Softverra
                 </p>
                 <p className="text-xs text-slate-700 dark:text-slate-300 whitespace-pre-wrap">
                   {reg.expectedGuidance}

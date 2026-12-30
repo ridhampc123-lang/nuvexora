@@ -135,7 +135,7 @@ export const updateAvatar = asyncHandler(async (req: AuthenticatedRequest, res: 
   const dataURI = `data:${req.file.mimetype};base64,${b64}`;
 
   const uploadRes = await cloudinary.uploader.upload(dataURI, {
-    folder: "nuvexora/avatars",
+    folder: "Softverra/avatars",
   });
 
   const user = await User.findByIdAndUpdate(

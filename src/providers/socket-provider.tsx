@@ -63,7 +63,7 @@ export function SocketProvider({ children }: { children: React.ReactNode }) {
       queryClient.invalidateQueries({ queryKey: ["portalAccess"] });
       queryClient.refetchQueries({ queryKey: ["portalAccess"] });
       if (typeof window !== "undefined") {
-        window.dispatchEvent(new CustomEvent("nuvexora:permission-revision-changed"));
+        window.dispatchEvent(new CustomEvent("Softverra:permission-revision-changed"));
       }
     });
 
@@ -72,7 +72,7 @@ export function SocketProvider({ children }: { children: React.ReactNode }) {
       if (typeof window !== "undefined") {
         if (payload?.status && payload.status !== "active") {
           window.dispatchEvent(
-            new CustomEvent("nuvexora:account-blocked", {
+            new CustomEvent("Softverra:account-blocked", {
               detail: {
                 status: payload.status,
                 message: `Your account has been ${payload.status} by an administrator.`,
@@ -80,7 +80,7 @@ export function SocketProvider({ children }: { children: React.ReactNode }) {
             })
           );
         } else {
-          window.dispatchEvent(new CustomEvent("nuvexora:permission-revision-changed"));
+          window.dispatchEvent(new CustomEvent("Softverra:permission-revision-changed"));
         }
       }
     });

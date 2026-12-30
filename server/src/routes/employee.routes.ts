@@ -124,8 +124,8 @@ async function getOrCreateEmployee(user: any) {
     emp = await Employee.create({
       userId: user.userId,
       employeeId: code,
-      name: userDoc?.name || user.name || "Nuvexora Employee",
-      email: (userDoc?.email || user.email || `employee-${Date.now()}@nuvexora.com`).toLowerCase(),
+      name: userDoc?.name || user.name || "Softverra Employee",
+      email: (userDoc?.email || user.email || `employee-${Date.now()}@softverra.tech`).toLowerCase(),
       department: userDoc?.department || "Engineering",
       role: userDoc?.role || "EMPLOYEE",
       designation: userDoc?.jobTitle || "Software Engineer",

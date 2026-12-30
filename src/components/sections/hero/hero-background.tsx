@@ -189,7 +189,7 @@ const AMBIENT_PARTICLES: ParticleConfig[] = [
 ];
 
 /**
- * Premium corporate futuristic hero background for Nuvexora Technologies.
+ * Premium corporate futuristic hero background for Softverra Technologies.
  * Built purely with SVG ribbons, CSS transforms, opacity, Framer Motion springs,
  * and Lucide icons (zero heavy canvas/WebGL). Keeps the center bright and clean
  * for headline and CTA readability.

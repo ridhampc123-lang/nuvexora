@@ -239,7 +239,7 @@ export default function ClientDashboardOverviewPage() {
           </div>
 
           <div className="mt-6 pt-6 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between text-xs">
-            <span className="text-slate-500 dark:text-slate-400 font-medium">Assigned Engineers: Nuvexora Delivery Team</span>
+            <span className="text-slate-500 dark:text-slate-400 font-medium">Assigned Engineers: Softverra Delivery Team</span>
             <Link href="/client/projects" className="font-bold text-blue-600 dark:text-blue-400 hover:underline flex items-center gap-1">
               <span>View Full Project Hub</span>
               <ArrowUpRight className="w-4 h-4" />

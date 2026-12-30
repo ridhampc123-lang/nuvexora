@@ -11,7 +11,9 @@ const user_model_js_1 = require("../models/user.model.js");
 dotenv_1.default.config();
 const seedDatabase = async () => {
     try {
-        const mongoUri = process.env.MONGODB_URI || "mongodb://127.0.0.1:27017/nuvexora";
+        const mongoUri = process.env.MONGO_URI ||
+            process.env.MONGODB_URI ||
+            "mongodb://127.0.0.1:27017/Softverra";
         if (mongoose_1.default.connection.readyState === 0) {
             await mongoose_1.default.connect(mongoUri);
         }
@@ -19,7 +21,7 @@ const seedDatabase = async () => {
         const isProduction = process.env.NODE_ENV === "production";
         const isExplicitSeedRun = Boolean(process.argv[1]?.endsWith("seed.ts"));
         // 1. Seed Super Admin Account
-        const adminEmail = process.env.INITIAL_ADMIN_EMAIL || "admin@nuvexora.com";
+        const adminEmail = process.env.INITIAL_ADMIN_EMAIL || "admin@softverra.tech";
         const existingAdmin = await user_model_js_1.User.findOne({ email: adminEmail });
         if (!existingAdmin) {
             if (isProduction && !process.env.INITIAL_ADMIN_PASSWORD) {
@@ -27,9 +29,9 @@ const seedDatabase = async () => {
             }
             else {
                 await user_model_js_1.User.create({
-                    name: "Nuvexora Super Admin",
+                    name: "Softverra Super Admin",
                     email: adminEmail,
-                    password: process.env.INITIAL_ADMIN_PASSWORD || "Admin@Nuvexora2026!",
+                    password: process.env.INITIAL_ADMIN_PASSWORD || "Admin@Softverra2026!",
                     role: "SUPER_ADMIN",
                     status: "active",
                     jobTitle: "Chief Executive & Systems Admin",
@@ -41,13 +43,14 @@ const seedDatabase = async () => {
         else {
             console.log(`ℹ️ Super Admin account (${adminEmail}) already exists.`);
         }
-        // Demo client, demo employee, and demo attendance are only seeded in development or explicit seed CLI
-        if (isProduction && !isExplicitSeedRun) {
-            console.log("ℹ️ Production environment detected: Skipped demo accounts and mock fixtures.");
+        // Demo client, demo employee, and demo attendance are ONLY seeded on explicit CLI run (`npm run seed`)
+        // so the admin panel stays fresh and clean on normal server startups.
+        if (!isExplicitSeedRun) {
+            console.log("ℹ️ Automatic startup: Skipped demo accounts and mock fixtures (run `npm run seed` to load demo data).");
         }
         else {
             // 2. Seed Enterprise Demo Client
-            const clientEmail = "client@nuvexora.com";
+            const clientEmail = "client@softverra.tech";
             const existingClient = await user_model_js_1.User.findOne({ email: clientEmail });
             if (!existingClient) {
                 const createdUser = await user_model_js_1.User.create({
@@ -98,7 +101,7 @@ const seedDatabase = async () => {
                 }
             }
             // 3. Seed Enterprise Demo Employee & Employee Document
-            const employeeEmail = "employee@nuvexora.com";
+            const employeeEmail = "employee@softverra.tech";
             let existingEmployeeUser = await user_model_js_1.User.findOne({ email: employeeEmail });
             if (!existingEmployeeUser) {
                 existingEmployeeUser = await user_model_js_1.User.create({

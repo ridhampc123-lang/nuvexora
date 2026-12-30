@@ -27,6 +27,8 @@ export interface Service {
   slug: string;
   aliases?: string[];
   name: string;
+  seoTitle?: string;
+  seoDescription?: string;
   tagline: string;
   description: string;
   category: "web" | "mobile" | "ai" | "cloud" | "enterprise" | "design" | "marketing" | "automation";

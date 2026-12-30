@@ -237,7 +237,7 @@ export const saveCareerAssistanceDraft = asyncHandler(async (req: Request, res: 
   if (existingVerified) {
     throw new ApiError(
       409,
-      `A verified Career Assistance registration (${existingVerified.registrationReference}) already exists for this email or mobile number. Contact nuvexoratech@gmail.com if you need assistance.`
+      `A verified Career Assistance registration (${existingVerified.registrationReference}) already exists for this email or mobile number. Contact contact@softverra.tech if you need assistance.`
     );
   }
 

@@ -12,13 +12,13 @@ export const sendStudentInvitationEmail = async (params: {
   const html = `
     <div style="font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; max-width: 620px; margin: 0 auto; background-color: #ffffff; border: 1px solid #e2e8f0; border-radius: 16px; overflow: hidden;">
       <div style="background-color: #0f172a; padding: 32px 28px; text-align: center;">
-        <h1 style="color: #ffffff; margin: 0; font-size: 22px; font-weight: 700;">Welcome to Nuvexora Technologies</h1>
+        <h1 style="color: #ffffff; margin: 0; font-size: 22px; font-weight: 700;">Welcome to Softverra Technologies</h1>
         <p style="color: #94a3b8; margin: 8px 0 0; font-size: 14px;">Student Learning &amp; Management Portal</p>
       </div>
       <div style="padding: 32px 28px; color: #334155;">
         <p style="font-size: 16px; margin-top: 0;">Hello <strong>${params.name}</strong>,</p>
         <p style="font-size: 15px; line-height: 1.6;">
-          Your student account has been created at Nuvexora Technologies. Below are your enrollment details and secure account activation link.
+          Your student account has been created at Softverra Technologies. Below are your enrollment details and secure account activation link.
         </p>
 
         <div style="background-color: #f8fafc; border: 1px solid #e2e8f0; border-radius: 12px; padding: 20px; margin: 24px 0;">
@@ -67,14 +67,14 @@ export const sendStudentInvitationEmail = async (params: {
         </p>
       </div>
       <div style="background-color: #f8fafc; padding: 16px 28px; border-top: 1px solid #e2e8f0; text-align: center; font-size: 12px; color: #94a3b8;">
-        &copy; ${new Date().getFullYear()} Nuvexora Technologies. All rights reserved.
+        &copy; ${new Date().getFullYear()} Softverra Technologies. All rights reserved.
       </div>
     </div>
   `;
 
   return sendEmail({
     to: params.email,
-    subject: `Welcome to Nuvexora Student Portal (${params.studentId}) — Activate Your Account`,
+    subject: `Welcome to Softverra Student Portal (${params.studentId}) — Activate Your Account`,
     html,
   });
 };
@@ -105,7 +105,7 @@ export const sendStudentPortalEmail = async (params: {
         }
       </div>
       <div style="background-color: #f8fafc; padding: 14px 28px; border-top: 1px solid #e2e8f0; font-size: 12px; color: #94a3b8;">
-        Nuvexora Technologies Student Portal
+        Softverra Technologies Student Portal
       </div>
     </div>
   `;

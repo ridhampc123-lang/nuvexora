@@ -40,7 +40,7 @@ export default function VerifyLookupPage() {
           <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white tracking-tight">
             Verify a{" "}
             <AnimatedGradientText variant="multicolor">
-              Nuvexora Certificate
+              Softverra Certificate
             </AnimatedGradientText>
           </h1>
           <p className="text-sm text-slate-600 dark:text-slate-300 mt-3 leading-relaxed">
@@ -71,7 +71,7 @@ export default function VerifyLookupPage() {
 
           <div className="mt-6 pt-5 border-t border-slate-200/70 dark:border-slate-800 flex items-center justify-center gap-2 text-xs text-slate-500 dark:text-slate-400">
             <CheckCircle2 className="w-4 h-4 text-emerald-500" />
-            <span>Cryptographically verified against Nuvexora Registry</span>
+            <span>Cryptographically verified against Softverra Registry</span>
           </div>
         </motion.div>
       </Container>

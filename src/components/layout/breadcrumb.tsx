@@ -1,6 +1,7 @@
 import Link from "next/link"
 
 import { cn } from "@/lib/utils"
+import { absoluteUrl } from "@/config/seo"
 
 type BreadcrumbItem = {
   label: string
@@ -25,7 +26,7 @@ function Breadcrumb({
       "@type": "ListItem",
       position: index + 1,
       name: item.label,
-      item: item.href,
+      ...(item.href ? { item: item.href.startsWith("http") ? item.href : absoluteUrl(item.href) } : {}),
     })),
   }
 

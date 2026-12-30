@@ -11,7 +11,7 @@ router.get("/", (_req, res) => {
     const memoryUsage = process.memoryUsage();
     const healthData = {
         status: isDbConnected ? "HEALTHY" : "DEGRADED",
-        service: "Nuvexora Technologies Backend API",
+        service: "Softverra Technologies Backend API",
         timestamp: new Date().toISOString(),
         uptimeSeconds: Math.floor(process.uptime()),
         database: {

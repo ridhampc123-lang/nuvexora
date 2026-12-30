@@ -269,12 +269,12 @@ export class AuthService {
 
     await sendEmail({
       to: user.email,
-      subject: "Nuvexora Technologies — Password Reset Request",
+      subject: "Softverra Technologies — Password Reset Request",
       html: `
         <div style="font-family: sans-serif; max-width: 600px; margin: 0 auto; padding: 20px;">
           <h2>Password Reset Request</h2>
           <p>Hello ${user.name},</p>
-          <p>You requested a password reset for your Nuvexora Technologies account.</p>
+          <p>You requested a password reset for your Softverra Technologies account.</p>
           <p>Click the link below to set a new password. This link is valid for 60 minutes:</p>
           <a href="${resetUrl}" style="display: inline-block; padding: 12px 24px; background-color: #2563eb; color: white; text-decoration: none; border-radius: 8px;">Reset Password</a>
           <p style="margin-top: 20px; color: #666;">If you did not request this, please ignore this email.</p>

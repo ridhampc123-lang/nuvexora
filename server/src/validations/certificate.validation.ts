@@ -116,7 +116,7 @@ export const adminServiceSchema = z.object({
       hasExpiry: z.boolean().default(false),
       validityMonths: z.number().int().nullable().default(null),
       renewalAllowed: z.boolean().default(false),
-      policySummary: z.string().default("Lifetime validity unless revoked by Nuvexora Technologies."),
+      policySummary: z.string().default("Lifetime validity unless revoked by Softverra Technologies."),
     })
     .optional(),
   numberingPrefix: z.string().trim().min(2).max(20).default("NUV-CERT"),
@@ -134,7 +134,7 @@ export const adminTemplateSchema = z.object({
     .default("classic_corporate"),
   primaryColor: z.string().trim().default("#0F172A"),
   accentColor: z.string().trim().default("#1D4ED8"),
-  organizationName: z.string().trim().default("Nuvexora Technologies"),
+  organizationName: z.string().trim().default("Softverra Technologies"),
   headerTitle: z.string().trim().default("CERTIFICATE"),
   subtitle: z.string().trim().default("OF COMPLETION & ACHIEVEMENT"),
   bodyTemplate: z.string().trim().min(10),

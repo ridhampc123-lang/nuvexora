@@ -113,13 +113,13 @@ export function AccessProvider({ children }: { children: React.ReactNode }) {
       }
     };
 
-    window.addEventListener("nuvexora:permission-revision-changed", onPermChange);
-    window.addEventListener("nuvexora:account-blocked", onAccountBlocked);
+    window.addEventListener("Softverra:permission-revision-changed", onPermChange);
+    window.addEventListener("Softverra:account-blocked", onAccountBlocked);
     document.addEventListener("visibilitychange", onVisibilityChange);
 
     return () => {
-      window.removeEventListener("nuvexora:permission-revision-changed", onPermChange);
-      window.removeEventListener("nuvexora:account-blocked", onAccountBlocked);
+      window.removeEventListener("Softverra:permission-revision-changed", onPermChange);
+      window.removeEventListener("Softverra:account-blocked", onAccountBlocked);
       document.removeEventListener("visibilitychange", onVisibilityChange);
     };
   }, [shouldFetchPortalAccess, refreshAccess, logout]);

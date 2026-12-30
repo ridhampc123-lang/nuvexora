@@ -110,7 +110,7 @@ exports.uploadMediaImage = (0, async_handler_js_1.asyncHandler)(async (req, res)
     if (hasCloudinaryConfig && dataURI) {
         try {
             const uploadRes = await cloudinary_js_1.cloudinary.uploader.upload(dataURI, {
-                folder: "nuvexora/cms",
+                folder: "Softverra/cms",
                 resource_type: "auto",
             });
             const mediaDoc = await media_model_js_1.Media.create({
@@ -120,7 +120,7 @@ exports.uploadMediaImage = (0, async_handler_js_1.asyncHandler)(async (req, res)
                 secureUrl: uploadRes.secure_url || uploadRes.url,
                 format: uploadRes.format || mimeType.split("/")[1] || "bin",
                 bytes: uploadRes.bytes || fileSize || 0,
-                folder: "nuvexora/cms",
+                folder: "Softverra/cms",
                 uploadedBy: req.user?._id || req.user?.userId,
             });
             try {
@@ -162,7 +162,7 @@ exports.uploadMediaImage = (0, async_handler_js_1.asyncHandler)(async (req, res)
             secureUrl: fullUrl,
             format: ext.replace(".", "") || "bin",
             bytes: actualBytes,
-            folder: "nuvexora/local",
+            folder: "Softverra/local",
             uploadedBy: req.user?._id || req.user?.userId,
         });
         try {
@@ -1083,7 +1083,7 @@ exports.createMeeting = (0, async_handler_js_1.asyncHandler)(async (req, res) =>
     const { userIds, notifications } = await normalizeInvitedAttendees(invitedEmployees || []);
     const safeMeetingLink = (meetingLink && meetingLink.trim())
         ? meetingLink.trim()
-        : `https://meet.jit.si/nuvexora-${Date.now().toString(36)}-${Math.floor(1000 + Math.random() * 9000)}`;
+        : `https://meet.jit.si/Softverra-${Date.now().toString(36)}-${Math.floor(1000 + Math.random() * 9000)}`;
     const meeting = await meeting_model_js_1.Meeting.create({
         ...rest,
         meetingLink: safeMeetingLink,
@@ -1568,12 +1568,12 @@ exports.getAdminSiteSettings = (0, async_handler_js_1.asyncHandler)(async (_req,
     let settings = await SiteSettings.findOne();
     if (!settings) {
         settings = await SiteSettings.create({
-            siteName: "Nuvexora Technologies",
+            siteName: "Softverra Technologies",
             tagline: "Innovate. Build. Elevate.",
-            contactEmail: "contact@nuvexora.com",
+            contactEmail: "contact@softverra.tech",
             contactPhone: "+1 (800) 555-0199",
             address: "San Francisco, CA & London, UK",
-            seoTitle: "Nuvexora Technologies — Enterprise Digital Engineering & AI Solutions",
+            seoTitle: "Softverra Technologies — Enterprise Digital Engineering & AI Solutions",
             seoDescription: "Deliver world-class software, AI, cloud, and digital solutions for modern businesses.",
             maintenanceMode: false,
         });

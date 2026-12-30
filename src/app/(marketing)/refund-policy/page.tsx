@@ -2,12 +2,14 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Container, Section } from "@/components/ui";
 import { siteConfig } from "@/config/site";
+import { buildPageMetadata } from "@/config/seo";
 
-export const metadata: Metadata = {
-  title: "Refund and Cancellation Policy | Nuvexora Technologies",
+export const metadata: Metadata = buildPageMetadata({
+  title: "Refund and Cancellation Policy",
   description:
-    "Transparent refund, cancellation, and duplicate payment reconciliation policy for the Nuvexora Career Assistance Program (₹299).",
-};
+    "Transparent refund, cancellation, and duplicate payment reconciliation policy for the Softverra Career Assistance Program (₹299).",
+  path: "/refund-policy",
+});
 
 export default function RefundPolicyPage() {
   return (
@@ -21,7 +23,7 @@ export default function RefundPolicyPage() {
             Refund and Cancellation Policy
           </h1>
           <p className="text-sm text-muted-foreground">
-            Applicable to the Nuvexora Career Assistance Program · Effective December 2026
+            Applicable to the Softverra Career Assistance Program · Effective December 2026
           </p>
         </div>
 

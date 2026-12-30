@@ -56,11 +56,11 @@ export const generateAiContent = asyncHandler(async (req: Request, res: Response
 
   let generatedText = "";
   if (type === "proposal") {
-    generatedText = `Nuvexora Technologies Commercial Proposal:\n\nObjective: ${prompt}\n\nTechnical Architecture:\n1. Cloud Engine Infrastructure\n2. AI Neural Inference Pipeline\n3. 99.999% SLA Guarantee\n\nEstimated Effort: 6 Sprints. Price: $48,000.`;
+    generatedText = `Softverra Technologies Commercial Proposal:\n\nObjective: ${prompt}\n\nTechnical Architecture:\n1. Cloud Engine Infrastructure\n2. AI Neural Inference Pipeline\n3. 99.999% SLA Guarantee\n\nEstimated Effort: 6 Sprints. Price: $48,000.`;
   } else if (type === "estimator") {
     generatedText = `Project Scope Estimate:\nFront-end: 120 hrs\nBackend REST APIs: 160 hrs\nDevOps & Staging: 40 hrs\nTotal Estimated Effort: 320 hours ($38,400).`;
   } else {
-    generatedText = `Nuvexora AI Insight:\n${prompt}\n\nRecommended strategy: Deploy Next.js 16 micro-frontends backed by MongoDB Atlas sharded clusters.`;
+    generatedText = `Softverra AI Insight:\n${prompt}\n\nRecommended strategy: Deploy Next.js 16 micro-frontends backed by MongoDB Atlas sharded clusters.`;
   }
 
   return res.status(200).json(

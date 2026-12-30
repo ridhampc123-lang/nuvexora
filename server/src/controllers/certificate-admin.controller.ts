@@ -239,7 +239,7 @@ export const exportCertificateReportExcel = asyncHandler(
 
     res.setHeader(
       "Content-Disposition",
-      `attachment; filename="nuvexora-certificates-${Date.now()}.xlsx"`
+      `attachment; filename="Softverra-certificates-${Date.now()}.xlsx"`
     );
     res.setHeader(
       "Content-Type",

@@ -31,6 +31,7 @@ export default function CareersPage() {
   return (
     <Section>
       <SectionTitle
+        as="h1"
         eyebrow="Careers"
         title="Build the next generation of product experiences."
         description="We hire sharp thinkers who care about craft, systems, and outcomes."

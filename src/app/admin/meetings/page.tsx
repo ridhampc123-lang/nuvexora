@@ -89,8 +89,8 @@ export default function MeetingsPage() {
 
   const [formData, setFormData] = useState({
     title: "Technical Strategy Consultation",
-    organizerName: "Nuvexora Admin",
-    organizerEmail: "admin@nuvexora.com",
+    organizerName: "Softverra Admin",
+    organizerEmail: "admin@softverra.tech",
     companyName: "",
     meetingDate: "",
     timeSlot: "",
@@ -121,15 +121,15 @@ export default function MeetingsPage() {
       setEditingMeeting(null);
       setFormData({
         title: "Technical Strategy Consultation",
-        organizerName: "Nuvexora Admin",
-        organizerEmail: "admin@nuvexora.com",
-        companyName: "Nuvexora Technologies",
+        organizerName: "Softverra Admin",
+        organizerEmail: "admin@softverra.tech",
+        companyName: "Softverra Technologies",
         meetingDate: new Date().toISOString().split("T")[0],
         timeSlot: "10:00 AM - 11:00 AM",
         timezone: "UTC",
         topic: "",
         status: "scheduled",
-        meetingLink: `https://meet.jit.si/nuvexora-${Date.now().toString(36)}`,
+        meetingLink: `https://meet.jit.si/Softverra-${Date.now().toString(36)}`,
         invitedEmployees: [],
       });
     }
@@ -146,7 +146,7 @@ export default function MeetingsPage() {
   };
 
   const generateInstantRoom = () => {
-    const link = `https://meet.jit.si/nuvexora-${Date.now().toString(36)}-${Math.floor(1000 + Math.random() * 9000)}`;
+    const link = `https://meet.jit.si/Softverra-${Date.now().toString(36)}-${Math.floor(1000 + Math.random() * 9000)}`;
     setFormData((prev) => ({ ...prev, meetingLink: link }));
     toast.success("Instant secure room link generated!");
   };
@@ -642,7 +642,7 @@ export default function MeetingsPage() {
                     </div>
                     <input
                       type="url"
-                      placeholder="https://meet.jit.si/nuvexora-..."
+                      placeholder="https://meet.jit.si/Softverra-..."
                       value={formData.meetingLink}
                       onChange={(e) => setFormData({ ...formData, meetingLink: e.target.value })}
                       className="w-full px-4 py-2.5 rounded-xl text-sm border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-900 dark:text-white outline-none focus:ring-2 focus:ring-indigo-500/50 font-mono"

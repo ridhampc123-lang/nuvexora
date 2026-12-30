@@ -30,7 +30,7 @@ exports.createBlog = (0, async_handler_js_1.asyncHandler)(async (req, res) => {
         content,
         category,
         tags: tags || [],
-        author: author || "Nuvexora Architecture Team",
+        author: author || "Softverra Architecture Team",
         coverImage: coverImage || "",
     });
     return res.status(201).json(new api_response_js_1.ApiResponse(201, blog, "Blog created successfully"));

@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getServiceBySlug, getAllServiceSlugs } from "@/data/services-data";
 import { ServiceDetailView } from "@/components/sections/services/service-detail-view";
+import { buildPageMetadata, createNoIndexMetadata } from "@/config/seo";
+import { siteConfig } from "@/config/site";
 
 interface PageProps {
   params: Promise<{ slug: string }>;
@@ -17,33 +19,25 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   const service = getServiceBySlug(slug);
 
   if (!service) {
-    return {
-      title: "Service Not Found | Nuvexora Technologies",
-      description: "The requested enterprise service could not be found."
-    };
+    return createNoIndexMetadata(
+      "Service Not Found",
+      "The requested enterprise service could not be found."
+    );
   }
 
-  return {
-    title: `${service.name} | Nuvexora Technologies`,
-    description: service.description,
+  return buildPageMetadata({
+    title: service.seoTitle || service.name,
+    description: service.seoDescription || service.description,
+    path: `/services/${service.slug}`,
     keywords: [
       service.name,
       service.tagline,
       service.category,
       ...service.targetIndustries,
-      "Nuvexora Technologies"
+      "Softverra Technologies",
+      "India",
     ],
-    alternates: {
-      canonical: `https://nuvexora.com/services/${service.slug}`
-    },
-    openGraph: {
-      title: `${service.name} — ${service.tagline}`,
-      description: service.description,
-      url: `https://nuvexora.com/services/${service.slug}`,
-      siteName: "Nuvexora Technologies",
-      type: "article"
-    }
-  };
+  });
 }
 
 export default async function ServiceDetailPage({ params }: PageProps) {
@@ -63,10 +57,10 @@ export default async function ServiceDetailPage({ params }: PageProps) {
     "description": service.description,
     "provider": {
       "@type": "Organization",
-      "name": "Nuvexora Technologies",
-      "url": "https://nuvexora.com"
+      "name": siteConfig.name,
+      "url": siteConfig.url
     },
-    "areaServed": "Global",
+    "areaServed": ["IN", "Worldwide"],
     "hasOfferCatalog": {
       "@type": "OfferCatalog",
       "name": `${service.name} Deliverables`,
@@ -104,19 +98,19 @@ export default async function ServiceDetailPage({ params }: PageProps) {
         "@type": "ListItem",
         "position": 1,
         "name": "Home",
-        "item": "https://nuvexora.com"
+        "item": siteConfig.url
       },
       {
         "@type": "ListItem",
         "position": 2,
         "name": "Services",
-        "item": "https://nuvexora.com/services"
+        "item": `${siteConfig.url}/services`
       },
       {
         "@type": "ListItem",
         "position": 3,
         "name": service.name,
-        "item": `https://nuvexora.com/services/${service.slug}`
+        "item": `${siteConfig.url}/services/${service.slug}`
       }
     ]
   };

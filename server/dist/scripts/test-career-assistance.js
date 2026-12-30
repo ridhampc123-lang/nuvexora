@@ -28,7 +28,7 @@ function createTestPdfBuffer() {
 function buildValidFormPayload(ts, suffix) {
     return {
         fullName: `Candidate ${suffix}`,
-        email: `candidate.${suffix}.${ts}@nuvexora.test`,
+        email: `candidate.${suffix}.${ts}@softverra.test`,
         phone: `98${String((ts % 100000000)).padStart(8, "0")}`,
         whatsapp: "",
         city: "Pune",
@@ -306,21 +306,21 @@ async function run() {
         // Create Super Admin + Authorized Employee (assigned scope) + Unauthorized Employee
         const saUser = await user_model_js_1.User.create({
             name: "CA Super Admin",
-            email: `ca.sa.${ts}@nuvexora.test`,
+            email: `ca.sa.${ts}@softverra.test`,
             password: "Password@123!",
             role: "SUPER_ADMIN",
             status: "active",
         });
         const mentorUser = await user_model_js_1.User.create({
             name: "CA Mentor",
-            email: `ca.mentor.${ts}@nuvexora.test`,
+            email: `ca.mentor.${ts}@softverra.test`,
             password: "Password@123!",
             role: "EMPLOYEE",
             status: "active",
         });
         const unauthUser = await user_model_js_1.User.create({
             name: "CA Unauth",
-            email: `ca.unauth.${ts}@nuvexora.test`,
+            email: `ca.unauth.${ts}@softverra.test`,
             password: "Password@123!",
             role: "EMPLOYEE",
             status: "active",
@@ -458,7 +458,7 @@ async function run() {
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({
                 fullName: "Partial Dropoff Lead",
-                email: `partial.lead.${ts}@nuvexora.test`,
+                email: `partial.lead.${ts}@softverra.test`,
                 phone: `97${String(ts % 100000000).padStart(8, "0")}`,
                 lastCompletedStep: 1,
                 lastStepTitle: "Basic Details",

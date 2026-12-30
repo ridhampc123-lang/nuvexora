@@ -393,7 +393,7 @@ export default function LeadsCRMPage() {
 
               <div className="flex items-center gap-2">
                 <a
-                  href={`mailto:${selectedLead.email}?subject=Nuvexora%20Technologies%20-%20Project%20Inquiry%20Response`}
+                  href={`mailto:${selectedLead.email}?subject=Softverra%20Technologies%20-%20Project%20Inquiry%20Response`}
                   className="px-3.5 py-2 rounded-xl bg-slate-200 dark:bg-slate-800 hover:bg-slate-300 dark:hover:bg-slate-700 text-slate-900 dark:text-white font-bold text-xs inline-flex items-center gap-1.5 transition-all"
                 >
                   <Mail className="w-3.5 h-3.5" />

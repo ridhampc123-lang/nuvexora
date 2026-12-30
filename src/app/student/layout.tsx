@@ -5,7 +5,7 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { AuthGuard } from "@/components/auth/auth-guard";
 import { useAuth } from "@/providers/auth-provider";
-import { NuvexoraLogoMark } from "@/components/common/nuvexora-logo-mark";
+import { SoftverraLogoMark } from "@/components/common/softverra-logo-mark";
 import { ThemeToggle } from "@/components/layout/theme-toggle";
 import { studentApi } from "@/lib/api/student-api";
 import { apiClient } from "@/lib/api/api-client";
@@ -88,11 +88,11 @@ export default function StudentPortalLayout({ children }: { children: React.Reac
           <div className="flex flex-col min-h-0 flex-1">
             <div className="h-16 px-4 flex items-center justify-between border-b border-slate-800/80">
               <Link href="/student" className="flex items-center gap-2.5 overflow-hidden">
-                <NuvexoraLogoMark className="w-8 h-8 shrink-0" />
+                <SoftverraLogoMark className="w-8 h-8 shrink-0" />
                 {!collapsed && (
                   <div className="flex flex-col leading-tight">
                     <span className="text-sm font-extrabold text-white tracking-tight">
-                      NUVEXORA
+                      Softverra
                     </span>
                     <span className="text-[10px] font-semibold uppercase tracking-widest text-blue-400">
                       Student Portal
@@ -155,7 +155,7 @@ export default function StudentPortalLayout({ children }: { children: React.Reac
             <aside className="relative w-72 max-w-[85vw] bg-slate-950 text-slate-200 flex flex-col h-full z-10 border-r border-slate-800">
               <div className="h-16 px-4 flex items-center justify-between border-b border-slate-800">
                 <div className="flex items-center gap-2.5">
-                  <NuvexoraLogoMark className="w-8 h-8" />
+                  <SoftverraLogoMark className="w-8 h-8" />
                   <span className="font-extrabold text-sm text-white">Student Portal</span>
                 </div>
                 <button

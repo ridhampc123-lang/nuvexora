@@ -10,7 +10,8 @@ import { usePublicPortfolioQuery } from "@/hooks/use-api-queries";
 
 const defaultProjects: any[] = [];
 
-export function PortfolioSection() {
+export function PortfolioSection({ headingAs = "h2" }: { headingAs?: "h1" | "h2" } = {}) {
+  const HeadingTag = headingAs;
   const { data: dbProjects } = usePublicPortfolioQuery();
 
   const projectsToDisplay = dbProjects && dbProjects.length > 0
@@ -36,10 +37,10 @@ export function PortfolioSection() {
             <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-blue-50 dark:bg-blue-950/80 text-blue-700 dark:text-blue-300 text-xs font-semibold uppercase tracking-wider border border-blue-200/60 dark:border-blue-800/80">
               Featured Portfolio
             </div>
-            <h2 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold text-slate-900 dark:text-white tracking-tight">
+            <HeadingTag className="text-3xl sm:text-4xl lg:text-5xl font-extrabold text-slate-900 dark:text-white tracking-tight">
               Featured Enterprise{" "}
               <AnimatedGradientText variant="multicolor">Solutions</AnimatedGradientText>
-            </h2>
+            </HeadingTag>
             <p className="text-base sm:text-lg text-slate-600 dark:text-slate-300 font-normal leading-relaxed">
               Explore how we architect scalable systems and modernize legacy infrastructure for our clients.
             </p>

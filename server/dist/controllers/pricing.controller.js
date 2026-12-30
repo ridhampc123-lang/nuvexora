@@ -272,7 +272,7 @@ exports.exportMasterExcel = (0, async_handler_js_1.asyncHandler)(async (_req, re
     addSheet(portfolio, "Portfolio");
     addSheet(subscribers, "Subscribers");
     const buffer = XLSX.write(wb, { type: "buffer", bookType: "xlsx" });
-    const filename = `Nuvexora_Master_Export_${new Date().toISOString().replace(/[:.]/g, "-")}.xlsx`;
+    const filename = `Softverra_Master_Export_${new Date().toISOString().replace(/[:.]/g, "-")}.xlsx`;
     res.setHeader("Content-Disposition", `attachment; filename="${filename}"`);
     res.setHeader("Content-Type", "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
     return res.send(buffer);
@@ -305,7 +305,7 @@ exports.getMasterDataSnapshot = (0, async_handler_js_1.asyncHandler)(async (_req
     ]);
     const snapshot = {
         version: "2.0",
-        system: "Nuvexora Technologies Enterprise Core",
+        system: "Softverra Technologies Enterprise Core",
         timestamp: new Date().toISOString(),
         collections: {
             leads,

@@ -7,7 +7,7 @@ import { HeroRightVisual } from "./hero/hero-right-visual";
 export function Hero() {
   return (
     <section
-      aria-label="Nuvexora Technologies Hero"
+      aria-label="Softverra Technologies Hero"
       className="relative isolate overflow-hidden bg-transparent text-foreground pt-12 sm:pt-16 pb-12 sm:pb-16 lg:py-20 min-h-[82vh] flex items-center justify-center"
     >
       {/* Dynamic Background with Radial Glows and Grid */}

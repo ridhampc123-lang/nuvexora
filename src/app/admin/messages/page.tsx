@@ -144,7 +144,7 @@ export default function AdminMessagesPage() {
       {
         channelId,
         senderId: user?.id || "admin-user",
-        senderName: user?.name || "Nuvexora Super Admin",
+        senderName: user?.name || "Softverra Super Admin",
         senderRole: "Super Admin",
         text,
       },

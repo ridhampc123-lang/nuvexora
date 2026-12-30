@@ -183,7 +183,7 @@ export default function InternshipApplyPage() {
         key: order.keyId,
         amount: order.amount,
         currency: order.currency,
-        name: config?.organizationName || "Nuvexora Technologies",
+        name: config?.organizationName || "Softverra Technologies",
         description: `Industrial Training & Internship (${offerToPay.durationLabel})`,
         order_id: order.orderId,
         prefill: {
@@ -250,7 +250,7 @@ export default function InternshipApplyPage() {
           <div className="relative z-10 space-y-3">
             <div className="inline-flex items-center gap-2 rounded-full border border-blue-500/30 bg-blue-500/15 px-3.5 py-1 text-[11px] font-bold uppercase tracking-widest text-blue-300">
               <Sparkles className="w-3.5 h-3.5" />
-              <span>{config?.organizationName || "Nuvexora Technologies"} • Official Enrollment</span>
+              <span>{config?.organizationName || "Softverra Technologies"} • Official Enrollment</span>
             </div>
             <h1 className="text-2xl sm:text-4xl font-extrabold tracking-tight">
               Industrial Training &amp; Internship Enrollment

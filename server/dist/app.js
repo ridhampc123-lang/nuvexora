@@ -72,7 +72,7 @@ app.use((0, cookie_parser_1.default)());
 // Base Health Check
 app.get("/", (_req, res) => {
     res.status(200).json({
-        message: "Nuvexora Technologies Enterprise API Engine v1.0",
+        message: "Softverra Technologies Enterprise API Engine v1.0",
         documentation: "/api/v1/health",
     });
 });

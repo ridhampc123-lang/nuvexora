@@ -8,6 +8,7 @@ import { Paragraph } from "@/components/common/paragraph";
 import { cn } from "@/lib/utils";
 
 export function SectionTitle({
+  as = "h2",
   eyebrow,
   title,
   description,
@@ -15,6 +16,7 @@ export function SectionTitle({
   titleClassName,
   descriptionClassName,
 }: {
+  as?: "h1" | "h2" | "h3";
   eyebrow?: string;
   title: string;
   description?: string;
@@ -44,7 +46,7 @@ export function SectionTitle({
           viewport={{ once: true, amount: "some" }}
           transition={{ duration: 0.5, delay: 0.06, ease: [0.22, 1, 0.36, 1] }}
         >
-          <Heading className={cn("text-slate-900 dark:text-white font-extrabold", titleClassName)}>
+          <Heading as={as} className={cn("text-slate-900 dark:text-white font-extrabold", titleClassName)}>
             {title}
           </Heading>
         </motion.div>

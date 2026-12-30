@@ -286,7 +286,7 @@ export default function DeliverableApprovalsPage() {
                         <CornerDownRight className="w-3.5 h-3.5 text-blue-500" />
                         Alexander Vance (Lead Systems Architect)
                       </span>
-                      <span className="text-[10px] text-blue-600 dark:text-blue-400 font-mono">Nuvexora Team</span>
+                      <span className="text-[10px] text-blue-600 dark:text-blue-400 font-mono">Softverra Team</span>
                     </div>
                     <p className="text-blue-900 dark:text-blue-200">
                       Confirmed Marcus! Token refresh endpoints are rate-limited via Redis sliding-window counter capped at 60 req/min per client ID.
@@ -327,7 +327,7 @@ export default function DeliverableApprovalsPage() {
                       type="text"
                       value={commentText}
                       onChange={(e) => setCommentText(e.target.value)}
-                      placeholder="Add change request note or technical question for Nuvexora engineers..."
+                      placeholder="Add change request note or technical question for Softverra engineers..."
                       className="flex-1 px-4 py-2.5 rounded-xl bg-slate-100/80 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-xs text-slate-900 dark:text-slate-100 placeholder:text-slate-400 focus:outline-none focus:border-blue-500"
                       onKeyDown={(e) => {
                         if (e.key === "Enter") handleRequestChanges(activeApproval.id);

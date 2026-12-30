@@ -17,7 +17,7 @@ const faqCategories = [
 const faqs = [
   {
     category: "engagement",
-    question: "How fast can Nuvexora deploy a dedicated engineering team for our project?",
+    question: "How fast can Softverra deploy a dedicated engineering team for our project?",
     answer: "We typically onboard and deploy a fully staffed senior engineering team within 5 to 7 business days following technical discovery and milestone alignment."
   },
   {
@@ -37,8 +37,8 @@ const faqs = [
   },
   {
     category: "security",
-    question: "Are your AI solutions compliant with SOC2, GDPR, and HIPAA regulatory standards?",
-    answer: "Yes. All our cloud architectures, AI data pipelines, and database schemas are engineered with strict SOC2 Type II, ISO 27001, HIPAA, and GDPR compliance controls."
+    question: "How do you handle security, data privacy, and access control?",
+    answer: "We build every application with role-based access control (RBAC), encrypted data transit and storage, strict NDA protection, and automated audit logging aligned with modern data-privacy best practices."
   },
   {
     category: "engagement",
@@ -73,7 +73,7 @@ export function FAQSection() {
             <AnimatedGradientText variant="multicolor">Need To Know</AnimatedGradientText>
           </h2>
           <p className="text-base sm:text-lg text-slate-600 dark:text-slate-300 font-normal leading-relaxed">
-            Have questions about working with Nuvexora? Here are answers to common inquiries from our clients.
+            Have questions about working with Softverra? Here are answers to common inquiries from our clients.
           </p>
 
           {/* Search Bar */}

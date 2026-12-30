@@ -79,7 +79,7 @@ export default function SupportTicketsPage() {
           </div>
           <h1 className="text-2xl font-extrabold text-slate-900 dark:text-white">Support & SLA Desk</h1>
           <p className="text-xs text-slate-500 dark:text-slate-400 mt-1 max-w-2xl">
-            Raise high-priority technical support tickets, request SLA escalation, and track incident resolution with Nuvexora DevOps and Core Engineering team.
+            Raise high-priority technical support tickets, request SLA escalation, and track incident resolution with Softverra DevOps and Core Engineering team.
           </p>
         </div>
 
@@ -256,7 +256,7 @@ export default function SupportTicketsPage() {
                 </div>
                 <div>
                   <h3 className="text-base font-extrabold text-slate-900 dark:text-white">New Technical Support Ticket</h3>
-                  <p className="text-[11px] text-slate-500">Fast-track response from Nuvexora engineering team</p>
+                  <p className="text-[11px] text-slate-500">Fast-track response from Softverra engineering team</p>
                 </div>
               </div>
               <button 

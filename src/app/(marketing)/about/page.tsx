@@ -26,9 +26,9 @@ const pillars = [
   },
   {
     icon: ShieldCheck,
-    title: "Security & Compliance Built In",
+    title: "Security & Privacy Built In",
     description:
-      "Zero-trust authentication, automated vulnerability scanning, and SOC2/ISO-aligned workflows baked directly into every sprint.",
+      "Role-based access control, encrypted data pipelines, and automated audit logging baked directly into every sprint.",
   },
   {
     icon: Rocket,
@@ -65,7 +65,7 @@ export default function AboutPage() {
               className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-blue-50/90 dark:bg-blue-950/80 border border-blue-200/80 dark:border-blue-800/80 text-blue-700 dark:text-blue-300 text-xs font-semibold uppercase tracking-widest backdrop-blur-md shadow-xs"
             >
               <Sparkles className="w-3.5 h-3.5 text-blue-600 dark:text-blue-400" />
-              About Nuvexora Technologies
+              About Softverra Technologies
             </motion.div>
 
             <motion.h1
@@ -86,7 +86,7 @@ export default function AboutPage() {
               transition={{ duration: 0.55, delay: 0.16, ease: [0.22, 1, 0.36, 1] }}
               className="text-base sm:text-xl text-slate-600 dark:text-slate-300 leading-relaxed max-w-2xl mx-auto"
             >
-              Nuvexora combines product thinking, enterprise systems engineering, and refined design to build durable digital platforms that outperform.
+              Softverra combines product thinking, enterprise systems engineering, and refined design to build durable digital platforms that outperform.
             </motion.p>
 
             <motion.div

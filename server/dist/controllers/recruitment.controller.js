@@ -1146,18 +1146,18 @@ exports.submitPublicJobApplication = (0, async_handler_js_1.asyncHandler)(async 
             const safeTitle = job.title.replace(/[<>]/g, "");
             (0, email_service_js_1.sendEmail)({
                 to: normalizedEmail,
-                subject: `Application Received: ${safeTitle} - Nuvexora Technologies (${applicationReference})`,
+                subject: `Application Received: ${safeTitle} - Softverra Technologies (${applicationReference})`,
                 html: `
           <div style="font-family: sans-serif; max-width: 600px; margin: 0 auto; padding: 24px; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 12px;">
             <h2 style="color: #0f172a; margin-top: 0;">Application Received</h2>
             <p style="color: #334155;">Hello <strong>${safeName}</strong>,</p>
-            <p style="color: #475569;">Thank you for applying for the <strong>${safeTitle}</strong> position at Nuvexora Technologies.</p>
+            <p style="color: #475569;">Thank you for applying for the <strong>${safeTitle}</strong> position at Softverra Technologies.</p>
             <div style="background: #ffffff; border: 1px solid #cbd5e1; border-radius: 8px; padding: 16px; margin: 20px 0;">
               <div style="font-size: 12px; color: #64748b; text-transform: uppercase;">Application Reference</div>
               <div style="font-size: 18px; font-weight: 800; color: #2563eb; margin-top: 4px;">${applicationReference}</div>
             </div>
             <p style="color: #475569; font-size: 14px;">Our recruitment team will review your profile and reach out if your qualifications match our requirements.</p>
-            <p style="color: #94a3b8; font-size: 12px; margin-top: 24px;">&copy; ${new Date().getFullYear()} Nuvexora Technologies</p>
+            <p style="color: #94a3b8; font-size: 12px; margin-top: 24px;">&copy; ${new Date().getFullYear()} Softverra Technologies</p>
           </div>
         `,
             }).catch(() => { });

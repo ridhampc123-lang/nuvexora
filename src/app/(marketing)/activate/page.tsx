@@ -183,7 +183,7 @@ function ActivateFormContent() {
               className="mt-0.5 w-4 h-4 rounded-md border-slate-700 bg-slate-900 text-emerald-600 focus:ring-emerald-500"
             />
             <label htmlFor="terms" className="text-[11px] text-slate-400 leading-relaxed cursor-pointer">
-              I agree to the Nuvexora Technologies Enterprise Terms of Service, Privacy Policy, and Acceptable Use Policy.
+              I agree to the Softverra Technologies Enterprise Terms of Service, Privacy Policy, and Acceptable Use Policy.
             </label>
           </div>
 

@@ -87,7 +87,7 @@ export default function EmployeeProjectsPage() {
             <a href="https://figma.com" target="_blank" rel="noreferrer" className="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-semibold flex items-center gap-1.5">
               <Layers className="w-3.5 h-3.5 text-purple-400" /> Figma
             </a>
-            <a href="https://nuvexora.com" target="_blank" rel="noreferrer" className="px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-500 text-xs font-semibold flex items-center gap-1.5">
+            <a href="https://softverra.tech" target="_blank" rel="noreferrer" className="px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-500 text-xs font-semibold flex items-center gap-1.5">
               <ExternalLink className="w-3.5 h-3.5" /> App Live
             </a>
           </div>

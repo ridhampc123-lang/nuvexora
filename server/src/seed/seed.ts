@@ -10,7 +10,7 @@ export const seedDatabase = async () => {
     const mongoUri =
       process.env.MONGO_URI ||
       process.env.MONGODB_URI ||
-      "mongodb://127.0.0.1:27017/nuvexora";
+      "mongodb://127.0.0.1:27017/Softverra";
 
     if (mongoose.connection.readyState === 0) {
       await mongoose.connect(mongoUri);
@@ -22,7 +22,7 @@ export const seedDatabase = async () => {
     const isExplicitSeedRun = Boolean(process.argv[1]?.endsWith("seed.ts"));
 
     // 1. Seed Super Admin Account
-    const adminEmail = process.env.INITIAL_ADMIN_EMAIL || "admin@nuvexora.com";
+    const adminEmail = process.env.INITIAL_ADMIN_EMAIL || "admin@softverra.tech";
     const existingAdmin = await User.findOne({ email: adminEmail });
 
     if (!existingAdmin) {
@@ -30,9 +30,9 @@ export const seedDatabase = async () => {
         console.warn("⚠️ Production warning: INITIAL_ADMIN_PASSWORD is not set. Skipped automated admin generation for security.");
       } else {
         await User.create({
-          name: "Nuvexora Super Admin",
+          name: "Softverra Super Admin",
           email: adminEmail,
-          password: process.env.INITIAL_ADMIN_PASSWORD || "Admin@Nuvexora2026!",
+          password: process.env.INITIAL_ADMIN_PASSWORD || "Admin@Softverra2026!",
           role: "SUPER_ADMIN",
           status: "active",
           jobTitle: "Chief Executive & Systems Admin",
@@ -51,7 +51,7 @@ export const seedDatabase = async () => {
     } else {
 
     // 2. Seed Enterprise Demo Client
-    const clientEmail = "client@nuvexora.com";
+    const clientEmail = "client@softverra.tech";
     const existingClient = await User.findOne({ email: clientEmail });
 
     if (!existingClient) {
@@ -103,7 +103,7 @@ export const seedDatabase = async () => {
     }
 
     // 3. Seed Enterprise Demo Employee & Employee Document
-    const employeeEmail = "employee@nuvexora.com";
+    const employeeEmail = "employee@softverra.tech";
     let existingEmployeeUser = await User.findOne({ email: employeeEmail });
 
     if (!existingEmployeeUser) {

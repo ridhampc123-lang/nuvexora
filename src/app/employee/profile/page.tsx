@@ -38,7 +38,7 @@ export default function EmployeeProfilePage() {
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6 text-xs">
           <div className="space-y-3 p-4 rounded-xl bg-slate-950/60 border border-slate-800">
             <h3 className="font-bold uppercase text-slate-400">General Info</h3>
-            <div>Email: <strong className="text-white">{user?.email || "employee@nuvexora.com"}</strong></div>
+            <div>Email: <strong className="text-white">{user?.email || "employee@softverra.tech"}</strong></div>
             <div>Shift: <strong className="text-white">40 Hrs / Week</strong></div>
             <div>Status: <strong className="text-emerald-400">ACTIVE</strong></div>
           </div>

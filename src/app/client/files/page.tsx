@@ -41,7 +41,7 @@ export default function ClientFilesPage() {
     size: "142 KB",
     uploadedAt: inv.createdAt ? new Date(inv.createdAt).toLocaleDateString() : "Just now",
     uploadedBy: "Billing Operations",
-    downloadContent: `Nuvexora Technologies Invoice\nInvoice Number: ${inv.invoiceNumber}\nTotal Amount: $${inv.totalAmount}\nStatus: ${inv.status}`
+    downloadContent: `Softverra Technologies Invoice\nInvoice Number: ${inv.invoiceNumber}\nTotal Amount: $${inv.totalAmount}\nStatus: ${inv.status}`
   }));
 
   const filteredFiles = files.filter((f) => {
@@ -65,7 +65,7 @@ export default function ClientFilesPage() {
   };
 
   const handleCopyLink = (id: string, name: string) => {
-    navigator.clipboard.writeText(`https://portal.nuvexora.com/vault/dl/${id}/${name}`);
+    navigator.clipboard.writeText(`https://portal.softverra.tech/vault/dl/${id}/${name}`);
     setCopiedId(id);
     toast.info("Secure asset link copied to clipboard");
     setTimeout(() => setCopiedId(null), 2000);

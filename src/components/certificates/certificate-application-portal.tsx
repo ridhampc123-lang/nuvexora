@@ -289,7 +289,7 @@ export function CertificateApplicationPortal() {
         key: orderRes.keyId || razorpayConfig?.keyId,
         amount: orderRes.amount,
         currency: orderRes.currency,
-        name: "Nuvexora Technologies",
+        name: "Softverra Technologies",
         description: `${selectedService.title} (${selectedDuration.label})`,
         order_id: orderRes.orderId,
         prefill: orderRes.prefill,
@@ -379,7 +379,7 @@ export function CertificateApplicationPortal() {
             <div className="space-y-1.5">
               <div className="inline-flex items-center gap-1.5 text-xs font-semibold text-blue-600 dark:text-blue-400">
                 <BadgeCheck className="w-4 h-4" />
-                <span>Nuvexora Official Credentials</span>
+                <span>Softverra Official Credentials</span>
               </div>
               <h1 className="font-heading text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-950 dark:text-white">
                 Apply for a Certificate
@@ -791,13 +791,13 @@ export function CertificateApplicationPortal() {
                         onClick={() => setShowTerms((v) => !v)}
                         className="font-semibold text-blue-600 dark:text-blue-400 hover:underline inline-flex items-center gap-0.5 cursor-pointer"
                       >
-                        Nuvexora Certificate Terms
+                        Softverra Certificate Terms
                         <ChevronDown
                           className={`w-3 h-3 transition-transform ${showTerms ? "rotate-180" : ""}`}
                         />
                       </button>
                     ) : (
-                      <span className="font-semibold">Nuvexora Certificate Terms &amp; Conditions</span>
+                      <span className="font-semibold">Softverra Certificate Terms &amp; Conditions</span>
                     )}
                     .
                   </label>

@@ -72,7 +72,7 @@ async function runTests() {
     // Create Super Admin, Employee A, Employee B
     const superAdmin = await User.create({
       name: "Test Super Admin",
-      email: `test.sa.${ts}@nuvexora.test`,
+      email: `test.sa.${ts}@softverra.test`,
       password: "Password@123!",
       role: "SUPER_ADMIN",
       status: "active",
@@ -81,14 +81,14 @@ async function runTests() {
 
     const empAUser = await User.create({
       name: "Employee Alpha",
-      email: `emp.a.${ts}@nuvexora.test`,
+      email: `emp.a.${ts}@softverra.test`,
       password: "Password@123!",
       role: "EMPLOYEE",
       status: "active",
     });
     const empBUser = await User.create({
       name: "Employee Beta",
-      email: `emp.b.${ts}@nuvexora.test`,
+      email: `emp.b.${ts}@softverra.test`,
       password: "Password@123!",
       role: "EMPLOYEE",
       status: "active",
@@ -98,7 +98,7 @@ async function runTests() {
     const testClient = await ClientAccount.create({
       companyName: `TestClient-${ts}`,
       ownerName: "Owner",
-      email: `client.${ts}@nuvexora.test`,
+      email: `client.${ts}@softverra.test`,
       industry: "Technology",
       status: "active",
     });
@@ -167,7 +167,7 @@ async function runTests() {
       secureUrl: "data:text/plain;base64,c2VjcmV0",
       format: "pdf",
       bytes: 1024,
-      folder: "nuvexora/private-board",
+      folder: "Softverra/private-board",
       uploadedBy: superAdmin._id,
     });
     createdIds.media.push(restrictedMedia._id.toString());

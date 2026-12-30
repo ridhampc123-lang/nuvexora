@@ -85,7 +85,7 @@ exports.getAdminStudentDashboard = (0, async_handler_js_1.asyncHandler)(async (r
     const scopedStudentIds = await getScopedStudentIds(req);
     const studentFilter = scopedStudentIds ? { _id: { $in: scopedStudentIds } } : {};
     const taskFilter = scopedStudentIds ? { studentId: { $in: scopedStudentIds } } : {};
-    const [totalStudents, activeStudents, inactiveStudents, suspendedStudents, pendingActivationStudents, totalBatches, pendingTasks, submittedTasks, overdueTasks, attendanceRecords, upcomingMeetings, openTickets,] = await Promise.all([
+    const [totalStudents, activeStudents, inactiveStudents, suspendedStudents, pendingActivationStudents, totalBatches, pendingTasks, submittedTasks, overdueTasks, attendanceRecords, upcomingMeetings, openTickets, feePlans, feePayments,] = await Promise.all([
         student_model_js_1.Student.countDocuments(studentFilter),
         student_model_js_1.Student.countDocuments({ ...studentFilter, status: "active" }),
         student_model_js_1.Student.countDocuments({ ...studentFilter, status: "inactive" }),
@@ -113,11 +113,30 @@ exports.getAdminStudentDashboard = (0, async_handler_js_1.asyncHandler)(async (r
             ...taskFilter,
             status: { $in: ["Open", "In Progress", "Waiting for Student"] },
         }),
+        student_fee_plan_model_js_1.StudentFeePlan.find().select("totalAmountInr paidAmountInr pendingAmountInr").lean(),
+        student_fee_payment_model_js_1.StudentFeePayment.find()
+            .select("studentName studentCode phaseTitle amountInr status paymentSource createdAt")
+            .sort({ createdAt: -1 })
+            .limit(15)
+            .lean(),
     ]);
     const presentOrLate = attendanceRecords.filter((r) => r.status === "Present" || r.status === "Late").length;
     const averageAttendance = attendanceRecords.length > 0
         ? Math.round((presentOrLate / attendanceRecords.length) * 100)
         : 0;
+    const totalAssignedFeeInr = feePlans.reduce((s, p) => s + (p.totalAmountInr || 0), 0);
+    const totalEarningsInr = feePlans.reduce((s, p) => s + (p.paidAmountInr || 0), 0);
+    const pendingDuesInr = feePlans.reduce((s, p) => s + (p.pendingAmountInr || 0), 0);
+    const [successfulPaymentsCount, failedPaymentsCount, pendingPaymentsCount, failedPaymentsAgg] = await Promise.all([
+        student_fee_payment_model_js_1.StudentFeePayment.countDocuments({ status: "captured" }),
+        student_fee_payment_model_js_1.StudentFeePayment.countDocuments({ status: "failed" }),
+        student_fee_payment_model_js_1.StudentFeePayment.countDocuments({ status: { $in: ["created", "pending", "authorized"] } }),
+        student_fee_payment_model_js_1.StudentFeePayment.aggregate([
+            { $match: { status: "failed" } },
+            { $group: { _id: null, total: { $sum: "$amountInr" } } },
+        ]),
+    ]);
+    const failedPaymentsInr = failedPaymentsAgg?.[0]?.total || 0;
     return res.status(200).json(new api_response_js_1.ApiResponse(200, {
         totalStudents,
         activeStudents,
@@ -131,6 +150,14 @@ exports.getAdminStudentDashboard = (0, async_handler_js_1.asyncHandler)(async (r
         averageAttendance,
         upcomingMeetings,
         openTickets,
+        totalAssignedFeeInr,
+        totalEarningsInr,
+        pendingDuesInr,
+        successfulPaymentsCount,
+        failedPaymentsCount,
+        failedPaymentsInr,
+        pendingPaymentsCount,
+        recentFeePayments: feePayments,
     }, "Student dashboard metrics retrieved"));
 });
 exports.listAvailableMentors = (0, async_handler_js_1.asyncHandler)(async (_req, res) => {
@@ -243,6 +270,13 @@ async function provisionStudentAccount(params) {
         name: params.name.trim(),
         email: cleanEmail,
         phone: params.phone || "",
+        collegeName: params.collegeName || "",
+        semester: params.semester || "",
+        fieldOfStudy: params.fieldOfStudy || "",
+        mode: params.mode === "offline" ? "offline" : "online",
+        timeSlot: params.timeSlot || "",
+        skills: Array.isArray(params.skills) ? params.skills : [],
+        bio: params.bio || "",
         courseId: params.courseId || undefined,
         batchId: params.batchId || undefined,
         mentorId: params.mentorId || undefined,

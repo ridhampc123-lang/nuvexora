@@ -146,7 +146,7 @@ function Footer() {
         </Container>
       </div>
 
-      {/* Oversized Nature-Masked Typography (Nuvexora Brand Treatment) */}
+      {/* Oversized Nature-Masked Typography (Softverra Brand Treatment) */}
       <div
         ref={textRef}
         aria-hidden="true"
@@ -157,7 +157,7 @@ function Footer() {
         <span
           className="textured-mask-heading font-heading font-black tracking-[-0.04em] leading-[0.75] block text-center w-full max-w-full text-[17.5vw] sm:text-[16.8vw] md:text-[16.2vw] lg:text-[15.8vw] xl:text-[15.2vw] pointer-events-none -mb-[1.8vw] sm:-mb-[1.4vw] translate-y-[1%]"
         >
-          Nuvexora
+          Softverra
         </span>
       </div>
     </footer>

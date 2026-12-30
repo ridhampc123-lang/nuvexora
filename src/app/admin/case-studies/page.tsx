@@ -468,7 +468,7 @@ export default function CaseStudiesCMSPage() {
             <textarea
               rows={2}
               required
-              placeholder="High-level description of what Nuvexora delivered and the core business outcome..."
+              placeholder="High-level description of what Softverra delivered and the core business outcome..."
               value={formData.summary}
               onChange={(e) => setFormData({ ...formData, summary: e.target.value })}
               className="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900 text-slate-900 dark:text-white focus:bg-white dark:focus:bg-slate-950 focus:border-blue-500 outline-none leading-relaxed"
@@ -525,7 +525,7 @@ export default function CaseStudiesCMSPage() {
             </label>
             <textarea
               rows={2}
-              placeholder="How did Nuvexora solve the challenge? Architecture, algorithms, workflows, or infrastructure deployed..."
+              placeholder="How did Softverra solve the challenge? Architecture, algorithms, workflows, or infrastructure deployed..."
               value={formData.solution}
               onChange={(e) => setFormData({ ...formData, solution: e.target.value })}
               className="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900 text-slate-900 dark:text-white focus:bg-white dark:focus:bg-slate-950 focus:border-blue-500 outline-none leading-relaxed"

@@ -56,7 +56,7 @@ export default function BlogCMSPage() {
   const [formData, setFormData] = useState({
     title: "",
     category: "Architecture",
-    author: "Nuvexora Architecture Team",
+    author: "Softverra Architecture Team",
     readTime: "5 min read",
     coverImage: "",
     summary: "",
@@ -82,7 +82,7 @@ export default function BlogCMSPage() {
       setFormData({
         title: "",
         category: "Architecture",
-        author: "Nuvexora Architecture Team",
+        author: "Softverra Architecture Team",
         readTime: "5 min read",
         coverImage: "",
         summary: "",
@@ -118,7 +118,7 @@ export default function BlogCMSPage() {
         author: formData.author,
         readTime: formData.readTime,
         coverImage: formData.coverImage,
-        summary: formData.summary || "Technical analysis and engineering architecture breakdown by Nuvexora.",
+        summary: formData.summary || "Technical analysis and engineering architecture breakdown by Softverra.",
         content: formData.content || "Full article body content detailing technical implementation...",
         isPublished: formData.status === "published",
       };

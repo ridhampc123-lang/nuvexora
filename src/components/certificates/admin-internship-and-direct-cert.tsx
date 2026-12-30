@@ -26,7 +26,7 @@ import { certificateApi } from "@/lib/api/certificate-api";
 import { Button } from "@/components/ui/button";
 
 export function ShareableLinksPanel() {
-  const [origin, setOrigin] = useState("https://nuvexora.vercel.app");
+  const [origin, setOrigin] = useState("https://softverra.tech");
 
   useEffect(() => {
     if (typeof window !== "undefined") {
@@ -902,7 +902,7 @@ export function AdminDirectCertificatePanel({
   const [issueDate, setIssueDate] = useState(() => new Date().toISOString().slice(0, 10));
   const [achievementDetails, setAchievementDetails] = useState("");
   const [signatoryName, setSignatoryName] = useState("Director of Engineering");
-  const [signatoryTitle, setSignatoryTitle] = useState("Nuvexora Technologies");
+  const [signatoryTitle, setSignatoryTitle] = useState("Softverra Technologies");
 
   const [issuing, setIssuing] = useState(false);
   const [issuedList, setIssuedList] = useState<any[]>([]);

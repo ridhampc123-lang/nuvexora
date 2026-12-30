@@ -10,7 +10,7 @@ export const getPublicApplicationUrl = (applicationToken: string): string => {
   if (typeof window !== "undefined") {
     return `${window.location.origin}/careers/apply/${applicationToken}`;
   }
-  const base = process.env.NEXT_PUBLIC_APP_URL || "https://nuvexora.com";
+  const base = process.env.NEXT_PUBLIC_APP_URL || "https://softverra.tech";
   return `${base.replace(/\/$/, "")}/careers/apply/${applicationToken}`;
 };
 

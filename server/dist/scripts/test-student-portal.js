@@ -68,7 +68,7 @@ async function runTests() {
         console.log("🧪 1. Creating Admin, Mentor, and Unrelated Student fixtures...");
         const adminUser = await user_model_js_1.User.create({
             name: "Test Super Admin",
-            email: `sa.stu.${ts}@nuvexora.test`,
+            email: `sa.stu.${ts}@softverra.test`,
             password: "Password@123!",
             role: "SUPER_ADMIN",
             status: "active",
@@ -76,7 +76,7 @@ async function runTests() {
         cleanupUsers.push(adminUser._id.toString());
         const mentorUser = await user_model_js_1.User.create({
             name: "Test Mentor",
-            email: `mentor.stu.${ts}@nuvexora.test`,
+            email: `mentor.stu.${ts}@softverra.test`,
             password: "Password@123!",
             role: "MENTOR",
             status: "active",
@@ -117,7 +117,7 @@ async function runTests() {
         console.log("🧪 3. Creating Student A & verifying duplicate prevention...");
         const stuARes = await reqJson(baseUrl, "POST", "/admin/students", adminToken, {
             name: "Student Alpha",
-            email: `stu.a.${ts}@nuvexora.test`,
+            email: `stu.a.${ts}@softverra.test`,
             courseId,
             batchId,
             mentorId: mentorUser._id.toString(),
@@ -129,7 +129,7 @@ async function runTests() {
         (0, assert_1.default)(stuA.studentId.startsWith("NVX-STU-"), "Auto-generated studentId should have NVX-STU- prefix");
         const dupRes = await reqJson(baseUrl, "POST", "/admin/students", adminToken, {
             name: "Student Alpha Dup",
-            email: `stu.a.${ts}@nuvexora.test`,
+            email: `stu.a.${ts}@softverra.test`,
         });
         assert_1.default.strictEqual(dupRes.status, 409, "Duplicate student email must be rejected with 409");
         // 4. Activate Student A with single-use token
@@ -266,7 +266,7 @@ async function runTests() {
         // Create Student B (unrelated) and verify Student B CANNOT access Student A's ticket or task
         const stuBRes = await reqJson(baseUrl, "POST", "/admin/students", adminToken, {
             name: "Student Beta",
-            email: `stu.b.${ts}@nuvexora.test`,
+            email: `stu.b.${ts}@softverra.test`,
         });
         const stuB = stuBRes.data.data;
         cleanupStudents.push(stuB._id);

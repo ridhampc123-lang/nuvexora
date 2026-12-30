@@ -1,4 +1,8 @@
+import type { Metadata } from "next";
 import { Container } from "@/components/common/container";
+import { createNoIndexMetadata } from "@/config/seo";
+
+export const metadata: Metadata = createNoIndexMetadata("Dashboard");
 
 export default function DashboardLayout({ children }: { children: React.ReactNode }) {
   return (

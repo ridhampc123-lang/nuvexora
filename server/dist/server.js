@@ -20,7 +20,7 @@ const httpServer = (0, http_1.createServer)(app_js_1.app);
     await (0, permission_registry_js_1.syncPermissionRegistryToDB)();
     await (0, seed_js_1.seedDatabase)();
     httpServer.listen(PORT, () => {
-        console.log(`[Server] Nuvexora API Engine running on http://localhost:${PORT}`);
+        console.log(`[Server] Softverra API Engine running on http://localhost:${PORT}`);
         console.log(`[Socket.IO] Real-time engine ready on ws://localhost:${PORT}`);
     });
 });

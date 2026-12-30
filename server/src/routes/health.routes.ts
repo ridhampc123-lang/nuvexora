@@ -9,7 +9,7 @@ router.get("/", (_req: Request, res: Response) => {
 
   const healthData = {
     status: isDbConnected ? "HEALTHY" : "DEGRADED",
-    service: "Nuvexora Technologies Backend API",
+    service: "Softverra Technologies Backend API",
     timestamp: new Date().toISOString(),
     uptimeSeconds: Math.floor(process.uptime()),
     database: {

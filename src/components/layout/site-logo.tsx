@@ -1,6 +1,7 @@
+import Image from "next/image";
 import Link from "next/link";
 import { cn } from "@/lib/utils";
-import { NuvexoraLogoMark } from "@/components/common/nuvexora-logo-mark";
+import { SoftverraLogoMark } from "@/components/common/softverra-logo-mark";
 
 interface SiteLogoProps {
   className?: string;
@@ -20,22 +21,35 @@ function SiteLogo({
   return (
     <Link
       href="/"
-      className={cn("group inline-flex items-center gap-3 select-none py-1", className)}
-      aria-label="Nuvexora Technologies home"
+      className={cn("group inline-flex items-center select-none py-1", className)}
+      aria-label="Softverra Technologies home"
     >
-      <NuvexoraLogoMark size={size} />
-      {showText && (
-        <span className="flex flex-col leading-none">
-          <span className={cn("font-sans text-[1.12rem] font-black tracking-[-0.02em] flex items-center", isInverse ? "text-white" : "text-slate-900 dark:text-white")}>
-            <span>NUVE</span>
-            <span className="bg-gradient-to-r from-blue-500 to-cyan-400 bg-clip-text text-transparent">X</span>
-            <span>ORA</span>
-            <span className="text-[10px] font-bold tracking-widest text-slate-400 dark:text-slate-500 ml-1.5 uppercase hidden sm:inline">Technologies</span>
-          </span>
-          <span className={cn("text-[0.58rem] uppercase tracking-[0.22em] font-extrabold mt-1 text-slate-500 dark:text-slate-400")}>
-            Innovate • Build • Elevate
-          </span>
-        </span>
+      {showText ? (
+        <>
+          {!isInverse && (
+            <Image
+              src="/logos/softverra-logo.png"
+              alt="Softverra Technologies — Innovate. Build. Elevate."
+              width={214}
+              height={50}
+              priority
+              className="h-10 sm:h-11 w-auto object-contain dark:hidden transition-transform duration-300 group-hover:scale-[1.02]"
+            />
+          )}
+          <Image
+            src="/logos/softverra-logo-dark.png"
+            alt="Softverra Technologies — Innovate. Build. Elevate."
+            width={214}
+            height={50}
+            priority
+            className={cn(
+              "h-10 sm:h-11 w-auto object-contain transition-transform duration-300 group-hover:scale-[1.02]",
+              isInverse ? "block" : "hidden dark:block"
+            )}
+          />
+        </>
+      ) : (
+        <SoftverraLogoMark size={size} />
       )}
     </Link>
   );

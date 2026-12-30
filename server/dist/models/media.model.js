@@ -42,7 +42,7 @@ const MediaSchema = new mongoose_1.Schema({
     secureUrl: { type: String, required: true },
     format: { type: String, required: true },
     bytes: { type: Number, required: true },
-    folder: { type: String, default: "nuvexora" },
+    folder: { type: String, default: "Softverra" },
     uploadedBy: { type: mongoose_1.Schema.Types.ObjectId, ref: "User" },
 }, { timestamps: true });
 exports.Media = mongoose_1.default.model("Media", MediaSchema);

@@ -67,7 +67,7 @@ function MobileNavigation() {
         >
           <div className="space-y-2">
             <p className="text-xs font-semibold uppercase tracking-[0.22em] text-muted-foreground">Navigation</p>
-            <h2 className="font-heading text-2xl font-semibold tracking-[-0.03em]">Explore Nuvexora</h2>
+            <h2 className="font-heading text-2xl font-semibold tracking-[-0.03em]">Explore Softverra</h2>
           </div>
 
           <Accordion className="space-y-2.5">

@@ -60,6 +60,6 @@ export const subscribeNewsletter = asyncHandler(async (req: Request, res: Respon
   );
 
   return res.status(200).json(
-    new ApiResponse(200, subscriber, "Successfully subscribed to Nuvexora Insights newsletter")
+    new ApiResponse(200, subscriber, "Successfully subscribed to Softverra Insights newsletter")
   );
 });

@@ -11,10 +11,10 @@ async function seedCertificateSystem() {
     if (!defaultTerms) {
         defaultTerms = await certificate_terms_version_model_js_1.CertificateTermsVersion.create({
             version: "v1.0.0",
-            title: "Nuvexora Certificate Issuance & Verification Terms",
-            content: "1. Authenticity: All information submitted must be accurate and verifiable. Nuvexora Technologies does not issue false claims of employment, internship, or experience.\n" +
-                "2. Verification: Every issued certificate carries a unique ID and QR code publicly verifiable at nuvexora.com/verify.\n" +
-                "3. Revocation: Nuvexora Technologies reserves the right to revoke any certificate found to be obtained through misrepresentation or fraud.\n" +
+            title: "Softverra Certificate Issuance & Verification Terms",
+            content: "1. Authenticity: All information submitted must be accurate and verifiable. Softverra Technologies does not issue false claims of employment, internship, or experience.\n" +
+                "2. Verification: Every issued certificate carries a unique ID and QR code publicly verifiable at softverra.tech/verify.\n" +
+                "3. Revocation: Softverra Technologies reserves the right to revoke any certificate found to be obtained through misrepresentation or fraud.\n" +
                 "4. Fees & Refunds: Certificate processing and issuance fees are non-refundable once the certificate PDF has been generated and issued, except in verified duplicate payment cases.",
             isActive: true,
         });
@@ -23,18 +23,18 @@ async function seedCertificateSystem() {
     let defaultTemplate = await certificate_template_model_js_1.CertificateTemplate.findOne({ isDefault: true });
     if (!defaultTemplate) {
         defaultTemplate = await certificate_template_model_js_1.CertificateTemplate.create({
-            name: "Nuvexora Corporate Classic",
+            name: "Softverra Corporate Classic",
             slug: "nuvexora-corporate-classic",
             layoutType: "classic_corporate",
             primaryColor: "#0F172A",
             accentColor: "#1D4ED8",
-            organizationName: "Nuvexora Technologies",
+            organizationName: "Softverra Technologies",
             headerTitle: "CERTIFICATE",
             subtitle: "OF COMPLETION & ACHIEVEMENT",
-            bodyTemplate: "This is to certify that {{recipientName}} has successfully completed {{courseName}} ({{durationLabel}}) under Nuvexora Technologies.",
-            footerText: "Verify authenticity at nuvexora.com/verify using the certificate ID or QR code.",
+            bodyTemplate: "This is to certify that {{recipientName}} has successfully completed {{courseName}} ({{durationLabel}}) under Softverra Technologies.",
+            footerText: "Verify authenticity at softverra.tech/verify using the certificate ID or QR code.",
             signatoryName: "Director of Engineering & Training",
-            signatoryTitle: "Nuvexora Technologies",
+            signatoryTitle: "Softverra Technologies",
             showDuration: true,
             showQrCode: true,
             isDefault: true,
@@ -50,7 +50,7 @@ async function seedCertificateSystem() {
                 slug: "training-certificate",
                 code: "TRN",
                 description: "Issued upon completing hands-on technical or professional training modules.",
-                issuanceBasis: "Completion of structured Nuvexora technical training curriculum.",
+                issuanceBasis: "Completion of structured Softverra technical training curriculum.",
                 requiresEligibilityVerification: false,
                 allowsInstantIssuance: true,
                 defaultTemplateId: defaultTemplate._id,
@@ -74,7 +74,7 @@ async function seedCertificateSystem() {
                 slug: "participation-certificate",
                 code: "PRT",
                 description: "Recognizes active participation in hackathons, bootcamps, and tech summits.",
-                issuanceBasis: "Verified attendance and participation in Nuvexora events.",
+                issuanceBasis: "Verified attendance and participation in Softverra events.",
                 requiresEligibilityVerification: false,
                 allowsInstantIssuance: true,
                 defaultTemplateId: defaultTemplate._id,
@@ -86,7 +86,7 @@ async function seedCertificateSystem() {
                 slug: "assessment-certificate",
                 code: "ASM",
                 description: "Certifies passing a technical skill assessment or coding evaluation.",
-                issuanceBasis: "Meeting or exceeding the qualifying score in Nuvexora skill assessments.",
+                issuanceBasis: "Meeting or exceeding the qualifying score in Softverra skill assessments.",
                 requiresEligibilityVerification: false,
                 allowsInstantIssuance: true,
                 defaultTemplateId: defaultTemplate._id,
@@ -110,7 +110,7 @@ async function seedCertificateSystem() {
                 slug: "workshop-certificate",
                 code: "WRK",
                 description: "Issued for attending intensive live technical workshops.",
-                issuanceBasis: "Participation in Nuvexora instructor-led workshops.",
+                issuanceBasis: "Participation in Softverra instructor-led workshops.",
                 requiresEligibilityVerification: false,
                 allowsInstantIssuance: true,
                 defaultTemplateId: defaultTemplate._id,
@@ -121,8 +121,8 @@ async function seedCertificateSystem() {
                 name: "Internship Completion Certificate",
                 slug: "internship-completion-certificate",
                 code: "INT",
-                description: "Exclusively for Nuvexora internship completions. Automatically generated upon payment verification.",
-                issuanceBasis: "Internship tenure and project completion at Nuvexora Technologies.",
+                description: "Exclusively for Softverra internship completions. Automatically generated upon payment verification.",
+                issuanceBasis: "Internship tenure and project completion at Softverra Technologies.",
                 requiresEligibilityVerification: false,
                 allowsInstantIssuance: true,
                 defaultTemplateId: defaultTemplate._id,
@@ -227,7 +227,7 @@ async function seedCertificateSystem() {
                 title: "Verified Software Engineering Internship",
                 slug: "verified-software-engineering-internship",
                 code: "INT-SWE-01",
-                courseName: "Software Engineering Internship at Nuvexora Technologies",
+                courseName: "Software Engineering Internship at Softverra Technologies",
                 description: "Official internship completion certificate issued strictly after mentor and HR verification of completed tenure.",
                 durations: [
                     { label: "1 Month", days: 30, priceInr: 299, pricePaise: 29900, isActive: true },
@@ -239,7 +239,7 @@ async function seedCertificateSystem() {
                 requiredFields: [
                     {
                         key: "internId",
-                        label: "Nuvexora Intern ID",
+                        label: "Softverra Intern ID",
                         type: "text",
                         required: true,
                         placeholder: "e.g., NUV-INT-2026-042",
@@ -261,7 +261,7 @@ async function seedCertificateSystem() {
                         allowedExtensions: [".pdf", ".png", ".jpg", ".jpeg"],
                     },
                 ],
-                eligibilityRequirements: "Exclusively for verified Nuvexora interns. Requires admin verification before issuance.",
+                eligibilityRequirements: "Exclusively for verified Softverra interns. Requires admin verification before issuance.",
                 templateId: defaultTemplate._id,
                 termsVersionId: defaultTerms._id,
                 numberingPrefix: "NUV-INT",

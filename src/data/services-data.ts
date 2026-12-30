@@ -18,7 +18,7 @@ export const servicesData: Service[] = [
       { label: "Average Latency Reduction", value: "65%" },
       { label: "Concurrent User Scale", value: "1M+" },
     ],
-    overview: "In today's hyper-competitive digital landscape, web applications are no longer static brochures; they are mission-critical engines for growth and customer acquisition. Nuvexora Technologies designs and engineers high-performance web platforms using modern Next.js 15, React 19, TypeScript, and edge computing paradigms. We combine ultra-responsive visual craft with bulletproof server-side architecture.",
+    overview: "In today's hyper-competitive digital landscape, web applications are no longer static brochures; they are mission-critical engines for growth and customer acquisition. Softverra Technologies designs and engineers high-performance web platforms using modern Next.js 15, React 19, TypeScript, and edge computing paradigms. We combine ultra-responsive visual craft with bulletproof server-side architecture.",
     businessChallenges: [
       { title: "Slow Page Loading & High Churn", description: "Legacy platforms suffer from bloated bundles and unoptimized assets, resulting in high bounce rates and lost revenue." },
       { title: "Scalability Bottlenecks", description: "Monolithic architectures crash during high-traffic spikes and fail to scale horizontally under modern workloads." },
@@ -91,7 +91,7 @@ export const servicesData: Service[] = [
       { label: "Crash-Free Users Rate", value: "99.95%" },
       { label: "Active Mobile Downloads", value: "5M+" },
     ],
-    overview: "Mobile devices represent the primary interface between brands and users. Nuvexora Technologies develops world-class native iOS, Android, and cross-platform React Native / Flutter applications. We focus on frictionless user experience, deep hardware integrations (biometrics, camera, Bluetooth, GPS), and resilient offline synchronization capabilities.",
+    overview: "Mobile devices represent the primary interface between brands and users. Softverra Technologies develops world-class native iOS, Android, and cross-platform React Native / Flutter applications. We focus on frictionless user experience, deep hardware integrations (biometrics, camera, Bluetooth, GPS), and resilient offline synchronization capabilities.",
     businessChallenges: [
       { title: "Laggy Cross-Platform Experiences", description: "Hybrid apps built with improper frameworks feel sluggish, drain battery, and trigger poor App Store ratings." },
       { title: "Offline Data Loss & Sync Conflicts", description: "Users losing connectivity during critical actions lose data, leading to frustration and app abandonment." },
@@ -163,7 +163,7 @@ export const servicesData: Service[] = [
       { label: "Vector Search Recall Accuracy", value: "99.2%" },
       { label: "Automated Workflows Processed", value: "10M+" },
     ],
-    overview: "Artificial Intelligence is redefining enterprise leverage. Nuvexora Technologies bridges the gap between AI research and practical enterprise deployment. We build custom Large Language Model (LLM) fine-tunings, Retrieval-Augmented Generation (RAG) knowledge systems, predictive analytics engines, and computer vision models that automate complex operational tasks while safeguarding enterprise IP.",
+    overview: "Artificial Intelligence is redefining enterprise leverage. Softverra Technologies bridges the gap between AI research and practical enterprise deployment. We build custom Large Language Model (LLM) fine-tunings, Retrieval-Augmented Generation (RAG) knowledge systems, predictive analytics engines, and computer vision models that automate complex operational tasks while safeguarding enterprise IP.",
     businessChallenges: [
       { title: "Generic AI Model Hallucinations", description: "Off-the-shelf public AI models hallucinate answers and lack domain-specific enterprise context." },
       { title: "Data Privacy & IP Exposure Risk", description: "Sending proprietary company data to public AI APIs exposes confidential IP to model training leakage." },
@@ -235,7 +235,7 @@ export const servicesData: Service[] = [
       { label: "Average Time-to-MVP", value: "60 Days" },
       { label: "System Availability SLA", value: "99.99%" },
     ],
-    overview: "Building a successful SaaS application requires far more than basic CRUD functionality. Nuvexora Technologies architects end-to-end B2B and B2C SaaS products engineered for high retention and recurring revenue expansion. We handle complex multi-tenant database isolation, automated usage-based billing, enterprise SSO, fine-grained access control, and actionable product telemetry.",
+    overview: "Building a successful SaaS application requires far more than basic CRUD functionality. Softverra Technologies architects end-to-end B2B and B2C SaaS products engineered for high retention and recurring revenue expansion. We handle complex multi-tenant database isolation, automated usage-based billing, enterprise SSO, fine-grained access control, and actionable product telemetry.",
     businessChallenges: [
       { title: "Tenant Data Leaks & Weak Isolation", description: "Poor database design risks allowing one tenant to access another customer's data, causing catastrophic legal damage." },
       { title: "Complex Subscription & Usage Billing", description: "Handling tier upgrades, proration, usage overages, tax compliance, and failed payments manually is a technical nightmare." },
@@ -307,7 +307,7 @@ export const servicesData: Service[] = [
       { label: "API Gateway Processing Speed", value: "100k req/s" },
       { label: "Security Compliance Level", value: "SOC2 Type II" },
     ],
-    overview: "Legacy IT systems and fragmented custom tools slow down enterprise innovation. Nuvexora Technologies designs and modernizes mission-critical enterprise software platforms tailored to your organization's exact business logic. We transform brittle legacy codebases into resilient microservices, automate complex cross-departmental workflows, and establish robust data governance.",
+    overview: "Legacy IT systems and fragmented custom tools slow down enterprise innovation. Softverra Technologies designs and modernizes mission-critical enterprise software platforms tailored to your organization's exact business logic. We transform brittle legacy codebases into resilient microservices, automate complex cross-departmental workflows, and establish robust data governance.",
     businessChallenges: [
       { title: "Crippling Legacy Technical Debt", description: "Outdated legacy software maintained by aging talent is prone to crashes, security vulnerabilities, and expensive upkeep." },
       { title: "Data Silos & Disconnected Systems", description: "Departments relying on manual spreadsheet transfers and fragmented tools waste thousands of operational hours." },
@@ -379,7 +379,7 @@ export const servicesData: Service[] = [
       { label: "Average Cloud Infrastructure Savings", value: "38%" },
       { label: "SLA Uptime Guarantee", value: "99.99%" },
     ],
-    overview: "Modern digital products demand cloud infrastructure that is resilient, self-healing, and cost-efficient. Nuvexora Technologies provides enterprise Cloud Architecture and DevOps engineering services. We eliminate manual deployments, automate infrastructure using Terraform and Ansible, implement Kubernetes container orchestration, and protect systems with 24/7 SOC security monitoring.",
+    overview: "Modern digital products demand cloud infrastructure that is resilient, self-healing, and cost-efficient. Softverra Technologies provides enterprise Cloud Architecture and DevOps engineering services. We eliminate manual deployments, automate infrastructure using Terraform and Ansible, implement Kubernetes container orchestration, and protect systems with 24/7 SOC security monitoring.",
     businessChallenges: [
       { title: "Manual, Error-Prone Deployments", description: "Deploying updates manually causes unexpected downtime, configuration drift, and emergency weekend rollbacks." },
       { title: "Runaway Cloud Costs", description: "Unmonitored AWS/GCP instances and oversized server specs lead to astronomical monthly cloud bills." },
@@ -451,7 +451,7 @@ export const servicesData: Service[] = [
       { label: "Design System Adoption", value: "100%" },
       { label: "User Task Completion Rate", value: "96%" },
     ],
-    overview: "World-class software requires intuitive, memorable design. Nuvexora Technologies delivers product design services that combine human-centered UX research with striking visual craft. We create enterprise design systems, micro-interactions, mobile UI layouts, and web application interfaces that turn complex user workflows into effortless digital experiences.",
+    overview: "World-class software requires intuitive, memorable design. Softverra Technologies delivers product design services that combine human-centered UX research with striking visual craft. We create enterprise design systems, micro-interactions, mobile UI layouts, and web application interfaces that turn complex user workflows into effortless digital experiences.",
     businessChallenges: [
       { title: "High User Friction & Drop-Off", description: "Confusing navigation menus and convoluted checkout forms frustrate users, leading to high bounce rates." },
       { title: "Inconsistent Design Across Products", description: "Different teams using mismatched colors, fonts, and button styles damage brand trust and double engineering effort." },
@@ -522,7 +522,7 @@ export const servicesData: Service[] = [
       { label: "Qualified Lead Volume Growth", value: "+210%" },
       { label: "Monthly Ad Spend Managed", value: "$2M+" },
     ],
-    overview: "Great digital products require powerful customer acquisition channels. Nuvexora Technologies delivers growth marketing engineered with data precision. We execute paid ad campaigns (Google Search, LinkedIn B2B, Meta, YouTube), design high-converting landing page funnels, and configure multi-touch attribution models so every dollar spent generates quantifiable enterprise revenue.",
+    overview: "Great digital products require powerful customer acquisition channels. Softverra Technologies delivers growth marketing engineered with data precision. We execute paid ad campaigns (Google Search, LinkedIn B2B, Meta, YouTube), design high-converting landing page funnels, and configure multi-touch attribution models so every dollar spent generates quantifiable enterprise revenue.",
     businessChallenges: [
       { title: "High Customer Acquisition Cost (CAC)", description: "Unoptimized ad campaigns target broad audiences, wasting budget on low-intent clicks." },
       { title: "Inaccurate Marketing Attribution", description: "Inability to track which ad channel generated sales leads to misallocated marketing budgets." },
@@ -591,7 +591,7 @@ export const servicesData: Service[] = [
       { label: "Brand Asset Consistency", value: "100%" },
       { label: "Style Guide Extensibility", value: "100%" },
     ],
-    overview: "In a crowded market, your brand identity is your ultimate differentiator. Nuvexora Technologies designs enterprise brand identities that articulate authority, innovation, and trust. We develop complete visual identity systems including logo architecture, typography pairings, color systems, brand story positioning, and comprehensive digital brand guidelines.",
+    overview: "In a crowded market, your brand identity is your ultimate differentiator. Softverra Technologies designs enterprise brand identities that articulate authority, innovation, and trust. We develop complete visual identity systems including logo architecture, typography pairings, color systems, brand story positioning, and comprehensive digital brand guidelines.",
     businessChallenges: [
       { title: "Generic, Forgettable Visual Image", description: "Looking identical to competitors makes it impossible to command premium pricing or win enterprise client trust." },
       { title: "Disjointed Brand Assets Across Channels", description: "Social graphics, pitch decks, and website designs using inconsistent fonts and logos confuse target buyers." },
@@ -659,7 +659,7 @@ export const servicesData: Service[] = [
       { label: "Technical Audit Score", value: "98/100" },
       { label: "Organic ROI Multiplier", value: "6.5x" },
     ],
-    overview: "Organic search remains the highest-ROI acquisition channel for modern businesses. Nuvexora Technologies delivers Enterprise SEO engineering. We go beyond basic keyword insertion—we optimize technical site architecture, eliminate crawl budget bottlenecks, execute programmatic SEO strategies, and build authoritative entity backlinks that secure long-term #1 Google rankings.",
+    overview: "Organic search remains the highest-ROI acquisition channel for modern businesses. Softverra Technologies delivers Enterprise SEO engineering. We go beyond basic keyword insertion—we optimize technical site architecture, eliminate crawl budget bottlenecks, execute programmatic SEO strategies, and build authoritative entity backlinks that secure long-term #1 Google rankings.",
     businessChallenges: [
       { title: "Invisible in Organic Search Results", description: "Potential customers searching for your exact solutions are landing on competitor websites instead." },
       { title: "Technical Crawl & Indexing Errors", description: "Search engine bots get trapped in duplicate content loops, failing to index critical landing pages." },
@@ -728,7 +728,7 @@ export const servicesData: Service[] = [
       { label: "Workflow Processing Speedup", value: "50x" },
       { label: "Average Automation ROI", value: "410%" },
     ],
-    overview: "Manual data entry, repetitive document processing, and disconnected software tools waste thousands of valuable employee hours. Nuvexora Technologies designs custom business process automations. We connect disparate cloud apps via webhooks, build custom RPA bots, and deploy intelligent AI agents that handle invoices, customer inquiries, inventory updates, and CRM routing autonomously.",
+    overview: "Manual data entry, repetitive document processing, and disconnected software tools waste thousands of valuable employee hours. Softverra Technologies designs custom business process automations. We connect disparate cloud apps via webhooks, build custom RPA bots, and deploy intelligent AI agents that handle invoices, customer inquiries, inventory updates, and CRM routing autonomously.",
     businessChallenges: [
       { title: "Manual Data Entry Bottlenecks", description: "Employees copying data between spreadsheets, CRMs, and ERP systems waste time and introduce costly typos." },
       { title: "Delayed Customer Response Times", description: "Inquiries sitting in unmonitored inboxes for hours result in lost leads and customer dissatisfaction." },
@@ -798,7 +798,7 @@ export const servicesData: Service[] = [
       { label: "Sales Rep Adoption Rate", value: "98%" },
       { label: "Deal Closure Conversion", value: "+30%" },
     ],
-    overview: "Off-the-shelf CRMs often feel bloated, expensive, and misaligned with your unique sales methodology. Nuvexora Technologies builds custom CRM solutions and bespoke extensions for Salesforce and HubSpot. We design streamlined sales pipelines, automated deal stages, real-time lead scoring, and 360-degree customer activity profiles that empower sales teams to win contracts faster.",
+    overview: "Off-the-shelf CRMs often feel bloated, expensive, and misaligned with your unique sales methodology. Softverra Technologies builds custom CRM solutions and bespoke extensions for Salesforce and HubSpot. We design streamlined sales pipelines, automated deal stages, real-time lead scoring, and 360-degree customer activity profiles that empower sales teams to win contracts faster.",
     businessChallenges: [
       { title: "Bloated, Unused Off-The-Shelf CRMs", description: "Paying thousands monthly for enterprise CRMs that sales reps find too confusing to update." },
       { title: "Leads Falling Through The Cracks", description: "Slow lead routing means prospects wait hours for a callback, buying from faster competitors." },
@@ -868,7 +868,7 @@ export const servicesData: Service[] = [
       { label: "Supply Chain Latency Cut", value: "35%" },
       { label: "Operational Overhead Savings", value: "30%" },
     ],
-    overview: "Managing complex enterprise operations across disconnected software tools creates inefficiency and data blind spots. Nuvexora Technologies designs and builds custom ERP (Enterprise Resource Planning) solutions. We consolidate procurement, warehousing, financial ledgers, HR payroll, and manufacturing workflows into a unified, real-time command platform.",
+    overview: "Managing complex enterprise operations across disconnected software tools creates inefficiency and data blind spots. Softverra Technologies designs and builds custom ERP (Enterprise Resource Planning) solutions. We consolidate procurement, warehousing, financial ledgers, HR payroll, and manufacturing workflows into a unified, real-time command platform.",
     businessChallenges: [
       { title: "Inaccurate Inventory & Stockouts", description: "Mismatched inventory counts between warehouses lead to unfulfilled customer orders and lost revenue." },
       { title: "Delayed Financial Reconciliation", description: "Closing monthly financial books takes weeks due to manual data aggregation across departments." },
@@ -940,7 +940,7 @@ export const servicesData: Service[] = [
       { label: "API Security Standards", value: "OAuth2 & JWT" },
       { label: "System Availability SLA", value: "99.999%" },
     ],
-    overview: "APIs are the digital nervous system connecting modern applications, mobile clients, and third-party partner integrations. Nuvexora Technologies designs and engineers high-performance RESTful, GraphQL, and gRPC APIs. We focus on sub-10ms query execution, intelligent Redis caching, rate limiting, and bulletproof OAuth2 / JWT security standards.",
+    overview: "APIs are the digital nervous system connecting modern applications, mobile clients, and third-party partner integrations. Softverra Technologies designs and engineers high-performance RESTful, GraphQL, and gRPC APIs. We focus on sub-10ms query execution, intelligent Redis caching, rate limiting, and bulletproof OAuth2 / JWT security standards.",
     businessChallenges: [
       { title: "Slow API Latency & Bottlenecks", description: "Unoptimized database queries and N+1 search problems cause API timeouts under traffic surges." },
       { title: "API Security Vulnerabilities", description: "Improper authentication checks leave internal endpoints exposed to malicious data scraping and DDoS attacks." },
@@ -1010,7 +1010,7 @@ export const servicesData: Service[] = [
       { label: "Global Currency Support", value: "135+" },
       { label: "Cart Abandonment Reduction", value: "28%" },
     ],
-    overview: "Standard e-commerce templates restrict custom branding, slow down page speeds, and limit international scaling. Nuvexora Technologies designs and engineers high-converting Headless E-Commerce solutions. Combining Next.js 15 frontend speed with Shopify Plus or custom headless commerce backends, we deliver instant page loads, sub-second checkout, and global multi-currency capability.",
+    overview: "Standard e-commerce templates restrict custom branding, slow down page speeds, and limit international scaling. Softverra Technologies designs and engineers high-converting Headless E-Commerce solutions. Combining Next.js 15 frontend speed with Shopify Plus or custom headless commerce backends, we deliver instant page loads, sub-second checkout, and global multi-currency capability.",
     businessChallenges: [
       { title: "Slow Template Storefront Speeds", description: "Monolithic e-commerce platform themes take 4+ seconds to load on mobile, losing 40% of potential buyers." },
       { title: "High Cart Abandonment Rates", description: "Convoluted multi-page checkout flows frustrate users, causing abandoned shopping carts." },
@@ -1080,7 +1080,7 @@ export const servicesData: Service[] = [
       { label: "Automated Vulnerability Patches", value: "100%" },
       { label: "Monthly Maintenance Retainers", value: "Guaranteed" },
     ],
-    overview: "Launching software is only the first step; maintaining its security, performance, and operational reliability requires ongoing vigilance. Nuvexora Technologies offers comprehensive Application Maintenance & 24/7 Support retainers. We monitor server telemetry around the clock, apply emergency security patches, upgrade dependencies, and provide dedicated engineering availability under strict SLA guarantees.",
+    overview: "Launching software is only the first step; maintaining its security, performance, and operational reliability requires ongoing vigilance. Softverra Technologies offers comprehensive Application Maintenance & 24/7 Support retainers. We monitor server telemetry around the clock, apply emergency security patches, upgrade dependencies, and provide dedicated engineering availability under strict SLA guarantees.",
     businessChallenges: [
       { title: "Unexpected System Outages", description: "Unmonitored servers crashing outside business hours result in lost revenue and damaged reputation." },
       { title: "Unpatched Security Vulnerabilities", description: "Outdated software dependencies expose platforms to zero-day exploits, ransomware, and data theft." },

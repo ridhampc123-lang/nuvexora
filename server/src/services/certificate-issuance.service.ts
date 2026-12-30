@@ -15,7 +15,7 @@ function getPublicAppOrigin(): string {
   return (
     process.env.NEXT_PUBLIC_APP_URL ||
     process.env.CLIENT_URL ||
-    "https://nuvexora.com"
+    "https://softverra.tech"
   ).replace(/\/$/, "");
 }
 
@@ -94,8 +94,8 @@ export class CertificateIssuanceService {
 
       const signatoryName = template?.signatoryName || "Authorized Signatory";
       const signatoryTitle =
-        template?.signatoryTitle || "Director of Engineering & Training, Nuvexora Technologies";
-      const organizationName = template?.organizationName || "Nuvexora Technologies";
+        template?.signatoryTitle || "Director of Engineering & Training, Softverra Technologies";
+      const organizationName = template?.organizationName || "Softverra Technologies";
 
       const resolvedCourseName =
         (app.courseName && app.courseName.trim()) ||
@@ -325,7 +325,7 @@ export class CertificateIssuanceService {
         code: "INTERN-CERT",
         slug: "internship-completion-certificate",
         courseName: params.courseName,
-        description: "Official Nuvexora Internship Completion Certificate",
+        description: "Official Softverra Internship Completion Certificate",
         durations: [{ label: params.durationLabel, days: 28, priceInr: 0, isActive: true }],
         numberingPrefix: "NUV-INT",
         isActive: true,
@@ -388,8 +388,8 @@ export class CertificateIssuanceService {
     const signatoryTitle =
       params.signatoryTitle?.trim() ||
       template?.signatoryTitle ||
-      "Nuvexora Technologies";
-    const organizationName = template?.organizationName || "Nuvexora Technologies";
+      "Softverra Technologies";
+    const organizationName = template?.organizationName || "Softverra Technologies";
 
     const { pdfBuffer, qrCodeDataUrl } = await CertificatePdfService.renderCertificatePdf({
       certificateNumber,

@@ -95,7 +95,7 @@ const CertificateServiceSchema = new mongoose_1.Schema({
         renewalAllowed: { type: Boolean, default: false },
         policySummary: {
             type: String,
-            default: "Lifetime validity unless revoked by Nuvexora Technologies.",
+            default: "Lifetime validity unless revoked by Softverra Technologies.",
         },
     },
     numberingPrefix: { type: String, default: "NUV-CERT", uppercase: true, trim: true },

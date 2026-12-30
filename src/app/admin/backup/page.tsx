@@ -96,7 +96,7 @@ export default function AdminBackupPage() {
             Master Data Export & Emergency Backups
           </h1>
           <p className="text-xs sm:text-sm text-slate-400 max-w-2xl">
-            Export the entire Nuvexora enterprise database into formatted Excel spreadsheets (.xlsx) with one click, or generate complete JSON snapshots for disaster recovery.
+            Export the entire Softverra enterprise database into formatted Excel spreadsheets (.xlsx) with one click, or generate complete JSON snapshots for disaster recovery.
           </p>
         </div>
 
@@ -256,7 +256,7 @@ export default function AdminBackupPage() {
                   Upload Emergency Snapshot (.json)
                 </p>
                 <p className="text-[11px] text-slate-400 mt-0.5">
-                  Select a valid Nuvexora backup file to restore records.
+                  Select a valid Softverra backup file to restore records.
                 </p>
               </div>
 

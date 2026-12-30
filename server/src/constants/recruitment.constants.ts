@@ -346,9 +346,9 @@ export const RECRUITMENT_TEMPLATES: Record<
         options: ["Yes", "No"],
       },
       {
-        fieldId: "bde_why_nuvexora",
-        label: "Why do you want to join Nuvexora?",
-        description: "Share what excites you about growing Nuvexora Technologies.",
+        fieldId: "bde_why_Softverra",
+        label: "Why do you want to join Softverra?",
+        description: "Share what excites you about growing Softverra Technologies.",
         placeholder: "Tell us about your motivation and goals...",
         type: "long_text",
         required: true,

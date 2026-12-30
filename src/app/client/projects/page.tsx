@@ -197,7 +197,7 @@ export default function ClientProjectsPage() {
                 <div className="space-y-2">
                   <div className="font-extrabold text-slate-700 dark:text-slate-300 flex items-center gap-2">
                     <Users className="w-4 h-4 text-blue-500" />
-                    <span>Assigned Nuvexora Team</span>
+                    <span>Assigned Softverra Team</span>
                   </div>
                   <div className="p-3 rounded-2xl bg-slate-50 dark:bg-slate-950 border border-slate-200/60 dark:border-slate-800 text-slate-750 dark:text-slate-300 font-medium leading-relaxed">
                     {pTeam.join(" • ")}

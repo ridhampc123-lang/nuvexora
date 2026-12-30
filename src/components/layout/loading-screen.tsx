@@ -15,10 +15,10 @@ const statusMessages = [
   "Loading Server-Side Next.js Edge Mesh...",
   "Decrypting Enterprise Security Protocols...",
   "Optimizing 60fps Micro-Animations...",
-  "System Ready. Welcome to Nuvexora."
+  "System Ready. Welcome to Softverra."
 ];
 
-export function LoadingScreen({ label = "Nuvexora Digital Platform" }: LoadingScreenProps) {
+export function LoadingScreen({ label = "Softverra Digital Platform" }: LoadingScreenProps) {
   const [progress, setProgress] = useState<number>(0);
   const [messageIndex, setMessageIndex] = useState<number>(0);
 
@@ -94,9 +94,9 @@ export function LoadingScreen({ label = "Nuvexora Digital Platform" }: LoadingSc
 
         {/* Brand Headline */}
         <div className="space-y-1">
-          <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight">
-            <AnimatedGradientText variant="glow">Nuvexora Technologies</AnimatedGradientText>
-          </h1>
+          <p className="text-2xl sm:text-3xl font-extrabold tracking-tight">
+            <AnimatedGradientText variant="glow">Softverra Technologies</AnimatedGradientText>
+          </p>
           <p className="text-xs uppercase tracking-[0.3em] text-blue-400 font-semibold">
             Innovate. Build. Elevate.
           </p>
@@ -150,7 +150,7 @@ export function LoadingScreen({ label = "Nuvexora Digital Platform" }: LoadingSc
             </div>
             <div className="flex items-center justify-center gap-1">
               <ShieldCheck className="w-3 h-3 text-emerald-400" />
-              <span>SOC2 Secure</span>
+              <span>RBAC Secure</span>
             </div>
             <div className="flex items-center justify-center gap-1">
               <Zap className="w-3 h-3 text-amber-400" />

@@ -59,7 +59,8 @@ const industries = [
   },
 ];
 
-export function IndustriesSection() {
+export function IndustriesSection({ headingAs = "h2" }: { headingAs?: "h1" | "h2" } = {}) {
+  const HeadingTag = headingAs;
   return (
     <section className="py-8 sm:py-10 lg:py-12 bg-slate-50/70 dark:bg-slate-950/60 border-y border-slate-200/80 dark:border-slate-800/80 relative overflow-hidden">
       <Container size="2xl">
@@ -68,10 +69,10 @@ export function IndustriesSection() {
           <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-blue-50 dark:bg-blue-950/80 text-blue-700 dark:text-blue-300 text-xs font-semibold uppercase tracking-wider border border-blue-200/60 dark:border-blue-800/80">
             Industry Solutions
           </div>
-          <h2 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold text-slate-900 dark:text-white tracking-tight">
+          <HeadingTag className="text-3xl sm:text-4xl lg:text-5xl font-extrabold text-slate-900 dark:text-white tracking-tight">
             Tailored Engineering For{" "}
             <AnimatedGradientText variant="multicolor">High-Stakes Verticals</AnimatedGradientText>
-          </h2>
+          </HeadingTag>
           <p className="text-base sm:text-lg text-slate-600 dark:text-slate-300 font-normal leading-relaxed">
             We understand the strict regulatory requirements, security standards, and architectural demands of modern industry leaders.
           </p>

@@ -9,10 +9,10 @@ import { AnimatedGradientText } from "@/components/ui/animated-gradient-text";
 
 export function ServicesHero() {
   const stats = [
-    { value: "100+", label: "Projects Delivered", icon: Code2 },
-    { value: "99.99%", label: "Guaranteed SLA Uptime", icon: ShieldCheck },
-    { value: "50+", label: "Global Enterprise Clients", icon: Cpu },
-    { value: "16+", label: "Specialized Core Capabilities", icon: Award },
+    { value: "16+", label: "Specialized Core Capabilities", icon: Code2 },
+    { value: "100%", label: "Full IP & Code Ownership", icon: ShieldCheck },
+    { value: "India + Global", label: "Ahmedabad & Worldwide Delivery", icon: Cpu },
+    { value: "NDA First", label: "Confidentiality & Security", icon: Award },
   ];
 
   return (

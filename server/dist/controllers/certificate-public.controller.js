@@ -664,7 +664,7 @@ exports.verifyPublicCertificate = (0, async_handler_js_1.asyncHandler)(async (re
     }
     const cert = await certificate_model_js_1.Certificate.findOne({ certificateNumber: certNumber }).lean();
     if (!cert) {
-        return res.status(404).json(new api_response_js_1.ApiResponse(404, { verificationStatus: "not_found", certificateNumber: certNumber }, "Certificate not found in Nuvexora registry."));
+        return res.status(404).json(new api_response_js_1.ApiResponse(404, { verificationStatus: "not_found", certificateNumber: certNumber }, "Certificate not found in Softverra registry."));
     }
     let effectiveStatus = cert.status;
     if (cert.status === "valid" && cert.expiryDate && new Date(cert.expiryDate) < new Date()) {

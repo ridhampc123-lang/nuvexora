@@ -58,7 +58,7 @@ export default function DataDeletionPage() {
             Data Deletion Request
           </h1>
           <p className="text-sm text-muted-foreground leading-relaxed">
-            Candidates registered under the Nuvexora Career Assistance Program can request deletion
+            Candidates registered under the Softverra Career Assistance Program can request deletion
             or anonymization of their personal profile and uploaded resume. Note that statutory
             payment/tax transaction references are retained as required by Indian accounting laws.
           </p>

@@ -1,8 +1,12 @@
 import React from "react";
+import type { Metadata } from "next";
 import { ClientSidebar } from "@/components/client/client-sidebar";
 import { ClientHeader } from "@/components/client/client-header";
 import { SocketProvider } from "@/providers/socket-provider";
 import { AuthGuard } from "@/components/auth/auth-guard";
+import { createNoIndexMetadata } from "@/config/seo";
+
+export const metadata: Metadata = createNoIndexMetadata("Client Workspace");
 
 export default function ClientLayout({ children }: { children: React.ReactNode }) {
   return (

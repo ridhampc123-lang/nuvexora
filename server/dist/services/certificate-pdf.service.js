@@ -87,7 +87,7 @@ class CertificatePdfService {
                     Title: `${input.certificateNumber} - ${input.recipientName}`,
                     Author: input.organizationName,
                     Subject: `${input.categoryName} - ${input.courseName}`,
-                    Keywords: "Nuvexora Technologies, Certificate, Verified",
+                    Keywords: "Softverra Technologies, Certificate, Verified",
                 },
             });
             const chunks = [];
@@ -99,7 +99,7 @@ class CertificatePdfService {
             const centerX = pageW / 2;
             const primary = input.primaryColor || "#0F172A";
             const accent = input.accentColor || "#1D4ED8";
-            const orgName = (input.organizationName || "Nuvexora Technologies").trim();
+            const orgName = (input.organizationName || "Softverra Technologies").trim();
             const displayCourseName = input.courseName && input.courseName.trim().length > 0
                 ? input.courseName.trim()
                 : input.categoryName;

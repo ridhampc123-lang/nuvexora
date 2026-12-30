@@ -3,7 +3,7 @@
 import React, { useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { NuvexoraLogoMark } from "@/components/common/nuvexora-logo-mark";
+import { SoftverraLogoMark } from "@/components/common/softverra-logo-mark";
 import { 
   Building2, 
   TrendingUp, 
@@ -24,7 +24,7 @@ const businessNavItems = [
   { label: "HRMS & Staff Directory", href: "/business/hr", icon: Users },
   { label: "Finance & Ledger", href: "/business/finance", icon: DollarSign },
   { label: "Support Desk Inbox", href: "/business/support", icon: HelpCircle },
-  { label: "Nuvexora AI Studio", href: "/business/ai", icon: Bot },
+  { label: "Softverra AI Studio", href: "/business/ai", icon: Bot },
 ];
 
 export function BusinessSidebar() {
@@ -40,10 +40,10 @@ export function BusinessSidebar() {
       {/* Brand Header */}
       <div className="p-4 border-b border-slate-800/80 flex items-center justify-between">
         <Link href="/business/crm" className="group flex items-center gap-3 overflow-hidden">
-          <NuvexoraLogoMark size={38} />
+          <SoftverraLogoMark size={38} />
           {!isCollapsed && (
             <div className="flex flex-col leading-none">
-              <span className="font-extrabold text-white text-base tracking-tight">Nuvexora</span>
+              <span className="font-extrabold text-white text-base tracking-tight">Softverra</span>
               <span className="text-[10px] text-blue-400 font-bold uppercase tracking-widest mt-0.5">Business OS</span>
             </div>
           )}
@@ -91,7 +91,7 @@ export function BusinessSidebar() {
           {!isCollapsed && (
             <div className="truncate">
               <div className="text-xs font-bold text-white truncate">Business Operating System</div>
-              <div className="text-[10px] text-blue-400 font-semibold">Nuvexora Enterprise v1.0</div>
+              <div className="text-[10px] text-blue-400 font-semibold">Softverra Enterprise v1.0</div>
             </div>
           )}
         </div>

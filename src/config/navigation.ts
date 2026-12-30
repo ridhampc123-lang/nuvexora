@@ -175,7 +175,7 @@ export const navigationConfig = {
   announcement: {
     label: "Now hiring",
     href: "/careers",
-    description: "Join Nuvexora to build premium digital products for global teams.",
+    description: "Join Softverra to build premium digital products for global teams.",
   },
   footerColumns: [
     {
@@ -227,7 +227,7 @@ export const navigationConfig = {
     { label: "GitHub", href: "https://github.com", icon: Code2Icon },
   ] satisfies SocialLink[],
   contact: {
-    email: "nuvexoratech@gmail.com",
+    email: "contact@softverra.tech",
     phone: "+91 9213612847",
     address: "Global delivery studio",
   },

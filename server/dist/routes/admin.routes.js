@@ -12,6 +12,8 @@ const admin_portfolio_controller_js_1 = require("../controllers/admin-portfolio.
 const case_study_controller_js_1 = require("../controllers/case-study.controller.js");
 const pricing_controller_js_1 = require("../controllers/pricing.controller.js");
 const admin_income_controller_js_1 = require("../controllers/admin-income.controller.js");
+const notification_model_js_1 = require("../models/notification.model.js");
+const internship_offer_routes_js_1 = require("./internship-offer.routes.js");
 const auth_middleware_js_1 = require("../middleware/auth.middleware.js");
 const validate_middleware_js_1 = require("../middleware/validate.middleware.js");
 const access_validation_js_1 = require("../validations/access.validation.js");
@@ -160,6 +162,8 @@ router.use("/recruitment", recruitment_admin_routes_js_1.default);
 router.use("/career-assistance", career_assistance_admin_routes_js_1.default);
 // Certificate Generation & Management System (per-route permissions enforced inside router)
 router.use("/certificates", certificate_admin_routes_js_1.default);
+// Internship Offer Letters & Configuration
+router.use("/internship-offers", internship_offer_routes_js_1.internshipOfferAdminRouter);
 // Unified Admin Income Overview (Client Payments + Certificates + Career Guidance + Student Fees)
 router.get("/income-overview", (0, auth_middleware_js_1.requirePermission)("payments.view", "dashboard.view_analytics", "certificates.payment.view"), admin_income_controller_js_1.getAdminIncomeOverview);
 // Analytics & Reports
@@ -183,4 +187,60 @@ router.post("/backup/restore", auth_middleware_js_1.requireSuperAdmin, pricing_c
 // Global Site Settings CMS (Super Admin Only)
 router.get("/settings", auth_middleware_js_1.requireSuperAdmin, admin_controller_js_1.getAdminSiteSettings);
 router.put("/settings", auth_middleware_js_1.requireSuperAdmin, admin_controller_js_1.updateAdminSiteSettings);
+// Admin Real-Time In-App Notifications (scoped strictly to the authenticated user)
+router.get("/notifications", async (req, res) => {
+    try {
+        const userId = req.user?.userId;
+        if (!userId) {
+            return res.status(401).json({ success: false, message: "Unauthorized" });
+        }
+        const notifications = await notification_model_js_1.Notification.find({ recipientId: userId })
+            .sort({ createdAt: -1 })
+            .limit(25)
+            .lean();
+        const unreadCount = await notification_model_js_1.Notification.countDocuments({
+            recipientId: userId,
+            isRead: false,
+        });
+        return res.json({
+            success: true,
+            data: { notifications, unreadCount },
+        });
+    }
+    catch (error) {
+        return res
+            .status(500)
+            .json({ success: false, message: error.message || "Failed to fetch notifications" });
+    }
+});
+router.patch("/notifications/read-all", async (req, res) => {
+    try {
+        const userId = req.user?.userId;
+        if (!userId) {
+            return res.status(401).json({ success: false, message: "Unauthorized" });
+        }
+        await notification_model_js_1.Notification.updateMany({ recipientId: userId, isRead: false }, { $set: { isRead: true } });
+        return res.json({ success: true });
+    }
+    catch (error) {
+        return res
+            .status(500)
+            .json({ success: false, message: error.message || "Failed to mark notifications as read" });
+    }
+});
+router.patch("/notifications/:id/read", async (req, res) => {
+    try {
+        const userId = req.user?.userId;
+        if (!userId) {
+            return res.status(401).json({ success: false, message: "Unauthorized" });
+        }
+        await notification_model_js_1.Notification.findOneAndUpdate({ _id: req.params.id, recipientId: userId }, { $set: { isRead: true } });
+        return res.json({ success: true });
+    }
+    catch (error) {
+        return res
+            .status(500)
+            .json({ success: false, message: error.message || "Failed to update notification" });
+    }
+});
 exports.default = router;

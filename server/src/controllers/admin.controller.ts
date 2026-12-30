@@ -114,7 +114,7 @@ export const uploadMediaImage = asyncHandler(async (req: AuthenticatedRequest, r
   if (hasCloudinaryConfig && dataURI) {
     try {
       const uploadRes = await cloudinary.uploader.upload(dataURI, {
-        folder: "nuvexora/cms",
+        folder: "Softverra/cms",
         resource_type: "auto",
       });
 
@@ -125,7 +125,7 @@ export const uploadMediaImage = asyncHandler(async (req: AuthenticatedRequest, r
         secureUrl: uploadRes.secure_url || uploadRes.url,
         format: uploadRes.format || mimeType.split("/")[1] || "bin",
         bytes: uploadRes.bytes || fileSize || 0,
-        folder: "nuvexora/cms",
+        folder: "Softverra/cms",
         uploadedBy: (req.user as any)?._id || (req.user as any)?.userId,
       });
 
@@ -177,7 +177,7 @@ export const uploadMediaImage = asyncHandler(async (req: AuthenticatedRequest, r
       secureUrl: fullUrl,
       format: ext.replace(".", "") || "bin",
       bytes: actualBytes,
-      folder: "nuvexora/local",
+      folder: "Softverra/local",
       uploadedBy: (req.user as any)?._id || (req.user as any)?.userId,
     });
 
@@ -1271,7 +1271,7 @@ export const createMeeting = asyncHandler(async (req: Request, res: Response) =>
 
   const safeMeetingLink = (meetingLink && meetingLink.trim())
     ? meetingLink.trim()
-    : `https://meet.jit.si/nuvexora-${Date.now().toString(36)}-${Math.floor(1000 + Math.random() * 9000)}`;
+    : `https://meet.jit.si/Softverra-${Date.now().toString(36)}-${Math.floor(1000 + Math.random() * 9000)}`;
 
   const meeting = await Meeting.create({
     ...rest,
@@ -1843,12 +1843,12 @@ export const getAdminSiteSettings = asyncHandler(async (_req: Request, res: Resp
   let settings = await SiteSettings.findOne();
   if (!settings) {
     settings = await SiteSettings.create({
-      siteName: "Nuvexora Technologies",
+      siteName: "Softverra Technologies",
       tagline: "Innovate. Build. Elevate.",
-      contactEmail: "contact@nuvexora.com",
+      contactEmail: "contact@softverra.tech",
       contactPhone: "+1 (800) 555-0199",
       address: "San Francisco, CA & London, UK",
-      seoTitle: "Nuvexora Technologies — Enterprise Digital Engineering & AI Solutions",
+      seoTitle: "Softverra Technologies — Enterprise Digital Engineering & AI Solutions",
       seoDescription: "Deliver world-class software, AI, cloud, and digital solutions for modern businesses.",
       maintenanceMode: false,
     });

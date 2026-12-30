@@ -3,7 +3,7 @@
 import React, { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { NuvexoraLogoMark } from "@/components/common/nuvexora-logo-mark";
+import { SoftverraLogoMark } from "@/components/common/softverra-logo-mark";
 import { motion, AnimatePresence } from "framer-motion";
 import {
   LayoutDashboard,
@@ -261,10 +261,10 @@ export default function EmployeeLayout({ children }: { children: React.ReactNode
                 href={authorizedResources[0]?.employeeRoute || "/employee"}
                 className="group flex items-center gap-3"
               >
-                <NuvexoraLogoMark size={38} />
+                <SoftverraLogoMark size={38} />
                 <div>
                   <div className="font-extrabold text-sm text-white tracking-tight leading-none">
-                    Nuvexora OS
+                    Softverra OS
                   </div>
                   <div className="text-[10px] text-blue-400 font-mono tracking-widest uppercase mt-1">
                     Employee Portal · Rev #{revision}

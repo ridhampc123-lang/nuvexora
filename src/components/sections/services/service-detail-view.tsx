@@ -194,7 +194,7 @@ export function ServiceDetailView({ service }: { service: Service }) {
             <div className="p-8 rounded-3xl bg-blue-50/40 dark:bg-blue-950/20 border border-blue-200/60 dark:border-blue-900/40 space-y-6">
               <div className="flex items-center gap-2.5 text-blue-800 dark:text-blue-300 font-extrabold text-xl">
                 <Zap className="w-6 h-6 text-blue-600 dark:text-blue-400" />
-                <span>Nuvexora Strategic Solution</span>
+                <span>Softverra Strategic Solution</span>
               </div>
               <div className="space-y-4">
                 {service.ourSolution.map((sol) => (

@@ -94,7 +94,7 @@ exports.updateAvatar = (0, async_handler_js_1.asyncHandler)(async (req, res) => 
     const b64 = Buffer.from(req.file.buffer).toString("base64");
     const dataURI = `data:${req.file.mimetype};base64,${b64}`;
     const uploadRes = await cloudinary_js_1.cloudinary.uploader.upload(dataURI, {
-        folder: "nuvexora/avatars",
+        folder: "Softverra/avatars",
     });
     const user = await user_model_js_1.User.findByIdAndUpdate(req.user?.userId, { avatar: uploadRes.secure_url }, { new: true });
     return res.status(200).json(new api_response_js_1.ApiResponse(200, { avatar: user?.avatar }, "Avatar updated successfully"));

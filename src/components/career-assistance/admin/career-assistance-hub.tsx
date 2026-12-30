@@ -264,7 +264,7 @@ export function CareerAssistanceHub() {
     const sheet = XLSX.utils.json_to_sheet(rows);
     const wb = XLSX.utils.book_new();
     XLSX.utils.book_append_sheet(wb, sheet, "Career Assistance");
-    XLSX.writeFile(wb, `nuvexora-career-assistance-${activeTab}-${Date.now()}.xlsx`);
+    XLSX.writeFile(wb, `Softverra-career-assistance-${activeTab}-${Date.now()}.xlsx`);
     toast.success("Exported Career Assistance records to Excel.");
   };
 
@@ -773,7 +773,7 @@ export function CareerAssistanceHub() {
                                   ? `91${reg.phone.replace(/\D/g, "")}`
                                   : reg.phone.replace(/\D/g, "")
                               }?text=${encodeURIComponent(
-                                `Hello ${reg.fullName}, this is Nuvexora Technologies regarding your Career Assistance registration (${reg.registrationReference}). Let us know if you need any help completing your registration.`
+                                `Hello ${reg.fullName}, this is Softverra Technologies regarding your Career Assistance registration (${reg.registrationReference}). Let us know if you need any help completing your registration.`
                               )}`}
                               target="_blank"
                               rel="noreferrer"

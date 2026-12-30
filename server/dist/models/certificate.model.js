@@ -58,7 +58,7 @@ const CertificateSchema = new mongoose_1.Schema({
     expiryDate: { type: Date, default: null },
     signatoryName: { type: String, required: true },
     signatoryTitle: { type: String, required: true },
-    issuingOrganization: { type: String, default: "Nuvexora Technologies" },
+    issuingOrganization: { type: String, default: "Softverra Technologies" },
     verificationUrl: { type: String, required: true },
     qrCodeDataUrl: { type: String, required: true },
     pdfStoragePath: { type: String, required: true },

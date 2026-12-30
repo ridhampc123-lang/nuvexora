@@ -77,7 +77,7 @@ export default function ClientInvoicesPage() {
     const companyName = user?.companyName || (user as any)?.company || "Organization";
     const amtStr = `₹${getAmountNum(inv).toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
     
-    const content = `%PDF-1.4 NUVEXORA TECHNOLOGIES OFFICIAL INVOICE RECEIPT\nInvoice Number: ${invNum}\nClient: ${clientName} (${companyName})\nDescription: ${inv.description || "Sprint Deliverable"}\nAmount: ${amtStr}\nStatus: ${inv.status.toUpperCase()}\nPayment Gateway: Encrypted Settlement`;
+    const content = `%PDF-1.4 Softverra Technologies OFFICIAL INVOICE RECEIPT\nInvoice Number: ${invNum}\nClient: ${clientName} (${companyName})\nDescription: ${inv.description || "Sprint Deliverable"}\nAmount: ${amtStr}\nStatus: ${inv.status.toUpperCase()}\nPayment Gateway: Encrypted Settlement`;
     
     const blob = new Blob([content], { type: "application/pdf" });
     const url = URL.createObjectURL(blob);

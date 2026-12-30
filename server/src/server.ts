@@ -19,7 +19,7 @@ connectDB().then(async () => {
   await syncPermissionRegistryToDB();
   await seedDatabase();
   httpServer.listen(PORT, () => {
-    console.log(`[Server] Nuvexora API Engine running on http://localhost:${PORT}`);
+    console.log(`[Server] Softverra API Engine running on http://localhost:${PORT}`);
     console.log(`[Socket.IO] Real-time engine ready on ws://localhost:${PORT}`);
   });
 });

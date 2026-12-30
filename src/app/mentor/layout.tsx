@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { AuthGuard } from "@/components/auth/auth-guard";
 import { useAuth } from "@/providers/auth-provider";
-import { NuvexoraLogoMark } from "@/components/common/nuvexora-logo-mark";
+import { SoftverraLogoMark } from "@/components/common/softverra-logo-mark";
 import { ThemeToggle } from "@/components/layout/theme-toggle";
 import { apiClient } from "@/lib/api/api-client";
 import { LogOut, GraduationCap } from "lucide-react";
@@ -39,9 +39,9 @@ export default function MentorLayout({ children }: { children: React.ReactNode }
       <div className="flex flex-col h-screen w-full bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 overflow-hidden">
         <header className="h-16 bg-white dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800 px-6 flex items-center justify-between shrink-0">
           <Link href="/mentor" className="flex items-center gap-2.5">
-            <NuvexoraLogoMark className="w-8 h-8" />
+            <SoftverraLogoMark className="w-8 h-8" />
             <div className="flex items-center gap-2">
-              <span className="font-extrabold text-sm tracking-tight">NUVEXORA</span>
+              <span className="font-extrabold text-sm tracking-tight">Softverra</span>
               <span className="px-2 py-0.5 rounded-full bg-indigo-50 dark:bg-indigo-950 text-indigo-600 dark:text-indigo-300 text-[10px] font-bold uppercase inline-flex items-center gap-1">
                 <GraduationCap className="w-3 h-3" /> Mentor Portal
               </span>

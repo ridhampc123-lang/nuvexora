@@ -49,10 +49,10 @@ export default function AiStudioPage() {
       <div>
         <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blue-50 text-blue-700 text-xs font-bold mb-2">
           <Sparkles className="w-4 h-4 text-blue-600" />
-          <span>Nuvexora Neural Engine</span>
+          <span>Softverra Neural Engine</span>
         </div>
         <h1 className="text-2xl font-extrabold text-slate-900 dark:text-white">AI Business Intelligence Studio</h1>
-        <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">Generate commercial proposals, project effort estimates, and architectural insights using Nuvexora AI models.</p>
+        <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">Generate commercial proposals, project effort estimates, and architectural insights using Softverra AI models.</p>
       </div>
 
       {/* Mode Selector */}

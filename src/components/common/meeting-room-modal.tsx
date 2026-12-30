@@ -46,7 +46,7 @@ export function MeetingRoomModal({ isOpen, onClose, meeting }: MeetingRoomModalP
   const rawLink = meeting?.meetingLink?.trim();
   const effectiveLink = rawLink && rawLink.length > 0
     ? rawLink
-    : `https://meet.jit.si/nuvexora-${meeting?._id || "room"}`;
+    : `https://meet.jit.si/Softverra-${meeting?._id || "room"}`;
 
   // Check if link can be embedded cleanly
   const isJitsi = effectiveLink.includes("meet.jit.si");
@@ -316,7 +316,7 @@ export function MeetingRoomModal({ isOpen, onClose, meeting }: MeetingRoomModalP
           <div className="px-6 py-3 border-t border-slate-800 bg-slate-950/80 flex items-center justify-between text-xs text-slate-400 shrink-0">
             <div className="flex items-center gap-2">
               <ShieldCheck className="w-4 h-4 text-emerald-400" />
-              <span>Encrypted Nuvexora Enterprise Channel</span>
+              <span>Encrypted Softverra Enterprise Channel</span>
             </div>
 
             <div className="flex items-center gap-3">

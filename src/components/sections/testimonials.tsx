@@ -22,7 +22,7 @@ export function TestimonialsSection() {
             <AnimatedGradientText variant="multicolor">Engineering VPs & Founders</AnimatedGradientText>
           </h2>
           <p className="text-base sm:text-lg text-slate-600 dark:text-slate-300 font-normal leading-relaxed">
-            See why leading technology companies rely on Nuvexora for high-stakes software development.
+            See why leading technology companies rely on Softverra for high-stakes software development.
           </p>
         </div>
 

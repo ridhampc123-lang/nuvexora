@@ -40,8 +40,8 @@ export default function CalendarPage() {
   const [formData, setFormData] = useState({
     title: "Sprint Sync & Planning",
     organizerName: "Admin",
-    organizerEmail: "admin@nuvexora.com",
-    companyName: "Nuvexora Technologies",
+    organizerEmail: "admin@softverra.tech",
+    companyName: "Softverra Technologies",
     meetingDate: new Date().toISOString().split("T")[0],
     timeSlot: "10:00 AM - 11:00 AM",
     timezone: "UTC",
@@ -87,9 +87,9 @@ export default function CalendarPage() {
   const handleOpenSchedule = (dateStr?: string) => {
     setFormData({
       title: "Technical Review & Sync",
-      organizerName: "Nuvexora Admin",
-      organizerEmail: "admin@nuvexora.com",
-      companyName: "Nuvexora Technologies",
+      organizerName: "Softverra Admin",
+      organizerEmail: "admin@softverra.tech",
+      companyName: "Softverra Technologies",
       meetingDate: dateStr || new Date().toISOString().split("T")[0],
       timeSlot: "11:00 AM - 12:00 PM",
       timezone: "UTC",

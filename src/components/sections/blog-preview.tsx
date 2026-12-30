@@ -8,8 +8,21 @@ import { AnimatedGradientText } from "@/components/ui/animated-gradient-text";
 import { ArrowRight, Clock, Calendar } from "lucide-react";
 
 import { usePublicBlogsQuery } from "@/hooks/use-api-queries";
+import { blogPosts } from "@/data/blog";
 
-const defaultArticles: any[] = [];
+const defaultArticles = blogPosts.slice(0, 3).map((post) => ({
+  title: post.title,
+  category: post.category,
+  readTime: post.readTime,
+  date: new Date(post.publishedAt).toLocaleDateString("en-IN", {
+    month: "short",
+    day: "numeric",
+    year: "numeric",
+  }),
+  excerpt: post.excerpt,
+  href: `/blog/${post.slug}`,
+  coverImage: "",
+}));
 
 export function BlogPreviewSection() {
   const { data: dbBlogs } = usePublicBlogsQuery();
@@ -20,7 +33,7 @@ export function BlogPreviewSection() {
         category: b.category,
         readTime: b.readTime || "5 min read",
         date: new Date(b.publishedAt || b.createdAt).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" }),
-        excerpt: b.summary || "Technical analysis and engineering breakdown by Nuvexora.",
+        excerpt: b.summary || "Technical analysis and engineering breakdown by Softverra.",
         href: `/blog/${b.slug || b._id}`,
         coverImage: b.coverImage || "",
       }))
@@ -71,6 +84,8 @@ export function BlogPreviewSection() {
                     <img
                       src={article.coverImage}
                       alt={article.title}
+                      loading="lazy"
+                      decoding="async"
                       className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                     />
                     <div className="absolute inset-0 bg-gradient-to-t from-slate-900/90 via-transparent to-transparent" />

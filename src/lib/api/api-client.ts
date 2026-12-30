@@ -57,7 +57,7 @@ apiClient.interceptors.response.use(
         const prevRev = (window as any).__NUVEXORA_PERM_REV__;
         if (prevRev && prevRev !== String(serverRev)) {
           (window as any).__NUVEXORA_PERM_REV__ = String(serverRev);
-          window.dispatchEvent(new CustomEvent("nuvexora:permission-revision-changed"));
+          window.dispatchEvent(new CustomEvent("Softverra:permission-revision-changed"));
         } else if (!prevRev) {
           (window as any).__NUVEXORA_PERM_REV__ = String(serverRev);
         }
@@ -80,10 +80,10 @@ apiClient.interceptors.response.use(
         msg.toLowerCase().includes("terminated")
       ) {
         window.dispatchEvent(
-          new CustomEvent("nuvexora:account-blocked", { detail: { message: msg } })
+          new CustomEvent("Softverra:account-blocked", { detail: { message: msg } })
         );
       } else {
-        window.dispatchEvent(new CustomEvent("nuvexora:permission-revision-changed"));
+        window.dispatchEvent(new CustomEvent("Softverra:permission-revision-changed"));
       }
     }
 

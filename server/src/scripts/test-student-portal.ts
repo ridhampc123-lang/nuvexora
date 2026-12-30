@@ -74,7 +74,7 @@ async function runTests() {
     console.log("🧪 1. Creating Admin, Mentor, and Unrelated Student fixtures...");
     const adminUser = await User.create({
       name: "Test Super Admin",
-      email: `sa.stu.${ts}@nuvexora.test`,
+      email: `sa.stu.${ts}@softverra.test`,
       password: "Password@123!",
       role: "SUPER_ADMIN",
       status: "active",
@@ -83,7 +83,7 @@ async function runTests() {
 
     const mentorUser = await User.create({
       name: "Test Mentor",
-      email: `mentor.stu.${ts}@nuvexora.test`,
+      email: `mentor.stu.${ts}@softverra.test`,
       password: "Password@123!",
       role: "MENTOR",
       status: "active",
@@ -129,7 +129,7 @@ async function runTests() {
     console.log("🧪 3. Creating Student A & verifying duplicate prevention...");
     const stuARes = await reqJson(baseUrl, "POST", "/admin/students", adminToken, {
       name: "Student Alpha",
-      email: `stu.a.${ts}@nuvexora.test`,
+      email: `stu.a.${ts}@softverra.test`,
       courseId,
       batchId,
       mentorId: mentorUser._id.toString(),
@@ -142,7 +142,7 @@ async function runTests() {
 
     const dupRes = await reqJson(baseUrl, "POST", "/admin/students", adminToken, {
       name: "Student Alpha Dup",
-      email: `stu.a.${ts}@nuvexora.test`,
+      email: `stu.a.${ts}@softverra.test`,
     });
     assert.strictEqual(dupRes.status, 409, "Duplicate student email must be rejected with 409");
 
@@ -323,7 +323,7 @@ async function runTests() {
     // Create Student B (unrelated) and verify Student B CANNOT access Student A's ticket or task
     const stuBRes = await reqJson(baseUrl, "POST", "/admin/students", adminToken, {
       name: "Student Beta",
-      email: `stu.b.${ts}@nuvexora.test`,
+      email: `stu.b.${ts}@softverra.test`,
     });
     const stuB = stuBRes.data.data;
     cleanupStudents.push(stuB._id);

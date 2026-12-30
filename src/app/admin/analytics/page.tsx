@@ -235,7 +235,7 @@ export default function AnalyticsPage() {
     try {
       const timestamp = new Date().toISOString().split("T")[0];
       const csvRows = [
-        ["Nuvexora Technologies - Executive Analytics Export"],
+        ["Softverra Technologies - Executive Analytics Export"],
         ["Generated At", new Date().toLocaleString()],
         ["Timeframe", timeframe.toUpperCase()],
         [],

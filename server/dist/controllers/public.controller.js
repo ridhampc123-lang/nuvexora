@@ -37,5 +37,5 @@ exports.bookMeeting = (0, async_handler_js_1.asyncHandler)(async (req, res) => {
 exports.subscribeNewsletter = (0, async_handler_js_1.asyncHandler)(async (req, res) => {
     const { email } = req.body;
     const subscriber = await subscriber_model_js_1.Subscriber.findOneAndUpdate({ email }, { isSubscribed: true, subscribedAt: new Date() }, { upsert: true, new: true });
-    return res.status(200).json(new api_response_js_1.ApiResponse(200, subscriber, "Successfully subscribed to Nuvexora Insights newsletter"));
+    return res.status(200).json(new api_response_js_1.ApiResponse(200, subscriber, "Successfully subscribed to Softverra Insights newsletter"));
 });

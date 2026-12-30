@@ -50,7 +50,7 @@ async function resetAdminData() {
   const mongoUri =
     process.env.MONGO_URI ||
     process.env.MONGODB_URI ||
-    "mongodb://127.0.0.1:27017/nuvexora";
+    "mongodb://127.0.0.1:27017/Softverra";
 
   try {
     await mongoose.connect(mongoUri);

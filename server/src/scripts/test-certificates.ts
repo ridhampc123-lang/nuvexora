@@ -107,7 +107,7 @@ async function run() {
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
         fullName: "Test User",
-        email: `bad.${ts}@nuvexora.test`,
+        email: `bad.${ts}@softverra.test`,
         mobile: "12345",
         serviceId: instantSvc._id,
         durationLabel: instantSvc.durations[0].label,
@@ -117,7 +117,7 @@ async function run() {
     assert.strictEqual(badRes.status, 400);
 
     console.log("3. Testing Valid Application Submission & Immutable Price Snapshot...");
-    const appEmail = `cert.applicant.${ts}@nuvexora.test`;
+    const appEmail = `cert.applicant.${ts}@softverra.test`;
     const applyRes = await fetch(`${baseUrl}/public/certificates/apply`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -362,7 +362,7 @@ async function run() {
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
         fullName: "Priya Verma",
-        email: `priya.reconcile.${ts}@nuvexora.test`,
+        email: `priya.reconcile.${ts}@softverra.test`,
         mobile: "9876543211",
         serviceId: instantSvc._id,
         durationLabel: instantSvc.durations[0].label,

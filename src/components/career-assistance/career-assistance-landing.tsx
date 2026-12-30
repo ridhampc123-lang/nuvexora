@@ -127,7 +127,7 @@ const FAQ_ITEMS = [
     a: "As soon as Razorpay verifies your ₹299 payment, you receive a Registration Reference and confirmation email. Your profile enters our review queue immediately.",
   },
   {
-    q: "When will the Nuvexora team contact me?",
+    q: "When will the Softverra team contact me?",
     a: "Our team normally reviews your profile and contacts you via email, phone, or WhatsApp within 2 to 4 business days.",
   },
   {
@@ -164,7 +164,7 @@ export function CareerAssistanceLanding() {
             >
               <div className="inline-flex flex-wrap items-center gap-2">
                 <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-blue-100/80 dark:bg-blue-950/80 text-blue-800 dark:text-blue-300 text-xs font-bold">
-                  Nuvexora Career Assistance Program
+                  Softverra Career Assistance Program
                 </span>
                 <span className="inline-flex items-center px-3 py-1 rounded-full bg-emerald-100/90 dark:bg-emerald-950/70 text-emerald-800 dark:text-emerald-300 text-xs font-extrabold">
                   ₹299 – One-Time Payment
@@ -182,7 +182,7 @@ export function CareerAssistanceLanding() {
               </p>
 
               <p className="text-sm sm:text-base text-slate-600 dark:text-slate-400 leading-relaxed">
-                Nuvexora Technologies helps you find what is holding your profile back, fix your
+                Softverra Technologies helps you find what is holding your profile back, fix your
                 resume and interview gaps, and move forward with a clear plan.
               </p>
 
@@ -214,7 +214,7 @@ export function CareerAssistanceLanding() {
                     Our Professionals Personally Contact You &amp; Guide You Step-by-Step
                   </p>
                   <p className="text-xs text-slate-700 dark:text-slate-300 leading-relaxed">
-                    We do not just leave you with a PDF. A real Nuvexora professional calls you to
+                    We do not just leave you with a PDF. A real Softverra professional calls you to
                     discuss your situation, fix your weak areas, and help make you properly job-ready.
                   </p>
                 </div>
@@ -246,7 +246,7 @@ export function CareerAssistanceLanding() {
               <div className="relative rounded-3xl overflow-hidden border border-slate-200 dark:border-slate-800 shadow-lg bg-slate-100 dark:bg-slate-900">
                 <Image
                   src="/images/career-assistance/hero-mentoring.jpg"
-                  alt="Senior mentor reviewing a candidate resume and laptop portfolio at Nuvexora Technologies"
+                  alt="Senior mentor reviewing a candidate resume and laptop portfolio at Softverra Technologies"
                   width={1200}
                   height={800}
                   priority
@@ -256,7 +256,7 @@ export function CareerAssistanceLanding() {
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <div>
                       <p className="text-xs font-bold uppercase tracking-wider text-blue-300">
-                        Nuvexora Guidance Team
+                        Softverra Guidance Team
                       </p>
                       <p className="text-sm sm:text-base font-bold">
                         Honest profile review &amp; practical next steps — for ₹299

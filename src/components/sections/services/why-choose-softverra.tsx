@@ -5,7 +5,7 @@ import { motion } from "framer-motion";
 import { Container } from "@/components/ui/container";
 import { ShieldCheck, Cpu, Zap, Lock, RefreshCw, Eye, Award, CheckCircle2 } from "lucide-react";
 
-export function WhyChooseNuvexora() {
+export function WhyChooseSoftverra() {
   const pillars = [
     {
       title: "Encrypted & Role-Based Security",
@@ -54,7 +54,7 @@ export function WhyChooseNuvexora() {
         <div className="max-w-3xl mx-auto text-center space-y-4 mb-14">
           <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-blue-500/10 text-blue-400 text-xs font-semibold uppercase tracking-wider border border-blue-500/20">
             <Award className="w-3.5 h-3.5 text-blue-400" />
-            The Nuvexora Advantage
+            The Softverra Advantage
           </div>
           <h2 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold text-white tracking-tight">
             Why High-Growth Enterprises Partner With Us

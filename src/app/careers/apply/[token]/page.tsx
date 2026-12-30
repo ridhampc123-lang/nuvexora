@@ -14,7 +14,7 @@ import {
   Loader2,
   AlertTriangle,
 } from "lucide-react";
-import { NuvexoraLogoMark } from "@/components/common/nuvexora-logo-mark";
+import { SoftverraLogoMark } from "@/components/common/softverra-logo-mark";
 import { DynamicApplicationForm } from "@/components/recruitment/dynamic-application-form";
 import {
   getPublicApplicationByToken,
@@ -126,10 +126,10 @@ export default function PublicJobApplicationPage() {
       <header className="bg-white dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800">
         <div className="max-w-4xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
           <div className="flex items-center gap-3">
-            <NuvexoraLogoMark size={36} showGlow={false} />
+            <SoftverraLogoMark size={36} showGlow={false} />
             <div className="flex flex-col leading-none">
               <span className="font-sans text-base font-black tracking-tight text-slate-900 dark:text-white">
-                NUVEXORA <span className="text-blue-600">TECHNOLOGIES</span>
+                Softverra <span className="text-blue-600">TECHNOLOGIES</span>
               </span>
               <span className="text-[10px] font-bold uppercase tracking-widest text-slate-500 mt-0.5">
                 Official Recruitment Portal
@@ -165,7 +165,7 @@ export default function PublicJobApplicationPage() {
               </h1>
               <p className="text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
                 Thank you, <strong>{successData.candidateName}</strong>. Your application for{" "}
-                <strong>{successData.jobTitle}</strong> at Nuvexora Technologies has been received.
+                <strong>{successData.jobTitle}</strong> at Softverra Technologies has been received.
               </p>
             </div>
 
@@ -343,7 +343,7 @@ export default function PublicJobApplicationPage() {
       {/* Clean Minimal Footer */}
       <footer className="border-t border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 py-5">
         <div className="max-w-4xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
-          <span>&copy; {new Date().getFullYear()} Nuvexora Technologies. All rights reserved.</span>
+          <span>&copy; {new Date().getFullYear()} Softverra Technologies. All rights reserved.</span>
           <span>Candidate information is handled confidentially for recruitment purposes only.</span>
         </div>
       </footer>

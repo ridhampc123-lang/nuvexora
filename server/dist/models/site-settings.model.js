@@ -36,17 +36,17 @@ Object.defineProperty(exports, "__esModule", { value: true });
 exports.SiteSettings = void 0;
 const mongoose_1 = __importStar(require("mongoose"));
 const SiteSettingsSchema = new mongoose_1.Schema({
-    siteName: { type: String, default: "Nuvexora Technologies" },
+    siteName: { type: String, default: "Softverra Technologies" },
     tagline: { type: String, default: "Innovate. Build. Elevate." },
-    contactEmail: { type: String, default: "nuvexoratech@gmail.com" },
+    contactEmail: { type: String, default: "contact@softverra.tech" },
     contactPhone: { type: String, default: "+1 (800) 555-0199" },
     address: { type: String, default: "San Francisco, CA & London, UK" },
     socialLinks: {
-        linkedin: { type: String, default: "https://linkedin.com/company/nuvexora" },
-        github: { type: String, default: "https://github.com/nuvexora" },
-        twitter: { type: String, default: "https://twitter.com/nuvexora" },
+        linkedin: { type: String, default: "https://linkedin.com/company/Softverra" },
+        github: { type: String, default: "https://github.com/Softverra" },
+        twitter: { type: String, default: "https://twitter.com/Softverra" },
     },
-    seoTitle: { type: String, default: "Nuvexora Technologies — Enterprise Digital Engineering" },
+    seoTitle: { type: String, default: "Softverra Technologies — Enterprise Digital Engineering" },
     seoDescription: { type: String, default: "Deliver world-class software, AI, cloud, and digital solutions." },
     maintenanceMode: { type: Boolean, default: false },
 }, { timestamps: true });

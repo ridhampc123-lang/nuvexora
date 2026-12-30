@@ -1,7 +1,11 @@
 import React from "react";
+import type { Metadata } from "next";
 import { BusinessSidebar } from "@/components/business/business-sidebar";
 import { BusinessHeader } from "@/components/business/business-header";
 import { AuthGuard } from "@/components/auth/auth-guard";
+import { createNoIndexMetadata } from "@/config/seo";
+
+export const metadata: Metadata = createNoIndexMetadata("Business Operations");
 
 export default function BusinessLayout({ children }: { children: React.ReactNode }) {
   return (

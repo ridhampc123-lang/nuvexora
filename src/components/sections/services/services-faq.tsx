@@ -14,8 +14,8 @@ interface FAQItem {
 const enterpriseFaqs: FAQItem[] = [
   {
     category: "general",
-    question: "What core software & engineering services does Nuvexora Technologies offer?",
-    answer: "Nuvexora Technologies provides full-spectrum digital product delivery: Web Development (Next.js/React), Mobile App Development (iOS/Android/React Native), Custom AI & Neural Systems, SaaS Product Engineering, Cloud Architecture & DevOps, Enterprise Software Modernization, UI/UX Design, E-Commerce, API Gateways, Workflow Automation, CRM, ERP, and 24/7 SLA Support."
+    question: "What core software & engineering services does Softverra Technologies offer?",
+    answer: "Softverra Technologies provides full-spectrum digital product delivery: Web Development (Next.js/React), Mobile App Development (iOS/Android/React Native), Custom AI & Neural Systems, SaaS Product Engineering, Cloud Architecture & DevOps, Enterprise Software Modernization, UI/UX Design, E-Commerce, API Gateways, Workflow Automation, CRM, ERP, and 24/7 SLA Support."
   },
   {
     category: "process",
@@ -39,7 +39,7 @@ const enterpriseFaqs: FAQItem[] = [
   },
   {
     category: "general",
-    question: "Can Nuvexora take over an existing legacy codebase or half-finished product?",
+    question: "Can Softverra take over an existing legacy codebase or half-finished product?",
     answer: "Yes! We specialize in legacy modernization and emergency project recovery. We perform a 50-point technical audit of your existing codebase, isolate critical bugs and technical debt, and refactor the platform into modern microservices with zero operational downtime."
   },
   {
@@ -84,7 +84,7 @@ const enterpriseFaqs: FAQItem[] = [
   },
   {
     category: "general",
-    question: "How do we get started with Nuvexora Technologies?",
+    question: "How do we get started with Softverra Technologies?",
     answer: "Simply click 'Book Free Strategy Call' to schedule a 45-minute discovery call with our principal engineering team. We will review your project requirements, outline an initial architecture, and provide a detailed proposal within 48 hours."
   }
 ];

@@ -80,7 +80,7 @@ export default function EmployeeMeetingsPage() {
   const handleCopyLink = (meeting: any) => {
     const link =
       meeting.meetingLink?.trim() ||
-      `https://meet.jit.si/nuvexora-${meeting._id || "room"}`;
+      `https://meet.jit.si/Softverra-${meeting._id || "room"}`;
     navigator.clipboard.writeText(link);
     setCopiedId(meeting._id);
     toast.success("Meeting link copied to clipboard!");
@@ -88,7 +88,7 @@ export default function EmployeeMeetingsPage() {
   };
 
   const generateGoogleCalendarUrl = (meeting: any) => {
-    const title = encodeURIComponent(meeting.title || "Nuvexora Meeting");
+    const title = encodeURIComponent(meeting.title || "Softverra Meeting");
     const details = encodeURIComponent(
       `Topic: ${meeting.topic || ""}\nHost: ${meeting.organizerName || ""}\nMeeting Link: ${meeting.meetingLink || ""}`
     );

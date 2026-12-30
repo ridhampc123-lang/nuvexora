@@ -25,7 +25,7 @@ const BlogSchema = new Schema<IBlog>(
     coverImage: { type: String, default: "" },
     category: { type: String, required: true },
     tags: [{ type: String }],
-    author: { type: String, default: "Nuvexora Architecture Team" },
+    author: { type: String, default: "Softverra Architecture Team" },
     isPublished: { type: Boolean, default: true },
     publishedAt: { type: Date, default: Date.now },
     readTime: { type: String, default: "5 min read" },

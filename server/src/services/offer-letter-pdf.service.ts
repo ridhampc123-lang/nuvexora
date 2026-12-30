@@ -41,7 +41,7 @@ export class OfferLetterPdfService {
         margin: 48,
         info: {
           Title: `Internship Offer Letter - ${input.offerNumber}`,
-          Author: input.organizationName || "Nuvexora Technologies",
+          Author: input.organizationName || "Softverra Technologies",
           Subject: `Internship Joining & Offer Letter for ${input.studentName}`,
         },
       });
@@ -62,7 +62,7 @@ export class OfferLetterPdfService {
         .font("Helvetica-Bold")
         .fontSize(20)
         .fillColor("#FFFFFF")
-        .text((input.organizationName || "NUVEXORA TECHNOLOGIES").toUpperCase(), 48, 32);
+        .text((input.organizationName || "Softverra Technologies").toUpperCase(), 48, 32);
 
       doc
         .font("Helvetica")
@@ -240,7 +240,7 @@ export class OfferLetterPdfService {
         .font("Helvetica-Bold")
         .fontSize(11)
         .fillColor("#0F172A")
-        .text(input.organizationName || "Nuvexora Technologies", 48, y);
+        .text(input.organizationName || "Softverra Technologies", 48, y);
       y += 32;
 
       doc.moveTo(48, y).lineTo(228, y).strokeColor("#94A3B8").lineWidth(1).stroke();

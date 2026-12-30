@@ -81,7 +81,7 @@ export default function ClientMeetingsPage() {
   };
 
   const handleExportICS = (m: MeetingItem) => {
-    const icsData = `BEGIN:VCALENDAR\nVERSION:2.0\nBEGIN:VEVENT\nSUMMARY:${m.title}\nDESCRIPTION:${m.type} with Nuvexora Team\nLOCATION:${m.link}\nEND:VEVENT\nEND:VCALENDAR`;
+    const icsData = `BEGIN:VCALENDAR\nVERSION:2.0\nBEGIN:VEVENT\nSUMMARY:${m.title}\nDESCRIPTION:${m.type} with Softverra Team\nLOCATION:${m.link}\nEND:VEVENT\nEND:VCALENDAR`;
     const blob = new Blob([icsData], { type: "text/calendar" });
     const url = URL.createObjectURL(blob);
     const link = document.createElement("a");
@@ -105,7 +105,7 @@ export default function ClientMeetingsPage() {
           </div>
           <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white">Schedule Meetings</h1>
           <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-1 max-w-2xl">
-            Book 1-on-1 strategy sessions, live code walkthroughs, and architecture reviews directly with Nuvexora project leads and engineers.
+            Book 1-on-1 strategy sessions, live code walkthroughs, and architecture reviews directly with Softverra project leads and engineers.
           </p>
         </div>
 
@@ -194,7 +194,7 @@ export default function ClientMeetingsPage() {
                 </div>
                 <div>
                   <h3 className="text-base font-extrabold text-slate-900 dark:text-white">Book Technical Strategy Call</h3>
-                  <p className="text-[11px] text-slate-500">Instant calendar sync with Nuvexora leads</p>
+                  <p className="text-[11px] text-slate-500">Instant calendar sync with Softverra leads</p>
                 </div>
               </div>
               <button 
@@ -234,7 +234,7 @@ export default function ClientMeetingsPage() {
                 </div>
 
                 <div className="space-y-1">
-                  <label className="font-bold text-slate-700 dark:text-slate-300">Nuvexora Host</label>
+                  <label className="font-bold text-slate-700 dark:text-slate-300">Softverra Host</label>
                   <select
                     value={organizer}
                     onChange={(e) => setOrganizer(e.target.value)}

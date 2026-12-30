@@ -21,12 +21,12 @@ function FloatingContactButtons() {
         </Link>
       </motion.div>
       <motion.div initial={{ opacity: 0, x: 24 }} animate={{ opacity: 1, x: 0 }} transition={{ duration: 0.3 }}>
-        <a href={phoneHref} aria-label="Call Nuvexora Technologies" className={cn(buttonVariants({ variant: "outline", size: "icon" }), "shadow-soft")}>
+        <a href={phoneHref} aria-label="Call Softverra Technologies" className={cn(buttonVariants({ variant: "outline", size: "icon" }), "shadow-soft")}>
           <PhoneIcon className="size-4" aria-hidden="true" />
         </a>
       </motion.div>
       <motion.div initial={{ opacity: 0, x: 24 }} animate={{ opacity: 1, x: 0 }} transition={{ duration: 0.36 }}>
-        <a href={`mailto:${navigationConfig.contact.email}`} aria-label="Email Nuvexora Technologies" className={cn(buttonVariants({ variant: "ghost", size: "icon" }), "bg-card dark:bg-slate-900 border border-border shadow-soft")}>
+        <a href={`mailto:${navigationConfig.contact.email}`} aria-label="Email Softverra Technologies" className={cn(buttonVariants({ variant: "ghost", size: "icon" }), "bg-card dark:bg-slate-900 border border-border shadow-soft")}>
           <MailIcon className="size-4" aria-hidden="true" />
         </a>
       </motion.div>

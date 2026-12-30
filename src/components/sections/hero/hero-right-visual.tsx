@@ -55,8 +55,8 @@ export function HeroRightVisual() {
   };
 
   const codeSnippets = {
-    cloud: `// Nuvexora Multi-Region Cloud Engine
-import { CloudCluster, ScalePolicy } from "@nuvexora/cloud";
+    cloud: `// Softverra Multi-Region Cloud Engine
+import { CloudCluster, ScalePolicy } from "@Softverra/cloud";
 
 export const infrastructure = new CloudCluster({
   name: "enterprise-core-v4",
@@ -68,11 +68,11 @@ export const infrastructure = new CloudCluster({
 
 await infrastructure.deployLive();`,
 
-    ai: `# Nuvexora Neural Intelligence Mesh
+    ai: `# Softverra Neural Intelligence Mesh
 import torch
-from nuvexora.ai import EnterpriseLLM, VectorRouter
+from softverra.tech import EnterpriseLLM, VectorRouter
 
-engine = EnterpriseLLM.load("nuvexora-v4-turbo")
+engine = EnterpriseLLM.load("Softverra-v4-turbo")
 router = VectorRouter(latency_threshold_ms=15)
 
 @router.on_request
@@ -145,7 +145,7 @@ def process_stream(payload):
             <div className="w-3 h-3 rounded-full bg-amber-400" />
             <div className="w-3 h-3 rounded-full bg-emerald-400" />
             <span className="ml-2 text-xs font-mono text-slate-400 font-medium hidden sm:inline">
-              nuvexora-studio ~/core
+              Softverra-studio ~/core
             </span>
           </div>
 
@@ -263,7 +263,7 @@ def process_stream(payload):
             </div>
           </div>
           <div className="mt-2.5 pt-2 border-t border-slate-100 flex items-center justify-between text-[10px] text-slate-500 font-medium">
-            <span>Model: Nuvexora-v4</span>
+            <span>Model: Softverra-v4</span>
             <span className="text-blue-600 font-semibold">Active</span>
           </div>
         </motion.div>

@@ -13,11 +13,11 @@ async function seedStudentDemo() {
   const mongoUri =
     process.env.MONGO_URI ||
     process.env.MONGODB_URI ||
-    "mongodb://127.0.0.1:27017/nuvexora";
+    "mongodb://127.0.0.1:27017/Softverra";
 
   await mongoose.connect(mongoUri);
 
-  const demoEmail = "student@nuvexora.com";
+  const demoEmail = "student@softverra.tech";
   const demoPassword = process.env.DEMO_STUDENT_PASSWORD || "Student@2026!";
 
   // 1. Ensure Demo Student User
@@ -93,7 +93,7 @@ async function seedStudentDemo() {
       joiningDate: startDate,
       completionDate: endDate,
       status: "active",
-      bio: "Demo student account for testing the Nuvexora Student Portal.",
+      bio: "Demo student account for testing the Softverra Student Portal.",
       skills: ["TypeScript", "React", "Next.js", "Node.js"],
       timezone: "Asia/Kolkata",
     });
@@ -119,17 +119,17 @@ async function seedStudentDemo() {
 
   // 6. Welcome Announcement
   const existingAnnouncement = await StudentAnnouncement.findOne({
-    title: "Welcome to Nuvexora Student Portal",
+    title: "Welcome to Softverra Student Portal",
   });
   if (!existingAnnouncement) {
     await StudentAnnouncement.create({
-      title: "Welcome to Nuvexora Student Portal",
+      title: "Welcome to Softverra Student Portal",
       content:
         "Your internship batch is active. Track your tasks, attendance, schedule, and completion status here.",
       priority: "normal",
       targetBatchId: batch._id,
       publishedBy: user._id,
-      publishedByName: "Nuvexora Admin",
+      publishedByName: "Softverra Admin",
       isPublished: true,
     });
     console.log("✅ Created demo StudentAnnouncement");

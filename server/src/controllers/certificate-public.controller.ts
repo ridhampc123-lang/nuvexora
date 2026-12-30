@@ -827,7 +827,7 @@ export const verifyPublicCertificate = asyncHandler(async (req: Request, res: Re
       new ApiResponse(
         404,
         { verificationStatus: "not_found", certificateNumber: certNumber },
-        "Certificate not found in Nuvexora registry."
+        "Certificate not found in Softverra registry."
       )
     );
   }

@@ -1,8 +1,12 @@
 import React from "react";
+import type { Metadata } from "next";
 import { AdminSidebar } from "@/components/admin/admin-sidebar";
 import { AdminHeader } from "@/components/admin/admin-header";
 import { AuthGuard } from "@/components/auth/auth-guard";
 import { AdminRouteGuard } from "@/components/admin/admin-route-guard";
+import { createNoIndexMetadata } from "@/config/seo";
+
+export const metadata: Metadata = createNoIndexMetadata("Admin Portal");
 
 export default function AdminLayout({ children }: { children: React.ReactNode }) {
   return (

@@ -189,7 +189,7 @@ exports.saveCareerAssistanceDraft = (0, async_handler_js_1.asyncHandler)(async (
         .select("registrationReference email phone verifiedAt")
         .lean();
     if (existingVerified) {
-        throw new api_error_js_1.ApiError(409, `A verified Career Assistance registration (${existingVerified.registrationReference}) already exists for this email or mobile number. Contact nuvexoratech@gmail.com if you need assistance.`);
+        throw new api_error_js_1.ApiError(409, `A verified Career Assistance registration (${existingVerified.registrationReference}) already exists for this email or mobile number. Contact contact@softverra.tech if you need assistance.`);
     }
     const ipAddress = req.ip || "127.0.0.1";
     const userAgent = (req.get("user-agent") || "Unknown").slice(0, 300);

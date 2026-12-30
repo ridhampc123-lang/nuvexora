@@ -32,7 +32,7 @@ export const sendEmail = async ({
     });
 
     await transporter.sendMail({
-      from: process.env.SMTP_FROM || `Nuvexora Technologies <${smtpUser}>`,
+      from: process.env.SMTP_FROM || `Softverra Technologies <${smtpUser}>`,
       to,
       subject,
       html,
@@ -53,33 +53,33 @@ export const sendEmail = async ({
 export const sendWelcomeEmail = async (email: string, name: string, activationUrl: string) => {
   const html = `
     <div style="font-family: sans-serif; max-width: 600px; margin: 0 auto; padding: 20px; background-color: #f8fafc; border: 1px solid #e2e8f0; border-radius: 12px;">
-      <h2 style="color: #0f172a;">Welcome to Nuvexora Technologies</h2>
+      <h2 style="color: #0f172a;">Welcome to Softverra Technologies</h2>
       <p style="color: #475569; font-size: 16px;">Hello ${name},</p>
       <p style="color: #475569; font-size: 16px;">Your employee portal account has been successfully created. We are thrilled to have you onboard.</p>
       <p style="color: #475569; font-size: 16px;">Please activate your account and securely set your password by clicking the button below. This activation link expires in 24 hours.</p>
       <a href="${activationUrl}" style="display: inline-block; padding: 14px 28px; background-color: #2563eb; color: white; text-decoration: none; border-radius: 8px; font-weight: bold; margin-top: 10px; margin-bottom: 20px;">Activate Your Account</a>
       <p style="color: #475569; font-size: 14px;">If you have any questions, please contact our IT support team.</p>
       <hr style="border: 0; border-top: 1px solid #e2e8f0; margin-top: 30px; margin-bottom: 30px;">
-      <p style="color: #94a3b8; font-size: 12px;">&copy; ${new Date().getFullYear()} Nuvexora Technologies. All rights reserved.</p>
+      <p style="color: #94a3b8; font-size: 12px;">&copy; ${new Date().getFullYear()} Softverra Technologies. All rights reserved.</p>
     </div>
   `;
-  await sendEmail({ to: email, subject: "Welcome to Nuvexora - Activate Your Account", html });
+  await sendEmail({ to: email, subject: "Welcome to Softverra - Activate Your Account", html });
 };
 
 export const sendClientWelcomeEmail = async (email: string, name: string, accountManager: string, activationUrl: string) => {
   const html = `
     <div style="font-family: sans-serif; max-width: 600px; margin: 0 auto; padding: 20px; background-color: #f8fafc; border: 1px solid #e2e8f0; border-radius: 12px;">
-      <h2 style="color: #0f172a;">Welcome to Nuvexora Client Portal</h2>
+      <h2 style="color: #0f172a;">Welcome to Softverra Client Portal</h2>
       <p style="color: #475569; font-size: 16px;">Hello ${name},</p>
       <p style="color: #475569; font-size: 16px;">We are excited to partner with you. Your secure Client Portal account has been created.</p>
       <p style="color: #475569; font-size: 16px;">Your dedicated Account Manager is <strong>${accountManager}</strong>.</p>
       <p style="color: #475569; font-size: 16px;">To access your project updates, files, and invoices, please activate your account and set your password by clicking the button below. This link expires in 24 hours.</p>
       <a href="${activationUrl}" style="display: inline-block; padding: 14px 28px; background-color: #2563eb; color: white; text-decoration: none; border-radius: 8px; font-weight: bold; margin-top: 10px; margin-bottom: 20px;">Activate Client Portal</a>
       <hr style="border: 0; border-top: 1px solid #e2e8f0; margin-top: 30px; margin-bottom: 30px;">
-      <p style="color: #94a3b8; font-size: 12px;">&copy; ${new Date().getFullYear()} Nuvexora Technologies. All rights reserved.</p>
+      <p style="color: #94a3b8; font-size: 12px;">&copy; ${new Date().getFullYear()} Softverra Technologies. All rights reserved.</p>
     </div>
   `;
-  await sendEmail({ to: email, subject: "Welcome to Nuvexora - Client Portal Access", html });
+  await sendEmail({ to: email, subject: "Welcome to Softverra - Client Portal Access", html });
 };
 
 export const sendMeetingInviteEmail = async (
@@ -158,7 +158,7 @@ export const sendMeetingInviteEmail = async (
 
       <!-- Footer -->
       <div style="background: #f8fafc; border-top: 1px solid #e2e8f0; padding: 20px 32px; text-align: center;">
-        <p style="color: #94a3b8; font-size: 12px; margin: 0;">© ${new Date().getFullYear()} Nuvexora Technologies. All rights reserved.</p>
+        <p style="color: #94a3b8; font-size: 12px; margin: 0;">© ${new Date().getFullYear()} Softverra Technologies. All rights reserved.</p>
       </div>
     </div>
   `;
@@ -191,14 +191,14 @@ export const sendLeadMeetingLinkEmail = async ({
           <span style="font-size: 26px;">🎥</span>
         </div>
         <h1 style="color: #ffffff; margin: 0; font-size: 22px; font-weight: 800; letter-spacing: -0.5px;">Strategy Call & Meeting Link</h1>
-        <p style="color: #94a3b8; margin: 6px 0 0; font-size: 14px;">Nuvexora Technologies Team</p>
+        <p style="color: #94a3b8; margin: 6px 0 0; font-size: 14px;">Softverra Technologies Team</p>
       </div>
 
       <!-- Body -->
       <div style="background: #ffffff; padding: 32px;">
         <p style="color: #334155; font-size: 15px; margin: 0 0 20px;">Hello <strong style="color: #0f172a;">${clientName}</strong>,</p>
         <p style="color: #475569; font-size: 15px; margin: 0 0 24px; line-height: 1.6;">
-          Thank you for reaching out to Nuvexora Technologies regarding your project. Our team has reviewed your inquiry and scheduled a strategy session to discuss your roadmap, architecture, and scope.
+          Thank you for reaching out to Softverra Technologies regarding your project. Our team has reviewed your inquiry and scheduled a strategy session to discuss your roadmap, architecture, and scope.
         </p>
 
         <!-- Meeting Details Box -->
@@ -237,7 +237,7 @@ export const sendLeadMeetingLinkEmail = async ({
 
       <!-- Footer -->
       <div style="background: #f8fafc; border-top: 1px solid #e2e8f0; padding: 20px 32px; text-align: center;">
-        <p style="color: #64748b; font-size: 13px; font-weight: 600; margin: 0 0 4px;">Nuvexora Technologies Private Limited</p>
+        <p style="color: #64748b; font-size: 13px; font-weight: 600; margin: 0 0 4px;">Softverra Technologies Private Limited</p>
         <p style="color: #94a3b8; font-size: 12px; margin: 0;">Need to reschedule? Reply directly to this email.</p>
       </div>
     </div>
@@ -245,7 +245,7 @@ export const sendLeadMeetingLinkEmail = async ({
 
   return await sendEmail({
     to: toEmail,
-    subject: `🎥 Google Meet & Strategy Session Invitation - Nuvexora Technologies`,
+    subject: `🎥 Google Meet & Strategy Session Invitation - Softverra Technologies`,
     html,
   });
 };
@@ -267,13 +267,13 @@ export const sendCareerAssistanceConfirmationEmail = async ({
   const html = `
     <div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; max-width: 620px; margin: 0 auto; border: 1px solid #e2e8f0; border-radius: 16px; overflow: hidden; background: #ffffff;">
       <div style="background: #0f172a; padding: 32px; text-align: center;">
-        <p style="color: #60a5fa; font-size: 12px; font-weight: 700; letter-spacing: 1.5px; text-transform: uppercase; margin: 0 0 8px;">Nuvexora Technologies</p>
+        <p style="color: #60a5fa; font-size: 12px; font-weight: 700; letter-spacing: 1.5px; text-transform: uppercase; margin: 0 0 8px;">Softverra Technologies</p>
         <h1 style="color: #ffffff; font-size: 22px; margin: 0; font-weight: 800;">Career Assistance Registration Confirmed</h1>
       </div>
       <div style="padding: 32px; color: #334155;">
         <p style="font-size: 15px; margin: 0 0 16px;">Hello <strong>${safeName}</strong>,</p>
         <p style="font-size: 15px; line-height: 1.6; margin: 0 0 24px;">
-          Thank you for registering for the <strong>Nuvexora Career Assistance Program</strong>. Your registration and one-time ₹${amountInr} fee payment have been verified.
+          Thank you for registering for the <strong>Softverra Career Assistance Program</strong>. Your registration and one-time ₹${amountInr} fee payment have been verified.
         </p>
         <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 12px; padding: 20px; margin-bottom: 24px;">
           <table style="width: 100%; border-collapse: collapse; font-size: 14px;">
@@ -298,23 +298,23 @@ export const sendCareerAssistanceConfirmationEmail = async ({
         <h3 style="font-size: 14px; color: #0f172a; margin: 0 0 8px;">What Happens Next?</h3>
         <ol style="font-size: 14px; line-height: 1.6; color: #475569; padding-left: 18px; margin: 0 0 24px;">
           <li>Our career guidance team reviews your submitted profile, resume, and career challenges.</li>
-          <li>A Nuvexora representative will contact you via email, phone, or WhatsApp to schedule your initial guidance interaction.</li>
+          <li>A Softverra representative will contact you via email, phone, or WhatsApp to schedule your initial guidance interaction.</li>
           <li>You will receive personalized improvement recommendations tailored to your profile.</li>
         </ol>
         <p style="font-size: 13px; color: #64748b; line-height: 1.5; margin: 0;">
           Note: This program provides career assessment and personalized guidance and does not guarantee job placement or interview selection.
-          For questions, write to <a href="mailto:nuvexoratech@gmail.com" style="color: #2563eb;">nuvexoratech@gmail.com</a> or call +91 9213612847.
+          For questions, write to <a href="mailto:contact@softverra.tech" style="color: #2563eb;">contact@softverra.tech</a> or call +91 9213612847.
         </p>
       </div>
       <div style="background: #f8fafc; border-top: 1px solid #e2e8f0; padding: 16px 32px; text-align: center; font-size: 12px; color: #94a3b8;">
-        &copy; ${new Date().getFullYear()} Nuvexora Technologies. All rights reserved.
+        &copy; ${new Date().getFullYear()} Softverra Technologies. All rights reserved.
       </div>
     </div>
   `;
 
   return await sendEmail({
     to: toEmail,
-    subject: `Career Assistance Registration Confirmed (${registrationReference}) - Nuvexora Technologies`,
+    subject: `Career Assistance Registration Confirmed (${registrationReference}) - Softverra Technologies`,
     html,
   });
 };
@@ -339,7 +339,7 @@ export const sendCareerAssistanceCandidateEmail = async ({
   const html = `
     <div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; max-width: 620px; margin: 0 auto; border: 1px solid #e2e8f0; border-radius: 16px; overflow: hidden; background: #ffffff;">
       <div style="background: #0f172a; padding: 24px 32px;">
-        <p style="color: #60a5fa; font-size: 11px; font-weight: 700; letter-spacing: 1.4px; text-transform: uppercase; margin: 0 0 6px;">Nuvexora Career Assistance Program</p>
+        <p style="color: #60a5fa; font-size: 11px; font-weight: 700; letter-spacing: 1.4px; text-transform: uppercase; margin: 0 0 6px;">Softverra Career Assistance Program</p>
         <h2 style="color: #ffffff; font-size: 18px; margin: 0;">Update on Reference ${registrationReference}</h2>
       </div>
       <div style="padding: 28px 32px; color: #334155;">
@@ -350,7 +350,7 @@ export const sendCareerAssistanceCandidateEmail = async ({
         <p style="font-size: 13px; color: #64748b; margin: 0;">
           Regards,<br/>
           <strong>${senderName.replace(/[<>]/g, "")}</strong><br/>
-          Nuvexora Technologies · nuvexoratech@gmail.com · +91 9213612847
+          Softverra Technologies · contact@softverra.tech · +91 9213612847
         </p>
       </div>
     </div>
@@ -380,7 +380,7 @@ export const sendCertificateApplicationEmail = async ({
   const html = `
     <div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; max-width: 620px; margin: 0 auto; border: 1px solid #e2e8f0; border-radius: 14px; overflow: hidden; background: #ffffff;">
       <div style="background: #0f172a; padding: 24px 32px;">
-        <p style="color: #60a5fa; font-size: 11px; font-weight: 700; letter-spacing: 1.4px; text-transform: uppercase; margin: 0 0 6px;">Nuvexora Certificate Portal</p>
+        <p style="color: #60a5fa; font-size: 11px; font-weight: 700; letter-spacing: 1.4px; text-transform: uppercase; margin: 0 0 6px;">Softverra Certificate Portal</p>
         <h2 style="color: #ffffff; font-size: 18px; margin: 0;">Application Submitted (${applicationReference})</h2>
       </div>
       <div style="padding: 28px 32px; color: #334155;">
@@ -428,7 +428,7 @@ export const sendCertificateIssuedEmail = async ({
       </div>
     </div>
   `;
-  return sendEmail({ to: email, subject: `Your Nuvexora Certificate is Ready (${certificateNumber})`, html });
+  return sendEmail({ to: email, subject: `Your Softverra Certificate is Ready (${certificateNumber})`, html });
 };
 
 export const sendCertificateRevokedEmail = async ({
@@ -449,12 +449,12 @@ export const sendCertificateRevokedEmail = async ({
       </div>
       <div style="padding: 28px 32px; color: #334155;">
         <p style="font-size: 15px;">Hello <strong>${name.replace(/[<>]/g, "")}</strong>,</p>
-        <p style="font-size: 14px; line-height: 1.6;">Certificate <strong>${certificateNumber}</strong> has been revoked by Nuvexora Technologies.</p>
+        <p style="font-size: 14px; line-height: 1.6;">Certificate <strong>${certificateNumber}</strong> has been revoked by Softverra Technologies.</p>
         <p style="font-size: 14px;"><strong>Reason:</strong> ${reason.replace(/[<>]/g, "")}</p>
       </div>
     </div>
   `;
-  return sendEmail({ to: email, subject: `Certificate Revoked (${certificateNumber}) - Nuvexora Technologies`, html });
+  return sendEmail({ to: email, subject: `Certificate Revoked (${certificateNumber}) - Softverra Technologies`, html });
 };
 
 export const sendCertificatePaymentFailedEmail = async ({
